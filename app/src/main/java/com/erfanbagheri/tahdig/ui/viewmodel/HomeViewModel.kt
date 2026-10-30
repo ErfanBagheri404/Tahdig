@@ -50,6 +50,17 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private val categoryDao = db.categoryDao()
 
     /**
+     * Category rail on Home.
+     *
+     * Same flow the browse screen uses, so the two can never disagree about
+     * order. Collected only while Home is visible — a cold start never pays
+     * for a list it is not drawing.
+     */
+    val categories: StateFlow<List<com.erfanbagheri.tahdig.data.local.entity.CategoryEntity>> =
+        categoryDao.observeAll()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /**
      * How many same-bucket dishes the taste scorer chooses between (#92).
      *
      * 24: enough spread that a well-rated dish is usually in the sample, small

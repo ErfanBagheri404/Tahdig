@@ -90,6 +90,11 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
+import com.erfanbagheri.tahdig.ui.components.TahdigProgressBar
+import androidx.compose.material3.OutlinedButton
 
 /** Sentence-split shared by composition and the session loader — one definition, no drift. */
 internal fun splitSteps(description: String): List<String> =
@@ -552,7 +557,7 @@ fun StepModeScreen(
                     fontFamily = YekanBakh,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Switch(
+                TahdigSwitch(
                     checked = manualKeepAwake,
                     onCheckedChange = { manualKeepAwake = it },
                 )
@@ -599,7 +604,7 @@ fun StepModeScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            LinearProgressIndicator(
+            TahdigProgressBar(
                 progress = { if (steps.isEmpty()) 0f else (current + 1f) / steps.size },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -618,7 +623,7 @@ fun StepModeScreen(
 
             Text(
                 text = steps.getOrElse(current) { "" },
-                style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp),
+                style = MaterialTheme.typography.headlineMedium,
                 fontFamily = YekanBakh,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -690,7 +695,7 @@ fun StepModeScreen(
             if (stepDuration != null) {
                 Spacer(Modifier.height(16.dp))
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -835,7 +840,7 @@ fun StepModeScreen(
             // Exit confirm (#93): only reachable on step 1 — mid-recipe back is
             // just "previous step", so no confirm there.
             if (showExitConfirm) {
-                AlertDialog(
+                TahdigDialog(
                     onDismissRequest = { showExitConfirm = false },
                     title = { Text("خروج از حالت پخت؟", fontFamily = YekanBakh) },
                     confirmButton = {
@@ -890,7 +895,7 @@ fun StepModeScreen(
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
                     tonalElevation = 3.dp,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     modifier = Modifier.padding(24.dp),
                 ) {
                     Text(
@@ -942,13 +947,27 @@ fun StepModeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(32.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Button(onClick = { Haptics.tap(view); onRate() }) {
-                                Text("امتیاز بده", fontFamily = YekanBakh)
-                            }
-                            Button(onClick = { cookIt() }) {
-                                Text("پختم", fontFamily = YekanBakh)
-                            }
+                        //
+                        // «پختم» closes the screen — it is the completion
+                        // verb and takes the single filled slot. «امتیاز بده»
+                        // is genuinely a different job, but it is not the
+                        // reason this screen opened, so it steps down one
+                        // emphasis level instead of fighting for the same one.
+                        Button(
+                            onClick = { cookIt() },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp),
+                        ) {
+                            Text("پختم", fontFamily = YekanBakh)
+                        }
+                        OutlinedButton(
+                            onClick = { Haptics.tap(view); onRate() },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp),
+                        ) {
+                            Text("امتیاز بده", fontFamily = YekanBakh)
                         }
                         TextButton(onClick = {
                             Haptics.tap(view)
@@ -964,7 +983,7 @@ fun StepModeScreen(
             if (shakeFlashVisible) {
                 Surface(
                     color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     modifier = Modifier.align(Alignment.Center).padding(16.dp),
                 ) {
                     Text(

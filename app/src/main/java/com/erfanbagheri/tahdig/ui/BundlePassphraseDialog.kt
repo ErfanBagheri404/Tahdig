@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
 
 /**
  * Passphrase prompt for the encrypted library bundle (#133).
@@ -51,7 +52,7 @@ fun BundlePassphraseDialog(
         }
     }
 
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(if (creating) "گذرواژهٔ بسته" else "بازیابی بسته")

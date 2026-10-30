@@ -55,7 +55,7 @@ fun WeightTrendCard(
             )
         } else if (entries.size < 2) {
             Text(
-                text = "برای دیدن رند، حداقل دو وزن ثبت کن",
+                text = "برای دیدن روند، حداقل دو وزن ثبت کن",
                 fontFamily = YekanBakh,
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,

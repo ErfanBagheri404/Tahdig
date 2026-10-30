@@ -7,13 +7,20 @@
     android:gravity="center"
     android:padding="12dp"
     android:contentDescription="غذای امروز، برای باز کردن برنامه لمس کنید"
-    android:background="#1F1B16">
+    android:background="@drawable/widget_bg">
+
+    <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:src="@drawable/ic_widget_flame"
+        android:contentDescription="" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="🌟 غذای امروز"
-        android:textColor="#E8C07D"
+        android:layout_marginTop="4dp"
+        android:text="غذای امروز"
+        android:textColor="#5F5747"
         android:textSize="12sp" />
 
     <TextView
@@ -22,7 +29,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:text="طاق دیگ"
-        android:textColor="#FFFFFF"
+        android:textColor="#241C15"
         android:textSize="16sp"
         android:textStyle="bold"
         android:contentDescription="نام غذای امروز" />

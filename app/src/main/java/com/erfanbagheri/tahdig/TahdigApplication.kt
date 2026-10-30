@@ -16,13 +16,19 @@ class TahdigApplication : Application() {
         TimerStore.init(this)
         // Alarms do not survive force-stop on some OEMs — re-arm on launch (#95).
         TimerStore.rearmAll(this)
-        NutritionDB.load(assets)
-        IngredientRegistry.load(this)
-        SubstitutionRegistry.load(this)
-        TechniqueRegistry.load(this)
-        OccasionRegistry.load(
-            runCatching { assets.open("seed/occasions.json").bufferedReader().use { it.readText() } }
-                .getOrDefault("[]")
-        )
+        // Seed registries parse ~450ms of JSON on this device — off the main thread.
+        // Every registry read latches on first use, so callers never see a half-loaded table.
+        val appContext = applicationContext
+        Thread {
+            val a = appContext.assets
+            NutritionDB.load(a)
+            IngredientRegistry.load(appContext)
+            SubstitutionRegistry.load(appContext)
+            TechniqueRegistry.load(appContext)
+            OccasionRegistry.load(
+                runCatching { a.open("seed/occasions.json").bufferedReader().use { it.readText() } }
+                    .getOrDefault("[]")
+            )
+        }.start()
     }
 }

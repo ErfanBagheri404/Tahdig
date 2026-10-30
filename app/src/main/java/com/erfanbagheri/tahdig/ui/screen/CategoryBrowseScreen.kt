@@ -47,7 +47,11 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.util.SelectionSet
 import com.erfanbagheri.tahdig.ui.viewmodel.CategoryViewModel
-
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.foundation.layout.size
 @Composable
 fun CategoryBrowseScreen(
     viewModel: CategoryViewModel,
@@ -82,14 +86,19 @@ fun CategoryBrowseScreen(
                             .fillMaxWidth()
                             .clickable(onClick = onTechniques)
                             .oneA11yStop("تکنیک‌ها"),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(Radius.md),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Column(
                             modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(text = "📖", fontSize = 32.sp)
+                            Icon(
+                                imageVector = Icons.Filled.MenuBook,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(30.dp),
+                            )
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = "تکنیک‌ها",
@@ -108,14 +117,19 @@ fun CategoryBrowseScreen(
                             .fillMaxWidth()
                             .clickable(onClick = onOccasions)
                             .oneA11yStop("مناسبت‌ها"),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(Radius.md),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Column(
                             modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(text = "🎉", fontSize = 32.sp)
+                            Icon(
+                                imageVector = Icons.Filled.Celebration,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(30.dp),
+                            )
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = "مناسبت‌ها",
@@ -134,14 +148,19 @@ fun CategoryBrowseScreen(
                             .fillMaxWidth()
                             .clickable(onClick = onCuisineMap)
                             .oneA11yStop("کاوش آشپزی"),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(Radius.md),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Column(
                             modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(text = "🗺", fontSize = 32.sp)
+                            Icon(
+                                imageVector = Icons.Filled.Map,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(30.dp),
+                            )
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 text = "کاوش آشپزی",
@@ -166,7 +185,7 @@ private fun CategoryTile(cat: CategoryEntity, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             // #129: the 32sp emoji is decorative — say the category once.
             .oneA11yStop(cat.name),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(Radius.md),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(
@@ -174,10 +193,13 @@ private fun CategoryTile(cat: CategoryEntity, onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Decorative; the row carries the spoken name.
-            Text(
-                text = cat.emoji.ifEmpty { "🍽" },
-                fontSize = 32.sp,
-                modifier = Modifier.clearAndSetSemantics { },
+            Icon(
+                imageVector = com.erfanbagheri.tahdig.ui.components.CategoryIcons.of(cat.id),
+                contentDescription = null,
+                tint = com.erfanbagheri.tahdig.util.FoodVisuals.accent(cat.id),
+                modifier = Modifier
+                    .size(30.dp)
+                    .clearAndSetSemantics { },
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -207,6 +229,14 @@ fun CategoryDishesScreen(
     val dishes by viewModel.dishesByCategory(categoryId).collectAsState(initial = emptyList())
     // #81: batch selection. Long-press enters, tap toggles, back/cancel exits.
 
+    // The home category rail routes by id only, and the browse screen used to
+    // pass "" — an empty header. Resolving here keeps both callers correct
+    // without a second argument that can disagree with the database.
+    val resolvedName = if (categoryName.isNotBlank()) categoryName else {
+        viewModel.categories.collectAsState().value
+            .firstOrNull { it.id == categoryId }?.name.orEmpty()
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
             if (selection.isActive) {
@@ -230,7 +260,7 @@ fun CategoryDishesScreen(
                     },
                 )
             } else {
-                Header(categoryName, onBack)
+                Header(resolvedName, onBack)
             }
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 160.dp),
@@ -319,7 +349,7 @@ private fun SelectableDishCard(
                         if (dish.description.length > 60) "..." else ""
                     else ""
             ),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(Radius.md),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer
         else MaterialTheme.colorScheme.surface,
     ) {
@@ -378,7 +408,7 @@ private fun DishCard(dish: FoodEntity, onClick: () -> Unit) {
                         if (dish.description.length > 60) "…" else ""
                     else ""
             ),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(Radius.md),
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(14.dp)) {

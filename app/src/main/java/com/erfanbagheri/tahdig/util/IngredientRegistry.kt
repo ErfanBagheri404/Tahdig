@@ -51,6 +51,42 @@ object IngredientRegistry {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /**
+     * Trailing prep note in a seed ingredient line: a parenthesised group, plus the
+     * « / alternative» a few rows append after it. Stripped by [resolve]'s second pass.
+     */
+private val NOTE_SUFFIX = Regex("""\s*\([^()]*\)\s*(/[^,،]*)?\s*$""")
+
+    /** Trailing prep/purpose words that aren't part of the ingredient name. */
+    private val NOTE_TAILS = listOf(
+        "برای تزئین", "برای سرو", "برای روی غذا", "برای رویِ غذا", "برای لعاب",
+        "به مقدار لازم", "ساطع", "برای کاش",
+        // single-word prep qualifiers — «جعفری درشت», «ریحان ریز», «یخ مکعبی»
+        "درشت", "ریز", "کوچک", "بزرگ", "متوسط", "مکعبی", "تازه", "خشک",
+    )
+
+    /**
+     * Peel trailing qualifier words one at a time and retry the lookup. Runs only
+     * after the whole string failed to match, so a known name is never truncated —
+     * «فلفل دلمه» keeps its «دلمه», «نعنا خشک» keeps its «خشک».
+     */
+    private fun stripTailWords(text: String): Ingredient? {
+        val table = byAlias
+        val tails = NOTE_TAILS.map { t -> t.split(' ').filter { it.isNotBlank() }.map { keyKey(it) } }
+        var toks = text.trim().split(' ').filter { it.isNotBlank() }
+        while (toks.size > 1) {
+            // Peel only words we know are qualifiers/purpose notes, so «آرد سوخاری»
+            // (breadcrumb) can never collapse into plain «آرد».
+            val match = tails.firstOrNull { t ->
+                toks.size > t.size && toks.takeLast(t.size).map { keyKey(it) } == t
+            } ?: return null
+            toks = toks.dropLast(match.size)
+            val hit = table[keyKey(toks.joinToString(" "))]
+            if (hit != null) return hit
+        }
+        return null
+    }
+
     @Volatile
     private var byAlias: Map<String, Ingredient> = emptyMap()
 
@@ -60,15 +96,23 @@ object IngredientRegistry {
     val size: Int get() = byId.size
 
     /** Load the bundled table. Idempotent; safe to call from Application.onCreate. */
+    private val latch = java.util.concurrent.CountDownLatch(1)
+
     fun load(context: Context) {
-        if (byId.isNotEmpty()) return
-        synchronized(this) {
-            if (byId.isNotEmpty()) return
-            val text = context.assets.open("seed/ingredients.json")
-                .bufferedReader().use { it.readText() }
-            installFromJson(text)
-        }
+        if (byId.isNotEmpty()) { latch.countDown(); return }
+        Thread {
+            try {
+                val text = context.assets.open("seed/ingredients.json")
+                    .bufferedReader().use { it.readText() }
+                installFromJson(text)
+            } catch (_: Exception) {
+            } finally {
+                latch.countDown()
+            }
+        }.start()
     }
+
+    private fun ensureLoaded() = latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
 
     /**
      * Parse+install without Android, so unit tests can drive the real bundled data.
@@ -101,13 +145,25 @@ object IngredientRegistry {
         }
         byId = idMap
         byAlias = aliasMap
+        latch.countDown()
     }
 
     /** Canonical ingredient for a free-text name, or null when unknown. */
-    fun resolve(freeText: String): Ingredient? =
-        byAlias[keyKey(freeText)]
+    fun resolve(freeText: String): Ingredient? {
+        ensureLoaded()
+        val table = byAlias
+        val direct = table[keyKey(freeText)]
+        if (direct != null) return direct
+        // Seed lines carry prep notes after the ingredient — «پیاز (خرده‌شده)»,
+        // «سیر (پوست‌کنده / کوبیده)». The thing to buy is what precedes the note,
+        // so drop the parenthetical (and any slash-alternative after it) and retry.
+        // Deterministic rather than fuzzy: no edit distance, no false merges.
+        val base = NOTE_SUFFIX.replace(freeText, " ").trim()
+        if (base.isEmpty() || base == freeText) return stripTailWords(freeText)
+        return table[keyKey(base)] ?: stripTailWords(base)
+    }
 
-    fun byId(id: String): Ingredient? = byId[id]
+    fun byId(id: String): Ingredient? { ensureLoaded(); return byId[id] }
 
     /**
      * [IngredientParser.key]'s normalization: ZWNJ and Arabic letter variants folded,

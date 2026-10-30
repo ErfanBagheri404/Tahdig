@@ -3,6 +3,7 @@ package com.erfanbagheri.tahdig.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.erfanbagheri.tahdig.ui.components.minTouchTarget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.contentDescription
@@ -99,6 +101,18 @@ import kotlin.math.cos
 import kotlin.math.sin
 import com.erfanbagheri.tahdig.ui.viewmodel.HomeViewModel
 import com.erfanbagheri.tahdig.ui.viewmodel.WellnessViewModel
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.theme.LocalReduceMotion
+import com.erfanbagheri.tahdig.ui.theme.LocalHairline
+import com.erfanbagheri.tahdig.ui.theme.Motion
+import com.erfanbagheri.tahdig.ui.theme.Elevation
+import androidx.compose.ui.draw.shadow
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigChip
+import com.erfanbagheri.tahdig.ui.components.TahdigSheet
+import androidx.compose.material.icons.filled.AutoAwesome
+import com.erfanbagheri.tahdig.ui.components.TahdigSkeleton
+import androidx.compose.foundation.layout.RowScope
 
 @Composable
 fun HomeScreen(
@@ -111,8 +125,11 @@ fun HomeScreen(
     onOpenLeftover: () -> Unit = {},
     /** «رو به اتمام» card taps through to the pantry (#106). */
     onOpenPantry: () -> Unit = {},
+    /** Category chip on the home rail — opens that category's dishes. */
+    onCategoryClick: (Long) -> Unit = {},
 ) {
     val suggestion by viewModel.suggestion.collectAsState()
+    val categories by viewModel.categories.collectAsState()
     val mealLabel by viewModel.mealLabel.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
     val view = LocalView.current
@@ -171,7 +188,7 @@ fun HomeScreen(
     // Freeze decision prompt (#120): only when a freeze is the difference
     // between holding the streak and losing it, and not declined today.
     if (streakUi.promptVisible) {
-        AlertDialog(
+        TahdigDialog(
             onDismissRequest = { viewModel.declineFreeze() },
             title = {
                 Text(
@@ -234,10 +251,12 @@ fun HomeScreen(
                 // The action row (چرخوندن incl.) fell off the bottom once the
                 // nutrition/streak sections stacked up — scroll instead of clipping.
                 .verticalScroll(homeScroll)
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                // The floating pill nav overlays the last ~80dp. Without this
+                // the primary CTA scrolls under it and reads as clipped.
+                .padding(start = 24.dp, end = 24.dp, bottom = 104.dp),
+            horizontalAlignment = Alignment.Start,
         ) {
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(32.dp))
 
             // Permission priming (#122): the primer lives here because this
             // screen owns the cook event — it shows exactly once per session,
@@ -252,35 +271,156 @@ fun HomeScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            // Meal label pill + streak number (#120). Streak renders only
-            // when alive — a 0 would read as failure, not information.
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Meal window + streak (#120), as the screen's masthead.
+            //
+            // Every one of the audited apps opens with a brand band that
+            // states where you are (Bring!/Mealime/Chibo Khorm all paint a
+            // saturated header over a light body). Tahdig's equivalent is
+            // quiet — no band, but the meal window and the streak now read
+            // from the start edge as a masthead instead of floating as two
+            // centered pills. Streak renders only when alive: a 0 would
+            // read as failure, not information.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = mealLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .background(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(8.dp),
-                        )
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontFamily = YekanBakh,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f),
                 )
                 if (streakUi.state.current > 0) {
-                    Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "\uD83D\uDD25 " +
-                            PersianText.toPersianDigits(streakUi.state.current.toString()) + " روز",
+                        text = PersianText.toPersianDigits(streakUi.state.current.toString()) + " روز",
                         style = MaterialTheme.typography.labelLarge,
                         fontFamily = YekanBakh,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .background(
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(Radius.pill),
                             )
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                     )
+                }
+            }
+
+            // Category rail. Chibo Khorm puts a horizontal chip row under the
+            // header on all eight of its screens — the single most repeated
+            // pattern in the audit, and the fix for the one real gap here:
+            // the catalogue was only reachable through a text link below the
+            // fold. Chips, not tiles: a rail costs one line of height.
+            if (categories.isNotEmpty()) {
+                Spacer(Modifier.height(16.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(categories, key = { it.id }) { cat ->
+                        TahdigChip(
+                            selected = false,
+                            onClick = { onCategoryClick(cat.id) },
+                            label = {
+                                Text(cat.name, fontFamily = YekanBakh)
+                            },
+                        )
+                    }
+                }
+            }
+
+            // ── The screen's one job ────────────────────────────────────
+            // The actionable dish used to sit at line ~595, below the
+            // dish-of-the-day card, tips, nutrition, water and caffeine, so
+            // «پختم» needed a scroll to reach while a decorative card owned
+            // the top. The suggestion and its verbs now lead the screen.
+            Spacer(Modifier.height(24.dp))
+            if (suggestion != null) {
+                SuggestionCard(
+                    food = suggestion!!,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                TahdigSkeleton.HeroCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    titleWidth = 180.dp,
+                    bodyHeight = 132.dp,
+                )
+            }
+
+            // ── Actions ────────────────────────────────────────────────
+            // Moved directly under the dish: the screen exists for «پختم»,
+            // and it used to sit below the nutrition/water/streak stack, so
+            // the primary action needed a scroll to reach.
+            // ── Actions ────────────────────────────────────────────────
+            //
+            // Emphasis scale (Material 3): exactly ONE filled button per
+            // region, and it goes to the action the screen exists for. Here
+            // that is «پختم» — recording the cook is the whole point of the
+            // suggestion card. It used to be a bare IconButton while the two
+            // secondary actions were filled and weighted, so the eye landed on
+            // «غذای دیگه»/«چرخوندن» and the primary read as tertiary. Favorite
+            // and block stay icon-only: they are toggles, not verbs.
+            Button(
+                onClick = {
+                    Haptics.confirm(view)
+                    viewModel.markCooked()
+                    // Re-evaluate badges right after the cook, which is the
+                    // only moment a badge can newly unlock.
+                    badges?.refresh()
+                },
+                enabled = suggestion != null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Restaurant,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Text("پختم", fontFamily = YekanBakh, style = MaterialTheme.typography.titleMedium)
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            // Secondary verbs: present, but clearly one step down.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        Haptics.tap(view)
+                        viewModel.roll()
+                    },
+                    enabled = suggestion != null,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("غذای دیگه", fontFamily = YekanBakh)
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        Haptics.tap(view)
+                        viewModel.openSpin()
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Casino,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("چرخوندن", fontFamily = YekanBakh)
                 }
             }
 
@@ -290,16 +430,27 @@ fun HomeScreen(
             dishOfDay?.let { dod ->
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "🌟 غذای امروز",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontFamily = YekanBakh,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
+                        Row(
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = "غذای امروز",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontFamily = YekanBakh,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = dod.name,
@@ -321,12 +472,13 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(12.dp))
 
-            // ── First-run hints (#126) ─────────────────────────────────────
+            
+// ── First-run hints (#126) ─────────────────────────────────────
             // One line each, shown until dismissed, never returning after.
             // Placed below the suggestion so they never push the dish off screen.
             FirstRunTip(
                 id = FirstRun.Tip.HOME_REROLL,
-                text = "«غذای دیگه» یه انتخاب تازه میاره؛ قلب برای ذخیره، دست برای مسدود کردن.",
+                text = "«غذای دیگه» یه انتخاب تازه میاره؛ ستاره برای ذخیره، رد کردن برای مسدود کردن.",
             )
             FirstRunTip(
                 id = FirstRun.Tip.PANTRY,
@@ -341,7 +493,7 @@ fun HomeScreen(
             // empty, so a fresh pantry shows no empty row.
             if (expirySummary.isNotBlank()) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -484,7 +636,7 @@ fun HomeScreen(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(occasionDishes, key = { it.id }) { food ->
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(Radius.sm),
                                 color = MaterialTheme.colorScheme.surface,
                                 border = androidx.compose.foundation.BorderStroke(
                                     1.dp,
@@ -519,7 +671,7 @@ fun HomeScreen(
             leftoverSuggestions.takeIf { it.isNotEmpty() }?.let { leftovers ->
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -544,7 +696,7 @@ fun HomeScreen(
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(leftovers, key = { it.id }) { food ->
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(Radius.sm),
                                     color = MaterialTheme.colorScheme.surface,
                                     modifier = Modifier.clickable { onFoodClick(food.id) },
                                 ) {
@@ -562,19 +714,12 @@ fun HomeScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            // Suggestion card
-            if (suggestion != null) {
-                SuggestionCard(
-                    food = suggestion!!,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                Text(
-                    text = "در حال انتخاب…",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            // Suggestion card.
+            //
+            // The hero used to be a bare «در حال انتخاب…» line, so the card
+            // arrived with a jarring pop — that pop reads as the app being
+            // slow even when it isn't. The skeleton holds the shape the card
+            // will take, so the lamp settles in instead of landing.
 
             // Spin sheet (#123) — wheel of the current filter pool.
             if (spinOpen) {
@@ -598,95 +743,35 @@ fun HomeScreen(
             // No weight() here — a scrolling column has unbounded height.
             Spacer(Modifier.height(16.dp))
 
-            // Action buttons
+
+            Spacer(Modifier.height(4.dp))
+
+            // Toggles, kept quiet and full-width-tappable so they never
+            // compete with the verbs above.
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Favorite toggle
-                IconButton(
-                    onClick = {
+                OutlinedIconToggle(
+                    checked = isFavorite,
+                    enabled = suggestion != null,
+                    onCheckedChange = {
                         Haptics.tap(view)
                         viewModel.toggleFavorite()
                     },
+                    checkedIcon = Icons.Default.Favorite,
+                    uncheckedIcon = Icons.Default.FavoriteBorder,
+                    label = "علاقه‌مندی",
+                )
+                OutlinedIconToggle(
+                    checked = false,
                     enabled = suggestion != null,
-                ) {
-                    Icon(
-                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = if (isFavorite) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها",
-                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-
-                // Cooked — triggers the leftover prompt
-                IconButton(
-                    onClick = {
-                        Haptics.confirm(view)
-                        viewModel.markCooked()
-                        // Re-evaluate badges right after the cook, which is the
-                        // only moment a badge can newly unlock.
-                        badges?.refresh()
-                    },
-                    enabled = suggestion != null,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Restaurant,
-                        contentDescription = "پختم",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-
-                // Re-roll
-                Button(
-                    onClick = {
-                        Haptics.tap(view)
-                        viewModel.roll()
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "غذای دیگه",
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("غذای دیگه")
-                }
-
-                // Dinner roulette (#123)
-                Button(
-                    onClick = {
-                        Haptics.tap(view)
-                        viewModel.openSpin()
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Casino,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("چرخوندن")
-                }
-
-                // Block current
-                Button(
-                    onClick = { viewModel.toggleBlocked() },
-                    enabled = suggestion != null,
-                    modifier = Modifier
-                        .size(52.dp),
-                    shape = CircleShape,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Block,
-                        contentDescription = "دیگه اینو نده",
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                    onCheckedChange = { viewModel.toggleBlocked() },
+                    checkedIcon = Icons.Default.Block,
+                    uncheckedIcon = Icons.Default.Block,
+                    label = "اینو نده",
+                )
             }
 
             Spacer(Modifier.height(32.dp))
@@ -720,7 +805,7 @@ fun TodayCard(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(Radius.md),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -794,6 +879,18 @@ private fun RingColumn(label: String, fraction: Double, consumed: Int, target: I
     // they are captured out here and used inside the Canvas below.
     val trackColor = MaterialTheme.colorScheme.outlineVariant
     val arcColor = MaterialTheme.colorScheme.primary
+    // The ring draws itself in — a static arc at first paint reads as a
+    // loading artifact; a settle reads as the day's progress being told.
+    val reduce = LocalReduceMotion.current
+    val sweep = remember { Animatable(if (reduce || fraction <= 0.0) fraction.toFloat() else 0f) }
+    LaunchedEffect(fraction) {
+        if (!reduce) {
+            sweep.snapTo(0f)
+            sweep.animateTo(fraction.toFloat(), Motion.gentle())
+        } else {
+            sweep.snapTo(fraction.toFloat())
+        }
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.Center) {
             Canvas(modifier = Modifier.size(56.dp)) {
@@ -806,11 +903,11 @@ private fun RingColumn(label: String, fraction: Double, consumed: Int, target: I
                     useCenter = false,
                     style = Stroke(width = stroke),
                 )
-                if (fraction > 0) {
+                if (sweep.value > 0) {
                     drawArc(
                         color = arcColor,
                         startAngle = -90f,
-                        sweepAngle = (360.0 * fraction).toFloat(),
+                        sweepAngle = (360.0 * sweep.value).toFloat(),
                         useCenter = false,
                         style = Stroke(width = stroke),
                     )
@@ -844,84 +941,122 @@ fun SuggestionCard(
     food: com.erfanbagheri.tahdig.data.local.entity.FoodEntity,
     modifier: Modifier = Modifier,
 ) {
-    val emoji = com.erfanbagheri.tahdig.util.FoodVisuals.emoji(food.categoryId)
+    val reduce = LocalReduceMotion.current
+
+    // The suggestion is the one hero surface in the app — the "lamp". It
+    // gets the biggest radius, the one allowed felt shadow, and a warm
+    // rim wash so it reads as lit, not merely raised. The entrance is a
+    // spring (emil/animate: a card that changes identity arrives, it
+    // does not blink), interrupted safely if the user re-rolls mid-flight.
+    val entrance = remember { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(food.id) {
+        entrance.snapTo(if (reduce) 1f else 0f)
+        if (!reduce) entrance.animateTo(1f, Motion.appear())
+    }
 
     Column(
         modifier = modifier
             .semantics { contentDescription = "پیشنهاد غذا: ${food.name}" }
+            .graphicsLayer {
+                val e = entrance.value
+                alpha = e
+                translationY = (1f - e) * 14.dp.toPx()
+            }
+            .shadow(elevation = Elevation.lamp, shape = RoundedCornerShape(Radius.xl), clip = false)
             .background(
                 color = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(20.dp),
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // Hero: real photo when available, category emoji otherwise
-        DishPhoto(
-            imageUrl = food.imageUrl,
-            categoryId = food.categoryId,
-            height = 200.dp,
-            cornerRadius = 0.dp,
-            modifier = Modifier.clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
-        )
-
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-        // Food name — big, centered
-        Text(
-            text = food.name,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            fontFamily = YekanBakh,
-            fontSize = 32.sp,
-        )
-
-        // Description
-        if (food.description.isNotBlank()) {
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = food.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                fontFamily = YekanBakh,
+                shape = RoundedCornerShape(Radius.xl),
             )
-        }
-
-        // Meta row: prep time + difficulty
-        if (food.prepTimeMin > 0 || food.difficulty.isNotBlank()) {
-            Spacer(Modifier.height(20.dp))
+            .clip(RoundedCornerShape(Radius.xl)),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        // Hero photo with the meta as glass pills ON the image.
+        //
+        // Chibo Khorm and Mealime both put cook time on the photo rather than
+        // under it: the eye gets name + cost in one fixation, and the body
+        // below stays for prose. Tahdig had them in the text block, which
+        // pushed the ingredients off the first screen.
+        Box {
+            DishPhoto(
+                imageUrl = food.imageUrl,
+                categoryId = food.categoryId,
+                height = 216.dp,
+                cornerRadius = 0.dp,
+                modifier = Modifier.clip(
+                    RoundedCornerShape(topStart = Radius.xl, topEnd = Radius.xl),
+                ),
+            )
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (food.prepTimeMin > 0) {
-                    MetaChip("زمان آماده‌سازی: ${food.prepTimeMin} دقیقه")
+                    PhotoPill(
+                        text = "${com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(food.prepTimeMin)} دقیقه",
+                    )
                 }
                 if (food.difficulty.isNotBlank()) {
-                    MetaChip("سختی: ${difficultyLabel(food.difficulty)}")
+                    PhotoPill(difficultyLabel(food.difficulty))
                 }
             }
         }
 
-        // Ingredients
-        if (food.ingredients.isNotBlank()) {
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = "مواد لازم",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+        Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp)) {
+        // Food name — the loudest thing on the screen, reading from the
+        // start edge so it aligns with every other row beneath it.
+        Text(
+            text = food.name,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Start,
+            fontFamily = YekanBakh,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        // Description
+        if (food.description.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = food.ingredients,
-                style = MaterialTheme.typography.bodySmall,
+                text = food.description,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Start,
                 fontFamily = YekanBakh,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // Ingredients — a hairline rule, not a card-in-card. Chibo Khorm's
+        // avoid-list is explicit about not stacking strokes; one divider is
+        // enough to separate the prose from the list.
+        if (food.ingredients.isNotBlank()) {
+            Spacer(Modifier.height(16.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(LocalHairline.current)
+                    .background(MaterialTheme.colorScheme.outlineVariant),
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "مواد لازم",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = food.ingredients,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Start,
+                fontFamily = YekanBakh,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -929,16 +1064,39 @@ fun SuggestionCard(
     }
 }
 
+/**
+ * A meta pill that sits on a photo.
+ *
+ * Its own component because the contrast problem is real: photo luminance is
+ * unknown, so the pill carries a scrim rather than trusting the image. Fixed
+ * near-black at 62% keeps white text above 4.5:1 on any photo, light or dark.
+ */
+@Composable
+private fun PhotoPill(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        fontFamily = YekanBakh,
+        color = Color.White,
+        modifier = Modifier
+            .background(
+                color = Color.Black.copy(alpha = 0.62f),
+                shape = RoundedCornerShape(Radius.pill),
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
 @Composable
 fun MetaChip(label: String) {
     Text(
         text = label,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(Radius.xs),
             )
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
@@ -950,6 +1108,57 @@ private fun difficultyLabel(d: String): String = when (d.uppercase()) {
     "HARD" -> "سخت"
     else -> d
 }
+
+/**
+ * A quiet full-width toggle for the home screen's secondary rows.
+ *
+ * M3's `IconToggleButton` is a bare 48dp target with no label, which on this
+ * row read as decoration next to two labelled buttons. This keeps the icon
+ * toggle semantics but shows the action name, so nothing on screen is a
+ * mystery the user has to guess.
+ */
+@Composable
+private fun RowScope.OutlinedIconToggle(
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    checkedIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    uncheckedIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(Radius.pill)
+    val bg = if (checked) colors.secondaryContainer else colors.surface
+    val fg = if (checked) colors.onSecondaryContainer else colors.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .weight(1f)
+            .height(48.dp)
+            .clip(shape)
+            .background(bg)
+            .then(
+                if (enabled) Modifier.clickable { onCheckedChange(!checked) }
+                else Modifier
+            ),
+    ) {
+        Icon(
+            imageVector = if (checked) checkedIcon else uncheckedIcon,
+            contentDescription = null,
+            tint = fg,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = label,
+            fontFamily = YekanBakh,
+            style = MaterialTheme.typography.labelLarge,
+            color = fg,
+        )
+    }
+}
+
 
 /** Meal buckets as (key, Farsi label) pairs for the sheet's زمان chips. */
 private val MEAL_BUCKETS = listOf(
@@ -981,7 +1190,7 @@ private fun SpinSheet(
     onOpenDish: (Long) -> Unit,
     onLanded: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onClose) {
+    TahdigSheet(onDismissRequest = onClose) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1003,7 +1212,7 @@ private fun SpinSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 MEAL_BUCKETS.forEach { (key, fa) ->
-                    FilterChip(
+                    TahdigChip(
                         selected = bucket == key,
                         onClick = { onPickFilters(key, diet) },
                         label = { Text(fa, fontFamily = YekanBakh) },
@@ -1016,13 +1225,13 @@ private fun SpinSheet(
                     .fillMaxWidth()
                     .padding(top = 4.dp),
             ) {
-                FilterChip(
+                TahdigChip(
                     selected = diet == null,
                     onClick = { onPickFilters(bucket, null) },
                     label = { Text("همه", fontFamily = YekanBakh) },
                 )
                 DietFilter.values().forEach { d ->
-                    FilterChip(
+                    TahdigChip(
                         selected = diet == d,
                         onClick = { onPickFilters(bucket, d) },
                         label = { Text(d.label, fontFamily = YekanBakh) },

@@ -69,7 +69,7 @@ object PhotoChallenge {
         val n = PersianText.toPersianDigits(count.toString())
         val goal = PersianText.toPersianDigits(WEEKLY_GOAL.toString())
         return when {
-            count >= WEEKLY_GOAL -> "این هفته $n عکس گذاشتی — چالش کامل شد ✅"
+            count >= WEEKLY_GOAL -> "این هفته $n عکس گذاشتی — چالش کامل شد"
             count == 0 -> "این هفته هنوز عکسی نگذاشتی — هدف: $goal عکس"
             else -> "این هفته $n عکس گذاشتی — $goal تا هدف"
         }

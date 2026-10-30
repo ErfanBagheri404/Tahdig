@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -60,6 +61,7 @@ import com.erfanbagheri.tahdig.ui.components.DishThumb
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.PantryViewModel
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
  * «چی دارم؟» — pantry staples and what they can cook right now.
@@ -144,7 +146,7 @@ fun PantryScreen(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { viewModel.addDraft() }),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -272,7 +274,7 @@ private fun SectionHeader(label: String) {
 @Composable
 private fun PantryChip(label: String, onRemove: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(Radius.lg),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Row(
@@ -342,7 +344,7 @@ private fun PantryDishRow(
                     if (badge) {
                         Spacer(Modifier.width(6.dp))
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(Radius.xs),
                             color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
                         ) {
                             Text(
@@ -358,7 +360,7 @@ private fun PantryDishRow(
             }
             if (food.prepTimeMin > 0) {
                 Text(
-                    text = "${food.prepTimeMin} دقیقه",
+                    text = "${com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(food.prepTimeMin)} دقیقه",
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = YekanBakh,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -47,6 +47,7 @@ import com.erfanbagheri.tahdig.util.DurationParser
 import com.erfanbagheri.tahdig.util.PersianText
 import kotlinx.coroutines.delay
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /** Wall-clock tick shared by the center and the strip — one clock, no drift between them. */
 @Composable
@@ -178,7 +179,7 @@ fun TimerCenterOverlay(onClose: () -> Unit, defaultName: String = "تایمر") 
                     modifier = Modifier.weight(1f),
                     placeholder = { Text("نام (ته‌دیگ)", fontFamily = YekanBakh) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     colors = timerFieldColors(),
                 )
                 OutlinedTextField(
@@ -187,7 +188,7 @@ fun TimerCenterOverlay(onClose: () -> Unit, defaultName: String = "تایمر") 
                     modifier = Modifier.weight(0.8f),
                     placeholder = { Text("۱۰ دقیقه", fontFamily = YekanBakh) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     colors = timerFieldColors(),
                 )
                 // «۱۰ دقیقه» parses as text; a bare «45» means seconds — the hint

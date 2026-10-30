@@ -58,6 +58,15 @@ import com.erfanbagheri.tahdig.ui.screen.HomeScreen
 import com.erfanbagheri.tahdig.ui.screen.LeftoverScreen
 import androidx.compose.ui.Alignment
 import com.erfanbagheri.tahdig.ui.components.UndoSnackbarHost
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+import com.erfanbagheri.tahdig.ui.theme.Elevation
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.theme.TahdigNavItem
+import com.erfanbagheri.tahdig.ui.theme.ContentSwap
 import com.erfanbagheri.tahdig.ui.screen.OnboardingPager
 import com.erfanbagheri.tahdig.ui.screen.ImportHubScreen
 import com.erfanbagheri.tahdig.ui.screen.RecipeImportScreen
@@ -98,6 +107,7 @@ import com.erfanbagheri.tahdig.ui.viewmodel.ShoppingViewModel
 import com.erfanbagheri.tahdig.ui.viewmodel.LeftoverViewModel
 import com.erfanbagheri.tahdig.ui.viewmodel.CookHeatmapViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.navigationBarsPadding
 
 class MainActivity : ComponentActivity() {
 
@@ -426,45 +436,68 @@ private fun TahdigApp(
         bottomBar = {
             // Fullscreen cook-along (#93): no bottom nav while the mode owns the screen.
             if (detailFoodId < 0 && stepModeFoodId < 0) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                // The nav bar is a floating surface, not a docked strip: it is
+                // inset from the edges and rounded, which is what makes it read
+                // as part of the app rather than part of the OS.
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(Radius.pill),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 0.dp,
+                    shadowElevation = Elevation.lamp,
                 ) {
-                    NavigationBarItem(
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                    TahdigNavItem(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
                         icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                        label = { Text("خانه") },
+                        label = "خانه",
+                        modifier = Modifier.weight(1f),
                     )
-                    NavigationBarItem(
+                    TahdigNavItem(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         icon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        label = { Text("جستجو") },
+                        label = "جستجو",
+                        modifier = Modifier.weight(1f),
                     )
-                    NavigationBarItem(
+                    TahdigNavItem(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
                         icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
-                        label = { Text("علاقه‌مندی‌ها") },
+                        label = "علاقه‌مندی‌ها",
+                        modifier = Modifier.weight(1f),
                     )
-                    NavigationBarItem(
+                    TahdigNavItem(
                         selected = selectedTab == 3,
                         onClick = { selectedTab = 3 },
                         icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
-                        label = { Text("لیست خرید") },
+                        label = "لیست خرید",
+                        modifier = Modifier.weight(1f),
                     )
-                    NavigationBarItem(
+                    TahdigNavItem(
                         selected = selectedTab == 4,
                         onClick = { selectedTab = 4 },
                         icon = { Icon(Icons.Default.Star, contentDescription = null) },
-                        label = { Text("برنامه") },
+                        label = "برنامه",
+                        modifier = Modifier.weight(1f),
                     )
-                    NavigationBarItem(
+                    TahdigNavItem(
                         selected = selectedTab == 5,
                         onClick = { selectedTab = 5 },
                         icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        label = { Text("تنظیمات") },
+                        label = "تنظیمات",
+                        modifier = Modifier.weight(1f),
                     )
+                    }
                 }
             }
         },
@@ -479,255 +512,261 @@ private fun TahdigApp(
         // #127: one undo host for the whole app. Any ViewModel arms UndoHub
         // and the snackbar appears here, above every screen.
         UndoSnackbarHost(modifier = Modifier.align(Alignment.BottomCenter))
-        when {
-            // #75: the import hub (paste / source buttons) and the review screen
-            // are two states of ONE destination, so a shared draft swaps the
-            // hub for the review rather than pushing a second screen.
-            importHubOpen -> {
-                ImportHubScreen(
-                    onDraftReady = { draft -> hubDraft = draft },
-                    onBack = { importHubOpen = false },
-                    // #77: no callback — the row stays unrendered and the hub keeps
-                    // its single paste field, so «نشانی ویدیو» is only one tap away.
-                    onPasteVideoUrl = {
-                        importHubOpen = true
-                    },
-                    // #76: gallery pick -> bundled on-device ML Kit -> the
-                    // shared parser. No network, no API key.
-                    onScanPhoto = { scanLauncher() },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            // Hub-captured drafts (#75) and share-sheet drafts (#75) share the
-            // one review screen, so validation and save cannot diverge.
-            hubDraft != null || importDraft != null -> {
-                val draft = hubDraft ?: importDraft!!
-                RecipeImportScreen(
-                    draft = draft,
-                    onSave = {
-                        onSaveImport(it)
-                        hubDraft = null
-                        importHubOpen = false
-                    },
-                    onBack = {
-                        hubDraft = null
-                        onImportHandled()
-                    },
-                    lowConfidenceLines = ocrLowConfidence,
-                    provenancePhotoUri = ocrPhotoUri,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            stepModeFoodId >= 0 -> {
-                    // Captured at composition: onCooked runs outside composable context (#98).
-                    val homeVm: HomeViewModel = viewModel()
-                    StepModeScreen(
-                        foodId = stepModeFoodId,
-                        onBack = { stepModeFoodId = -1L; stepModeResume = false },
-                        resume = stepModeResume,
-                        // A technique overlay owns back while open (#101).
-                        backEnabled = techniqueRoute.isEmpty(),
-                        onTechnique = { techniqueRoute = it },
-                        // Done state (#98): rating lands on detail; «پختم» → leftovers + Home.
-                        onRate = {
-                            detailFoodId = stepModeFoodId
-                            stepModeFoodId = -1L
-                            stepModeResume = false
+        // Tab swaps crossfade rather than jump: six tabs share one Scaffold,
+        // and an instant swap made each tap read as a new screen with no
+        // continuity. Under reduced motion the swap is instant.
+        ContentSwap(key = selectedTab) {
+            when {
+                // #75: the import hub (paste / source buttons) and the review screen
+                // are two states of ONE destination, so a shared draft swaps the
+                // hub for the review rather than pushing a second screen.
+                importHubOpen -> {
+                    ImportHubScreen(
+                        onDraftReady = { draft -> hubDraft = draft },
+                        onBack = { importHubOpen = false },
+                        // #77: no callback — the row stays unrendered and the hub keeps
+                        // its single paste field, so «نشانی ویدیو» is only one tap away.
+                        onPasteVideoUrl = {
+                            importHubOpen = true
                         },
-                        onCooked = { f ->
-                            homeVm.showLeftoversFor(f)
-                            // Journal stamp (#124) — same event as the history
-                            // and nutrition rows, and the prompt rides Home.
-                            homeVm.stampCook(f.id)
-                            // Streak line on the widget moved (#131).
-                            com.erfanbagheri.tahdig.widget.DishOfDayWidget.refreshAll(context)
-                            detailFoodId = -1L
-                            stepModeFoodId = -1L
-                            stepModeResume = false
-                            selectedTab = 0
-                        },
-                    )
-                }
-                detailFoodId >= 0 -> {
-                    val rvm: RatingViewModel = viewModel()
-                    val svm: ShoppingViewModel = viewModel()
-                    val mvm: com.erfanbagheri.tahdig.ui.viewmodel.MilestoneViewModel = viewModel()
-                    val tagVm: com.erfanbagheri.tahdig.ui.viewmodel.TagViewModel = viewModel()
-                    FoodDetailScreen(
-                        foodId = detailFoodId,
-                        onBack = { detailFoodId = -1L },
-                        onStartStepMode = { id -> detailFoodId = -1L; stepModeResume = false; stepModeFoodId = id },
-                        onResumeStepMode = { id -> detailFoodId = -1L; stepModeResume = true; stepModeFoodId = id },
-                        ratingViewModel = rvm,
-                        milestoneViewModel = mvm,
-                        tagViewModel = tagVm,
-                        onAddToShoppingList = { id, ingredients ->
-                            svm.addIngredients(id, ingredients)
-                            detailFoodId = -1L
-                        },
-                        onAddMissing = { missing ->
-                            // Same dish context: only the gap goes on the list.
-                            svm.addIngredients(detailFoodId, missing)
-                            detailFoodId = -1L
-                        },
-                        onShare = { food -> shareTarget = food },
-                        onExportFile = { food ->
-                            onStageExport(food)
-                            recipeExportLauncher.launch(RecipeTransfer.fileName(food))
-                        },
-                    )
-                }
-                browseCategories -> {
-                    val cm = viewModel<CategoryViewModel>()
-                    CategoryBrowseScreen(
-                        viewModel = cm,
-                        onCategoryClick = { categoryRoute = it },
-                        onBack = { browseCategories = false },
-                        onTechniques = { browseTechniques = true },
-                        onOccasions = { browseOccasions = true },
-                        onCuisineMap = { browseCuisineMap = true },
-                    )
-                }
-                showPantry -> {
-                    val vm: PantryViewModel = viewModel()
-                    val svm: ShoppingViewModel = viewModel()
-                    PantryScreen(
-                        viewModel = vm,
-                        onFoodClick = { detailFoodId = it },
-                        onBack = { showPantry = false },
-                        onOpenLeftover = { showPantry = false; showLeftover = true },
-                        // Swipe on an expiring row (#106): the replacement goes on
-                        // the shopping list, the stale row leaves the pantry.
-                        onAddToShopping = { item -> svm.addItems(item.item) },
-                    )
-                }
-                showLeftover -> {
-                    // #107: single-shot session — closing forgets it (VM has no persistence).
-                    val lvm: LeftoverViewModel = viewModel()
-                    LeftoverScreen(
-                        viewModel = lvm,
-                        onFoodClick = { detailFoodId = it },
-                        onBack = { showLeftover = false },
-                    )
-                }
-                showScanner -> {
-                    // #116: a scanned product is added by NAME — it is not one of
-                    // the seed dishes, so it has no foodId to add by.
-                    val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BarcodeViewModel = viewModel()
-                    val svm: ShoppingViewModel = viewModel()
-                    val pvm: PantryViewModel = viewModel()
-                    BarcodeScreen(
-                        viewModel = bvm,
-                        onAddToShopping = { name -> svm.addItems(name) },
-                        onAddToPantry = { name -> pvm.addItem(name) },
-                        onBack = { showScanner = false },
+                        // #76: gallery pick -> bundled on-device ML Kit -> the
+                        // shared parser. No network, no API key.
+                        onScanPhoto = { scanLauncher() },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                showHeatmap -> {
-                    val vm: CookHeatmapViewModel = viewModel()
-                    CookHeatmapScreen(
-                        viewModel = vm,
-                        onBack = { showHeatmap = false },
+                // Hub-captured drafts (#75) and share-sheet drafts (#75) share the
+                // one review screen, so validation and save cannot diverge.
+                hubDraft != null || importDraft != null -> {
+                    val draft = hubDraft ?: importDraft!!
+                    RecipeImportScreen(
+                        draft = draft,
+                        onSave = {
+                            onSaveImport(it)
+                            hubDraft = null
+                            importHubOpen = false
+                        },
+                        onBack = {
+                            hubDraft = null
+                            onImportHandled()
+                        },
+                        lowConfidenceLines = ocrLowConfidence,
+                        provenancePhotoUri = ocrPhotoUri,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
-                showDiary -> {
-                    val vm: com.erfanbagheri.tahdig.ui.viewmodel.DiaryViewModel = viewModel()
-                    DiaryScreen(vm = vm, onBack = { showDiary = false })
+                stepModeFoodId >= 0 -> {
+                        // Captured at composition: onCooked runs outside composable context (#98).
+                        val homeVm: HomeViewModel = viewModel()
+                        StepModeScreen(
+                            foodId = stepModeFoodId,
+                            onBack = { stepModeFoodId = -1L; stepModeResume = false },
+                            resume = stepModeResume,
+                            // A technique overlay owns back while open (#101).
+                            backEnabled = techniqueRoute.isEmpty(),
+                            onTechnique = { techniqueRoute = it },
+                            // Done state (#98): rating lands on detail; «پختم» → leftovers + Home.
+                            onRate = {
+                                detailFoodId = stepModeFoodId
+                                stepModeFoodId = -1L
+                                stepModeResume = false
+                            },
+                            onCooked = { f ->
+                                homeVm.showLeftoversFor(f)
+                                // Journal stamp (#124) — same event as the history
+                                // and nutrition rows, and the prompt rides Home.
+                                homeVm.stampCook(f.id)
+                                // Streak line on the widget moved (#131).
+                                com.erfanbagheri.tahdig.widget.DishOfDayWidget.refreshAll(context)
+                                detailFoodId = -1L
+                                stepModeFoodId = -1L
+                                stepModeResume = false
+                                selectedTab = 0
+                            },
+                        )
+                    }
+                    detailFoodId >= 0 -> {
+                        val rvm: RatingViewModel = viewModel()
+                        val svm: ShoppingViewModel = viewModel()
+                        val mvm: com.erfanbagheri.tahdig.ui.viewmodel.MilestoneViewModel = viewModel()
+                        val tagVm: com.erfanbagheri.tahdig.ui.viewmodel.TagViewModel = viewModel()
+                        FoodDetailScreen(
+                            foodId = detailFoodId,
+                            onBack = { detailFoodId = -1L },
+                            onStartStepMode = { id -> detailFoodId = -1L; stepModeResume = false; stepModeFoodId = id },
+                            onResumeStepMode = { id -> detailFoodId = -1L; stepModeResume = true; stepModeFoodId = id },
+                            ratingViewModel = rvm,
+                            milestoneViewModel = mvm,
+                            tagViewModel = tagVm,
+                            onAddToShoppingList = { id, ingredients ->
+                                svm.addIngredients(id, ingredients)
+                                detailFoodId = -1L
+                            },
+                            onAddMissing = { missing ->
+                                // Same dish context: only the gap goes on the list.
+                                svm.addIngredients(detailFoodId, missing)
+                                detailFoodId = -1L
+                            },
+                            onShare = { food -> shareTarget = food },
+                            onExportFile = { food ->
+                                onStageExport(food)
+                                recipeExportLauncher.launch(RecipeTransfer.fileName(food))
+                            },
+                        )
+                    }
+                    browseCategories -> {
+                        val cm = viewModel<CategoryViewModel>()
+                        CategoryBrowseScreen(
+                            viewModel = cm,
+                            onCategoryClick = { categoryRoute = it },
+                            onBack = { browseCategories = false },
+                            onTechniques = { browseTechniques = true },
+                            onOccasions = { browseOccasions = true },
+                            onCuisineMap = { browseCuisineMap = true },
+                        )
+                    }
+                    showPantry -> {
+                        val vm: PantryViewModel = viewModel()
+                        val svm: ShoppingViewModel = viewModel()
+                        PantryScreen(
+                            viewModel = vm,
+                            onFoodClick = { detailFoodId = it },
+                            onBack = { showPantry = false },
+                            onOpenLeftover = { showPantry = false; showLeftover = true },
+                            // Swipe on an expiring row (#106): the replacement goes on
+                            // the shopping list, the stale row leaves the pantry.
+                            onAddToShopping = { item -> svm.addItems(item.item) },
+                        )
+                    }
+                    showLeftover -> {
+                        // #107: single-shot session — closing forgets it (VM has no persistence).
+                        val lvm: LeftoverViewModel = viewModel()
+                        LeftoverScreen(
+                            viewModel = lvm,
+                            onFoodClick = { detailFoodId = it },
+                            onBack = { showLeftover = false },
+                        )
+                    }
+                    showScanner -> {
+                        // #116: a scanned product is added by NAME — it is not one of
+                        // the seed dishes, so it has no foodId to add by.
+                        val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BarcodeViewModel = viewModel()
+                        val svm: ShoppingViewModel = viewModel()
+                        val pvm: PantryViewModel = viewModel()
+                        BarcodeScreen(
+                            viewModel = bvm,
+                            onAddToShopping = { name -> svm.addItems(name) },
+                            onAddToPantry = { name -> pvm.addItem(name) },
+                            onBack = { showScanner = false },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    showHeatmap -> {
+                        val vm: CookHeatmapViewModel = viewModel()
+                        CookHeatmapScreen(
+                            viewModel = vm,
+                            onBack = { showHeatmap = false },
+                        )
+                    }
+                    showDiary -> {
+                        val vm: com.erfanbagheri.tahdig.ui.viewmodel.DiaryViewModel = viewModel()
+                        DiaryScreen(vm = vm, onBack = { showDiary = false })
+                    }
+                    showBadges -> {
+                        val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel = viewModel()
+                        BadgesScreen(vm = bvm, onBack = { showBadges = false })
+                    }
+                    categoryRoute >= 0 -> {
+                        val cm = viewModel<CategoryViewModel>()
+                        CategoryDishesScreen(
+                            viewModel = cm,
+                            categoryId = categoryRoute,
+                            categoryName = "",
+                            onFoodClick = { detailFoodId = it },
+                            onBack = { categoryRoute = -1L },
+                        )
+                    }
+                    selectedTab == 0 -> {
+                        val vm: HomeViewModel = viewModel()
+                        val wvm: com.erfanbagheri.tahdig.ui.viewmodel.WellnessViewModel = viewModel()
+                        val cvm: com.erfanbagheri.tahdig.ui.viewmodel.CaffeineViewModel = viewModel()
+                        val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel = viewModel()
+                        HomeScreen(
+                            viewModel = vm,
+                            wellness = wvm,
+                            caffeine = cvm,
+                            badges = bvm,
+                            onBrowseCategories = { browseCategories = true },
+                            onFoodClick = { detailFoodId = it },
+                            onOpenLeftover = { showLeftover = true },
+                            onOpenPantry = { showPantry = true },
+                            onCategoryClick = { categoryRoute = it },
+                        )
+                    }
+                    selectedTab == 1 -> {
+                        val vm: SearchViewModel = viewModel()
+                        SearchScreen(
+                            viewModel = vm,
+                            onFoodClick = { detailFoodId = it },
+                            onOpenPantry = { showPantry = true },
+                            onOpenScanner = { showScanner = true },
+                            // #75: the hub shares this tab instead of adding a 7th
+                            // nav item — 6 bottom items is already the practical cap.
+                            onOpenImportHub = { importHubOpen = true },
+                        )
+                    }
+                    selectedTab == 2 -> {
+                        val fvm: FavoritesViewModel = viewModel()
+                        val hvm: HistoryViewModel = viewModel()
+                        val jvm: com.erfanbagheri.tahdig.ui.viewmodel.JournalViewModel = viewModel()
+                        FavoritesScreen(
+                            favoritesViewModel = fvm,
+                            historyViewModel = hvm,
+                            journalViewModel = jvm,
+                            onFoodClick = { detailFoodId = it },
+                            // #126: every ghost-row CTA needs a way out of the
+                            // empty list it was shown in.
+                            onGoHome = { selectedTab = 0 },
+                            startInJournal = startAttachPhoto,
+                            onAttachHandled = onAttachHandled,
+                        )
+                    }
+                    selectedTab == 3 -> {
+                        val vm: ShoppingViewModel = viewModel()
+                        ShoppingListScreen(viewModel = vm, onGoHome = { selectedTab = 0 })
+                    }
+                    selectedTab == 4 -> {
+                        val vm: MealPlanViewModel = viewModel()
+                        val svm: ShoppingViewModel = viewModel()
+                        MealPlanScreen(
+                            viewModel = vm,
+                            onFoodClick = { detailFoodId = it },
+                            onAddPlanToShopping = { svm.addPlanIngredients() },
+                        )
+                    }
+                    selectedTab == 5 -> {
+                        val vm: SettingsViewModel = viewModel()
+                        SettingsScreen(
+                            viewModel = vm,
+                            onBackup = { backupLauncher.launch("tahdig-backup.db") },
+                            onRestore = { restoreLauncher.launch(arrayOf("*/*")) },
+                            onTransfer = { bundleAction = "export" },
+                            onRestoreBundle = { bundleAction = "import" },
+                            onOpenHeatmap = { showHeatmap = true },
+                            onOpenDiary = { showDiary = true },
+                            onOpenBadges = { showBadges = true },
+                            onOpenTags = { showTags = true },
+                        )
+                    }
+                    showTags -> {
+                        val tagVm: com.erfanbagheri.tahdig.ui.viewmodel.TagViewModel = viewModel()
+                        com.erfanbagheri.tahdig.ui.screen.TagsManagerScreen(
+                            viewModel = tagVm,
+                            onBack = { showTags = false },
+                        )
+                    }
                 }
-                showBadges -> {
-                    val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel = viewModel()
-                    BadgesScreen(vm = bvm, onBack = { showBadges = false })
-                }
-                categoryRoute >= 0 -> {
-                    val cm = viewModel<CategoryViewModel>()
-                    CategoryDishesScreen(
-                        viewModel = cm,
-                        categoryId = categoryRoute,
-                        categoryName = "",
-                        onFoodClick = { detailFoodId = it },
-                        onBack = { categoryRoute = -1L },
-                    )
-                }
-                selectedTab == 0 -> {
-                    val vm: HomeViewModel = viewModel()
-                    val wvm: com.erfanbagheri.tahdig.ui.viewmodel.WellnessViewModel = viewModel()
-                    val cvm: com.erfanbagheri.tahdig.ui.viewmodel.CaffeineViewModel = viewModel()
-                    val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel = viewModel()
-                    HomeScreen(
-                        viewModel = vm,
-                        wellness = wvm,
-                        caffeine = cvm,
-                        badges = bvm,
-                        onBrowseCategories = { browseCategories = true },
-                        onFoodClick = { detailFoodId = it },
-                        onOpenLeftover = { showLeftover = true },
-                        onOpenPantry = { showPantry = true },
-                    )
-                }
-                selectedTab == 1 -> {
-                    val vm: SearchViewModel = viewModel()
-                    SearchScreen(
-                        viewModel = vm,
-                        onFoodClick = { detailFoodId = it },
-                        onOpenPantry = { showPantry = true },
-                        onOpenScanner = { showScanner = true },
-                        // #75: the hub shares this tab instead of adding a 7th
-                        // nav item — 6 bottom items is already the practical cap.
-                        onOpenImportHub = { importHubOpen = true },
-                    )
-                }
-                selectedTab == 2 -> {
-                    val fvm: FavoritesViewModel = viewModel()
-                    val hvm: HistoryViewModel = viewModel()
-                    val jvm: com.erfanbagheri.tahdig.ui.viewmodel.JournalViewModel = viewModel()
-                    FavoritesScreen(
-                        favoritesViewModel = fvm,
-                        historyViewModel = hvm,
-                        journalViewModel = jvm,
-                        onFoodClick = { detailFoodId = it },
-                        // #126: every ghost-row CTA needs a way out of the
-                        // empty list it was shown in.
-                        onGoHome = { selectedTab = 0 },
-                        startInJournal = startAttachPhoto,
-                        onAttachHandled = onAttachHandled,
-                    )
-                }
-                selectedTab == 3 -> {
-                    val vm: ShoppingViewModel = viewModel()
-                    ShoppingListScreen(viewModel = vm, onGoHome = { selectedTab = 0 })
-                }
-                selectedTab == 4 -> {
-                    val vm: MealPlanViewModel = viewModel()
-                    val svm: ShoppingViewModel = viewModel()
-                    MealPlanScreen(
-                        viewModel = vm,
-                        onFoodClick = { detailFoodId = it },
-                        onAddPlanToShopping = { svm.addPlanIngredients() },
-                    )
-                }
-                selectedTab == 5 -> {
-                    val vm: SettingsViewModel = viewModel()
-                    SettingsScreen(
-                        viewModel = vm,
-                        onBackup = { backupLauncher.launch("tahdig-backup.db") },
-                        onRestore = { restoreLauncher.launch(arrayOf("*/*")) },
-                        onTransfer = { bundleAction = "export" },
-                        onRestoreBundle = { bundleAction = "import" },
-                        onOpenHeatmap = { showHeatmap = true },
-                        onOpenDiary = { showDiary = true },
-                        onOpenBadges = { showBadges = true },
-                        onOpenTags = { showTags = true },
-                    )
-                }
-                showTags -> {
-                    val tagVm: com.erfanbagheri.tahdig.ui.viewmodel.TagViewModel = viewModel()
-                    com.erfanbagheri.tahdig.ui.screen.TagsManagerScreen(
-                        viewModel = tagVm,
-                        onBack = { showTags = false },
-                    )
-                }
-            }
+        }
             // Technique library overlays (#101) — stacked ABOVE the current screen:
             // a technique opened from a step never disposes the step screen, so
             // back lands on the exact step again (acceptance criterion).

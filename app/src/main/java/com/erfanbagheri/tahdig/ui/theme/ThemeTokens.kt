@@ -138,11 +138,12 @@ object ThemeTokens {
      * trade for a recipe app.
      */
     val ACCENTS: List<Accent> = listOf(
-        Accent("زعفرانی", Color(0xFF8B5A00), Color(0xFFFFB74D)),
+        // اناری is the app's own pomegranate — the default, on the house palette.
+        Accent("اناری", Palette.Saffron, Palette.Gold),
         Accent("زرشکی", Color(0xFF9B1B30), Color(0xFFFF8095)),
         Accent("نارنجی", Color(0xFFB35400), Color(0xFFFFB77C)),
-        Accent("زیتونی", Color(0xFF556B27), Color(0xFFB6CC80)),
-        Accent("فیروزه‌ای", Color(0xFF00695C), Color(0xFF6FDCCB)),
+        Accent("زردچوبه‌ای", Palette.Olive, Palette.NightOlive),
+        Accent("سبزی", Palette.Turquoise, Palette.NightTurquoise),
         Accent("نیلی", Color(0xFF2E4A8B), Color(0xFFAEC6FF)),
         Accent("بادمجانی", Color(0xFF6A3D8F), Color(0xFFD5B3F5)),
         Accent("خاکی", Color(0xFF6D4C41), Color(0xFFD7B8AC)),

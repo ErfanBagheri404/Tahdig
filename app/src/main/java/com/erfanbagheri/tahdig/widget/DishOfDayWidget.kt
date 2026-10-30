@@ -179,9 +179,9 @@ class DishOfDayWidget : AppWidgetProvider() {
                     setTextViewText(R.id.widget_dish_name, s.dishName)
                     if (s.streakLine != null) {
                         setTextViewText(R.id.widget_streak_line, s.streakLine)
-                        setViewVisibility(R.id.widget_streak_line, View.VISIBLE)
+                        setViewVisibility(R.id.widget_streak_row, View.VISIBLE)
                     } else {
-                        setViewVisibility(R.id.widget_streak_line, View.GONE)
+                        setViewVisibility(R.id.widget_streak_row, View.GONE)
                     }
                     setOnClickPendingIntent(
                         R.id.widget_btn_shuffle,
@@ -191,9 +191,9 @@ class DishOfDayWidget : AppWidgetProvider() {
                 WidgetLogic.Size.LARGE -> {
                     if (s.streakLine != null) {
                         setTextViewText(R.id.widget_streak_line, s.streakLine)
-                        setViewVisibility(R.id.widget_streak_line, View.VISIBLE)
+                        setViewVisibility(R.id.widget_streak_row, View.VISIBLE)
                     } else {
-                        setViewVisibility(R.id.widget_streak_line, View.GONE)
+                        setViewVisibility(R.id.widget_streak_row, View.GONE)
                     }
                     val rowIds = intArrayOf(
                         R.id.widget_dish_row_1,

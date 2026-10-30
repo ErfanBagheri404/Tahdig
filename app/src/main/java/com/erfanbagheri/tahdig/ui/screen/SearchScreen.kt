@@ -9,7 +9,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -63,7 +66,12 @@ import com.erfanbagheri.tahdig.ui.viewmodel.RecentlyViewedViewModel
 import com.erfanbagheri.tahdig.ui.viewmodel.SearchViewModel
 import androidx.compose.ui.semantics.semantics
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
-
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.theme.animatedContainerColor
+import com.erfanbagheri.tahdig.ui.theme.AnimatedEnter
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.PostAdd
+import androidx.compose.foundation.layout.size
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel,
@@ -169,7 +177,7 @@ fun SearchScreen(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Radius.md),
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -188,14 +196,19 @@ fun SearchScreen(
                     // #129: the 🧺 glyph, the heading and the subcaption were
                     // three stops for one tile; one sentence is enough.
                     .oneA11yStop("چی دارم؟ بگو خونه چی داری، غذا پیشنهاد بده"),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Radius.md),
                 color = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "🧺", fontSize = 20.sp)
+                    Icon(
+                        imageVector = Icons.Filled.Inventory2,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(22.dp),
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -222,14 +235,19 @@ fun SearchScreen(
                     .fillMaxWidth()
                     .clickable(onClick = onOpenImportHub)
                     .oneA11yStop("افزودن دستور؛ بچسبان یا از کارت و ویدیو بگیر"),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Radius.md),
                 color = MaterialTheme.colorScheme.secondaryContainer,
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "📝", fontSize = 20.sp)
+                    Icon(
+                        imageVector = Icons.Filled.PostAdd,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(22.dp),
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -270,6 +288,7 @@ fun SearchScreen(
             // Category filter chips
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 item {
@@ -281,7 +300,7 @@ fun SearchScreen(
                 }
                 items(categories, key = { it.id }) { cat ->
                     CategoryChip(
-                        label = "${cat.emoji} ${cat.name}",
+                        label = cat.name,
                         selected = selectedCategoryId == cat.id,
                         onClick = { viewModel.onCategorySelect(cat.id) },
                     )
@@ -293,6 +312,7 @@ fun SearchScreen(
             // Dietary filter chips
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 item {
@@ -355,6 +375,7 @@ fun SearchScreen(
                 Spacer(Modifier.height(8.dp))
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     items(Flavor.entries.toList()) { fl ->
@@ -423,7 +444,10 @@ fun SearchScreen(
             val cuisine by viewModel.cuisine.collectAsState()
 
             // Time chips
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+            ) {
                 items(TimeBucket.values().toList()) { bucket ->
                     CategoryChip(
                         label = bucket.label,
@@ -436,7 +460,10 @@ fun SearchScreen(
             Spacer(Modifier.height(8.dp))
 
             // Difficulty chips
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+            ) {
                 items(DifficultyFilter.values().toList()) { d ->
                     CategoryChip(
                         label = d.label,
@@ -449,7 +476,10 @@ fun SearchScreen(
             Spacer(Modifier.height(8.dp))
 
             // Cuisine chips — «همه» plus one chip per cuisine present in the DB
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+            ) {
                 item {
                     CategoryChip(
                         label = "همه آشپزی‌ها",
@@ -599,13 +629,15 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(results, key = { it.id }) { food ->
-                        SearchResultItem(
-                            food = food,
-                            onClick = { onFoodClick(food.id) },
-                            // #80: long-press opens the tag sheet for this dish.
-                            onLongClick = { tagViewModel.openSheet(food.id) },
-                        )
+                    itemsIndexed(results, key = { _, it -> it.id }) { index, food ->
+                        AnimatedEnter(index = index) {
+                            SearchResultItem(
+                                food = food,
+                                onClick = { onFoodClick(food.id) },
+                                // #80: long-press opens the tag sheet for this dish.
+                                onLongClick = { tagViewModel.openSheet(food.id) },
+                            )
+                        }
                     }
                 }
             }
@@ -629,11 +661,11 @@ private fun CategoryChip(
     onClick: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (selected)
-            MaterialTheme.colorScheme.primary
-        else
-            MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(Radius.lg),
+        color = animatedContainerColor(
+            if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.surfaceVariant,
+        ),
         modifier = Modifier
             .clickable(
                 onClick = onClick,
@@ -679,7 +711,7 @@ private fun SearchResultItem(
             )
             // #129: result rows were thumb + name + meta = three stops.
             .oneA11yStop(food.name),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(Radius.md),
         color = MaterialTheme.colorScheme.surface,
     ) {
         // Row: photo thumb on the left, text column on the right
@@ -711,7 +743,7 @@ private fun SearchResultItem(
                     )
                     if (food.prepTimeMin > 0) {
                         Text(
-                            text = "${food.prepTimeMin} دقیقه",
+                            text = "${com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(food.prepTimeMin)} دقیقه",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -766,7 +798,7 @@ private fun IngredientField(
             Text(label, fontFamily = YekanBakh)
         },
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(Radius.md),
         // Hidden when the device has no recogniser rather than shown and failing.
         trailingIcon = if (!micAvailable) null else {
             {
@@ -797,11 +829,11 @@ private fun difficultyLabel(d: String): String = when (d.uppercase()) {
 
 /** Farsi label for a [FoodEntity.cuisine] code. */
 private fun cuisineLabel(code: String): String = when (code.uppercase()) {
-    "IRANI" -> "🇮🇷 ایرانی"
+    "IRANI" -> "ایرانی"
     "GILAKI" -> "گیلانی"
     "ISFAHANI" -> "اصفهانی"
     "SHIRAZI" -> "شیرازی"
-    "INTERNATIONAL" -> "🌍 بین‌المللی"
+    "INTERNATIONAL" -> "بین‌المللی"
     "ITALIAN" -> "ایتالیایی"
     "TURKISH" -> "ترکی"
     "ARABIC" -> "عربی"

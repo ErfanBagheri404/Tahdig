@@ -29,6 +29,8 @@ import com.erfanbagheri.tahdig.util.MealTimeHelper
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.util.WeeklyReport
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigProgressBar
 
 /**
  * The diary slot list for today (#114). Flat rows with a hairline
@@ -114,7 +116,7 @@ private fun DiaryRow(
                 // the tap bounds, so the stepper keeps its tight layout.
                 Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(Radius.md))
                     .minTouchTarget()
                     .clickable { onSetTime(row.id, -15) },
                 contentAlignment = Alignment.Center,
@@ -124,7 +126,7 @@ private fun DiaryRow(
             Box(
                 Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(Radius.md))
                     .minTouchTarget()
                     .clickable { onSetTime(row.id, 15) },
                 contentAlignment = Alignment.Center,
@@ -138,7 +140,7 @@ private fun DiaryRow(
             Box(
                 Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(Radius.md))
                     .minTouchTarget()
                     .clickable { onRescale(row.id, row.servings + 0.5) },
                 contentAlignment = Alignment.Center,
@@ -154,7 +156,7 @@ private fun DiaryRow(
             Box(
                 Modifier
                     .size(28.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(Radius.md))
                     .minTouchTarget()
                     .clickable { onRescale(row.id, (row.servings - 0.5).coerceAtLeast(0.5)) },
                 contentAlignment = Alignment.Center,
@@ -166,7 +168,7 @@ private fun DiaryRow(
         // Cycle slot: tapping the chip moves breakfast -> lunch -> snack -> dinner.
         Box(
             Modifier
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(Radius.md))
                 .background(MaterialTheme.colorScheme.secondaryContainer)
                 .clickable {
                     val next = MealTimeHelper.nextSlot(row.mealSlot)
@@ -185,7 +187,7 @@ private fun DiaryRow(
             // #129: this is a delete control. 32dp visual, 48dp hit box.
             Modifier
             .size(32.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(Radius.md))
             .minTouchTarget()
             .clickable { onRemove(row.id) },
             contentAlignment = Alignment.Center,
@@ -222,7 +224,7 @@ fun WeeklySummaryCard(
             if (summary != null && onShare != null) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(Radius.md))
                         .background(MaterialTheme.colorScheme.secondaryContainer)
                         .clickable { onShare() }
                         .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -252,7 +254,7 @@ fun WeeklySummaryCard(
                             Modifier
                                 .fillMaxWidth()
                                 .height((12 + (d.calories.toFloat() / maxCal) * 48).dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(Radius.xs))
                                 .background(MaterialTheme.colorScheme.primary),
                         )
                     } else {
@@ -260,7 +262,7 @@ fun WeeklySummaryCard(
                             Modifier
                                 .fillMaxWidth()
                                 .height(3.dp)
-                                .clip(RoundedCornerShape(2.dp))
+                                .clip(RoundedCornerShape(Radius.xs))
                                 .background(MaterialTheme.colorScheme.outlineVariant),
                         )
                     }
@@ -341,9 +343,9 @@ private fun SummaryStat(label: String, value: Int) {
 fun DiaryProgressStrip(loggedCalories: Int, target: Int, carried: Int, modifier: Modifier = Modifier) {
     val ratio = if (target <= 0) 0f else (loggedCalories.toFloat() / target).coerceIn(0f, 1f)
     Column(modifier = modifier.fillMaxWidth()) {
-        LinearProgressIndicator(
+        TahdigProgressBar(
             progress = { ratio },
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(Radius.xs)),
         )
         Spacer(Modifier.height(4.dp))
         val line = if (target <= 0) {

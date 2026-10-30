@@ -1,6 +1,7 @@
 package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.BarcodeViewModel
+import com.erfanbagheri.tahdig.ui.components.TahdigSkeleton
 
 /**
  * Barcode scanner screen (#116).
@@ -80,14 +82,14 @@ fun BarcodeScreen(
         // normal situation like a failure.
         when (val s = state) {
             is BarcodeViewModel.ScanState.Looking -> item {
-                Text(
-                    "در حال جست‌وجو…",
-                    fontFamily = YekanBakh,
-                    style = MaterialTheme.typography.bodyMedium,
+                // A skeleton in place of the bare «در حال جست‌وجو…» line, so
+                // the found product arrives into a slot instead of pushing
+                // the layout down when it lands.
+                TahdigSkeleton.Rows(
+                    count = 3,
                     modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
+                    leading = 56.dp,
                 )
-                Spacer(Modifier.height(12.dp))
             }
 
             is BarcodeViewModel.ScanState.Found -> item {

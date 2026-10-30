@@ -73,7 +73,7 @@ fun MyNoteEditor(
                 onValueChange = { draft = it },
                 label = { Text("یادداشت من", fontFamily = YekanBakh) },
                 placeholder = {
-                    Text("مثلاً: با لوبیای قرمز درست می‌شود", fontFamily = YekanBakh, fontSize = 13.sp)
+                    Text("مثلاً: با لوبیای قرمز درست می‌شود", style = MaterialTheme.typography.bodyMedium, fontFamily = YekanBakh)
                 },
                 textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(fontFamily = YekanBakh),
                 minLines = 1,
@@ -81,8 +81,8 @@ fun MyNoteEditor(
                 supportingText = {
                     Text(
                         "${draft.length} / ${RatingEntity.MAX_NOTE_CHARS}",
+                        style = MaterialTheme.typography.labelSmall,
                         fontFamily = YekanBakh,
-                        fontSize = 11.sp,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.End,
                     )
@@ -97,13 +97,13 @@ fun MyNoteEditor(
                 }) {
                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text("ذخیره", fontFamily = YekanBakh, fontSize = 13.sp)
+                    Text("ذخیره", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh)
                 }
                 TextButton(onClick = {
                     draft = ""
                     editing = false
                 }) {
-                    Text("انصراف", fontFamily = YekanBakh, fontSize = 13.sp)
+                    Text("انصراف", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh)
                 }
             }
         }
@@ -121,16 +121,16 @@ fun MyNoteEditor(
             }) {
                 Text(
                     if (saved.isBlank()) "+ یادداشت من" else "یادداشت من:",
+                    style = MaterialTheme.typography.labelLarge,
                     fontFamily = YekanBakh,
-                    fontSize = 14.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (saved.isNotBlank()) {
                 Text(
                     text = saved,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontFamily = YekanBakh,
-                    fontSize = 14.sp,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f, fill = true),
                     color = MaterialTheme.colorScheme.onBackground,
@@ -155,14 +155,14 @@ fun MyNoteEditor(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "یادداشت پاک شد",
+                    style = MaterialTheme.typography.bodySmall,
                     fontFamily = YekanBakh,
-                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(onClick = { viewModel.setNote(foodId, text) }) {
                     Icon(Icons.Default.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
-                    Text("بازگردانی", fontFamily = YekanBakh, fontSize = 12.sp)
+                    Text("بازگردانی", style = MaterialTheme.typography.bodySmall, fontFamily = YekanBakh)
                 }
             }
         }

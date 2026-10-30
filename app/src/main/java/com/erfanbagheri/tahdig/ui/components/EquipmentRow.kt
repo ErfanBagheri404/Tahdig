@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.PersianText
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
  * Equipment chips (#100) — a hairline row of tools a dish needs, each toggling
@@ -47,14 +48,14 @@ fun EquipmentRow(
                     .background(
                         color = if (ready) MaterialTheme.colorScheme.primary
                         else androidx.compose.ui.graphics.Color.Transparent,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(Radius.sm),
                     )
                     .border(
                         // #128: hairline doubles in high contrast
                         width = LocalHairline.current,
                         color = if (ready) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(Radius.sm),
                     )
                     .clickable { onToggle(label) }
                     .padding(horizontal = 10.dp, vertical = 5.dp),

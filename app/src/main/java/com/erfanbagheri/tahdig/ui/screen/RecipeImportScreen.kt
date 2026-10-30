@@ -1,6 +1,7 @@
 package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,7 +58,7 @@ fun RecipeImportScreen(
 
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-            TextButton(onClick = onBack) { Text("بازگشت", fontFamily = YekanBakh, fontSize = 14.sp) }
+            TextButton(onClick = onBack) { Text("بازگشت", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh) }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = {
                 onSave(
@@ -68,21 +69,21 @@ fun RecipeImportScreen(
                         notes = notes.trim(),
                     ),
                 )
-            }) { Text("ذخیره", fontFamily = YekanBakh, fontSize = 14.sp) }
+            }) { Text("ذخیره", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh) }
         }
         Hairline()
 
         Text(
             "بازبینی دستور",
+            style = MaterialTheme.typography.titleLarge,
             fontFamily = YekanBakh,
-            fontSize = 20.sp,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
         draft.sourceUrl?.let {
             Text(
                 "منبع: $it",
+                style = MaterialTheme.typography.bodySmall,
                 fontFamily = YekanBakh,
-                fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -97,8 +98,8 @@ fun RecipeImportScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 "تصویر دستور",
+                style = MaterialTheme.typography.labelMedium,
                 fontFamily = YekanBakh,
-                fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -138,16 +139,16 @@ fun RecipeImportScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 "خطوط کم‌اعتماد — بازبینی کنید:",
+                style = MaterialTheme.typography.labelMedium,
                 fontFamily = YekanBakh,
-                fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             lowConfidenceLines.forEach { line ->
                 Text(
                     "• $line",
+                    style = MaterialTheme.typography.bodySmall,
                     fontFamily = YekanBakh,
-                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 1.dp),
                 )
@@ -191,7 +192,7 @@ private fun ImportField(
     onChange: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(label, fontFamily = YekanBakh, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.labelMedium, fontFamily = YekanBakh, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))
         androidx.compose.material3.OutlinedTextField(
             value = value,
@@ -203,7 +204,7 @@ private fun ImportField(
         )
         supporting?.let {
             Spacer(Modifier.height(2.dp))
-            Text(it, fontFamily = YekanBakh, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = YekanBakh, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

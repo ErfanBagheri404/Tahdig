@@ -10,6 +10,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import com.erfanbagheri.tahdig.ui.components.EmptyState
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +48,7 @@ import com.erfanbagheri.tahdig.util.JalaliDate
 import com.erfanbagheri.tahdig.util.PersianText
 import java.time.Instant
 import java.time.ZoneId
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
  * Cook journal timeline (#124).
@@ -80,7 +84,7 @@ internal fun JournalList(
     }
     if (entries.isEmpty()) {
         // #126: preview the real row shape + one CTA. No modal, no wall.
-        com.erfanbagheri.tahdig.ui.components.GhostRowsEmptyState(
+        EmptyState(icon = Icons.Default.Restaurant,
             title = "هنوز چیزی ثبت نشده",
             subtitle = "بعد از پخت، یه عکس یا یادداشت بذار تا اینجا جمع بشه",
             cta = "برگرد به پیشنهاد امروز",
@@ -204,7 +208,7 @@ private fun JournalThumb(photo: ByteArray?) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(Radius.xs))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
     }

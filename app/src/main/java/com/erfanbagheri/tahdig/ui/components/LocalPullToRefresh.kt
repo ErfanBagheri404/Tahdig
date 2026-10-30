@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.erfanbagheri.tahdig.ui.theme.ShimmerBox
 
 /**
  * Local pull-to-refresh (#127).
@@ -102,13 +103,14 @@ fun LocalPullToRefresh(
 
     Box(modifier = modifier.fillMaxSize().nestedScroll(connection)) {
         if (abs(offset) > 2f) {
-            CircularProgressIndicator(
-                modifier = Modifier
+            Box(
+                Modifier
                     .align(Alignment.TopCenter)
                     .offset { IntOffset(0, (offset - 56f).roundToInt().coerceAtLeast(-44)) }
                     .size(if (armed) 28.dp else 20.dp),
-                strokeWidth = 2.dp,
-            )
+            ) {
+                ShimmerBox(Modifier.fillMaxSize(), shape = androidx.compose.foundation.shape.CircleShape)
+            }
         }
         Box(
             Modifier

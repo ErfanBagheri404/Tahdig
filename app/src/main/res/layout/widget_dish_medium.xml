@@ -7,9 +7,9 @@
     android:gravity="center_vertical"
     android:padding="12dp"
     android:contentDescription="ابزارک ته‌دیگ، لمس برای باز کردن برنامه"
-    android:background="#1F1B16">
+    android:background="@drawable/widget_bg">
 
-    <!-- Dish + header + streak, stacked on the start side (RTL left visual, but start) -->
+    <!-- Dish + header + streak, stacked on the start side -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -19,8 +19,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🌟 غذای امروز"
-            android:textColor="#E8C07D"
+            android:text="غذای امروز"
+            android:textColor="#5F5747"
             android:textSize="11sp" />
 
         <TextView
@@ -29,20 +29,36 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="ته‌دیگ"
-            android:textColor="#FFFFFF"
+            android:textColor="#241C15"
             android:textSize="15sp"
             android:textStyle="bold"
             android:maxLines="2"
             android:ellipsize="end" />
 
-        <TextView
-            android:id="@+id/widget_streak_line"
+        <!-- Streak: vector flame beside plain text (was "🔥 …" emoji). -->
+        <LinearLayout
+            android:id="@+id/widget_streak_row"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="#C7C4BF"
-            android:textSize="11sp"
-            android:visibility="gone" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="13dp"
+                android:layout_height="13dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_widget_flame"
+                android:contentDescription="" />
+
+            <TextView
+                android:id="@+id/widget_streak_line"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#5F5747"
+                android:textSize="11sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Shuffle button: one tap to cycle dishes (#131) -->
@@ -51,8 +67,8 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:padding="8dp"
-        android:src="@drawable/ic_launcher_foreground"
+        android:src="@drawable/ic_widget_shuffle"
         android:contentDescription="یک غذای دیگر انتخاب کن"
-        android:background="#2A241C" />
+        android:background="@drawable/widget_btn_bg" />
 
 </LinearLayout>

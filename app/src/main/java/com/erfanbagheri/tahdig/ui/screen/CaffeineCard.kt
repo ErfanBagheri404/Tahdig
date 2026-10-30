@@ -25,6 +25,8 @@ import com.erfanbagheri.tahdig.data.local.entity.CaffeineLogEntity
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.Caffeine
 import com.erfanbagheri.tahdig.util.PersianText
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigProgressBar
 
 /**
  * Home caffeine card (#119): preset chips, today's accumulation against
@@ -53,12 +55,12 @@ fun CaffeineCard(
         Text("کافئین", fontFamily = YekanBakh, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
 
-        LinearProgressIndicator(
+        TahdigProgressBar(
             progress = { ratio },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
+                .clip(RoundedCornerShape(Radius.xs)),
             color = if (over) colors.error else colors.primary,
         )
         Spacer(Modifier.height(6.dp))
@@ -130,7 +132,7 @@ fun CaffeineCard(
                     Box(
                         Modifier
                             .padding(horizontal = 8.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(Radius.md))
                             .clickable { onRemove(row.id) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -175,7 +177,7 @@ private fun CaffeineWeekRow(
                 Modifier
                     .weight(1f)
                     .height((4 + (mg.toFloat() / scale) * 20).dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(RoundedCornerShape(Radius.xs))
                     .background(
                         when {
                             mg == 0 -> emptyColor

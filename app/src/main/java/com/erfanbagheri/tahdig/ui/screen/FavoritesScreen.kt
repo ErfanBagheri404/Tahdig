@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,8 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -43,12 +42,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.data.local.entity.FoodEntity
 import com.erfanbagheri.tahdig.ui.components.FirstRunTip
-import com.erfanbagheri.tahdig.ui.components.GhostRowsEmptyState
+import com.erfanbagheri.tahdig.ui.components.EmptyState
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.FirstRun
 import com.erfanbagheri.tahdig.ui.viewmodel.FavoritesViewModel
 import com.erfanbagheri.tahdig.ui.viewmodel.HistoryViewModel
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigSegmentedTabs
 
 @Composable
 fun FavoritesScreen(
@@ -87,23 +88,16 @@ fun FavoritesScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        TabRow(
-            selectedTabIndex = selectedTab,
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.primary,
-        ) {
-            tabs.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    text = { Text(title, fontFamily = YekanBakh) },
-                )
-            }
-        }
+        TahdigSegmentedTabs(
+            tabs = tabs,
+            selected = selectedTab,
+            onSelect = { selectedTab = it },
+        )
 
         when (selectedTab) {
             0 -> {
-                if (favoritedFoods.isEmpty()) GhostRowsEmptyState(
+                if (favoritedFoods.isEmpty()) EmptyState(
+                    icon = Icons.Default.FavoriteBorder,
                     title = "غذای مورد علاقه‌ای ثبت نشده",
                     subtitle = "روی قلب هر غذا بزن تا اینجا ذخیره بشه",
                     cta = "برگرد به پیشنهاد امروز",
@@ -117,7 +111,8 @@ fun FavoritesScreen(
                 )
             }
             1 -> {
-                if (blockedFoods.isEmpty()) GhostRowsEmptyState(
+                if (blockedFoods.isEmpty()) EmptyState(
+                    icon = Icons.Default.Block,
                     title = "غذای مسدود شده‌ای نیست",
                     subtitle = "غذاها را می‌توانید از پیشنهادها مسدود کنید",
                     cta = "برگرد به پیشنهاد امروز",
@@ -131,7 +126,8 @@ fun FavoritesScreen(
                 )
             }
             2 -> {
-                if (historyItems.isEmpty()) GhostRowsEmptyState(
+                if (historyItems.isEmpty()) EmptyState(
+                    icon = Icons.Default.History,
                     title = "تاریخچه‌ای ثبت نشده",
                     subtitle = "غذاهای پیشنهادی قبلی اینجا می‌آیند",
                     cta = "برگرد به پیشنهاد امروز",
@@ -199,7 +195,7 @@ private fun HistoryList(
                                 "، ${item.food.description}"
                             else ""
                     ),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(Radius.sm),
                 color = MaterialTheme.colorScheme.surface,
             ) {
                 Row(

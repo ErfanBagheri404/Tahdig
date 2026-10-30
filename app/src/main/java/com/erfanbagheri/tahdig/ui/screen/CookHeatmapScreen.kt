@@ -38,6 +38,7 @@ import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.viewmodel.CookHeatmapViewModel
 import java.time.DayOfWeek
 import java.time.YearMonth
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /** Days of week in Farsi, starting from Saturday (Iran). */
 private val WEEKDAYS = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
@@ -152,7 +153,7 @@ fun CookHeatmapScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .padding(3.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(Radius.sm))
                                     .background(color)
                                     .height(36.dp),
                             ) {
@@ -173,7 +174,7 @@ fun CookHeatmapScreen(
 
             // Stats
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(Radius.md),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
             ) {

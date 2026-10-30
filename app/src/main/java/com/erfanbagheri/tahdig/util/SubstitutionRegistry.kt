@@ -45,15 +45,23 @@ object SubstitutionRegistry {
     /** Number of ingredients that have at least one swap. */
     val size: Int get() = table.size
 
+    private val latch = java.util.concurrent.CountDownLatch(1)
+
     fun load(context: Context) {
-        if (table.isNotEmpty()) return
-        synchronized(this) {
-            if (table.isNotEmpty()) return
-            val text = context.assets.open("seed/substitutions.json")
-                .bufferedReader().use { it.readText() }
-            installFromJson(text)
-        }
+        if (table.isNotEmpty()) { latch.countDown(); return }
+        Thread {
+            try {
+                val text = context.assets.open("seed/substitutions.json")
+                    .bufferedReader().use { it.readText() }
+                installFromJson(text)
+            } catch (_: Exception) {
+            } finally {
+                latch.countDown()
+            }
+        }.start()
     }
+
+    private fun ensureLoaded() = latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
 
     /** Parse+install without Android so unit tests can drive the real bundled data. */
     fun installFromJson(text: String) {
@@ -71,17 +79,18 @@ object SubstitutionRegistry {
             if (named.isNotEmpty()) map[row.from] = named
         }
         table = map
+        latch.countDown()
     }
 
     /** Swaps for a canonical id, or empty when there are none. */
-    fun swapsFor(id: String): List<Swap> = table[id].orEmpty()
+    fun swapsFor(id: String): List<Swap> { ensureLoaded(); return table[id].orEmpty() }
 
     /** Swaps for a free-text ingredient name, resolving it first. */
     fun swapsForName(name: String): List<Swap> =
         IngredientRegistry.resolve(name)?.let { swapsFor(it.id) }.orEmpty()
 
     /** Every id that has at least one swap, for coverage reporting. */
-    fun coveredIds(): Set<String> = table.keys
+    fun coveredIds(): Set<String> { ensureLoaded(); return table.keys }
 
     /**
      * Pantry expansion: for each ingredient the user is missing, the canonical ids that
@@ -91,6 +100,8 @@ object SubstitutionRegistry {
      * Only substitutes the user actually has are returned — an expansion to something
      * they also lack would just move the gap.
      */
-    fun availableSubstitutesFor(missingId: String, haveIds: Set<String>): List<String> =
-        swapsFor(missingId).map { it.toId }.filter { it in haveIds }
+    fun availableSubstitutesFor(missingId: String, haveIds: Set<String>): List<String> {
+        ensureLoaded()
+        return swapsFor(missingId).map { it.toId }.filter { it in haveIds }
+    }
 }

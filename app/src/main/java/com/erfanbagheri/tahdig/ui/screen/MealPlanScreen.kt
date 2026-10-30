@@ -3,6 +3,7 @@ package com.erfanbagheri.tahdig.ui.screen
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,8 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -47,6 +46,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 private val DAYS = listOf("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")
 private val MEALS = listOf("صبحانه", "ناهار", "شام")
@@ -249,11 +252,10 @@ fun MealPlanScreen(
             items(MEALS, key = { it }) { meal ->
                 val plan = allPlan.find { it.dayIndex == currentDay && it.mealSlot == meal }
                 val foodName = plan?.let { p -> foods.find { it.id == p.foodId }?.name }
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    ),
+                    shape = RoundedCornerShape(Radius.lg),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Column {
                         Row(
@@ -335,7 +337,7 @@ fun MealPlanScreen(
 
     // Move target: which day this dish lands on.
     moveFromState.value?.let { fromMeal ->
-        AlertDialog(
+        TahdigDialog(
             onDismissRequest = { moveFromState.value = null },
             title = { Text("انتقال $fromMeal به کدام روز؟", fontFamily = YekanBakh) },
             text = {
@@ -366,7 +368,7 @@ fun MealPlanScreen(
 
     // Food picker dialog
     pickerSlot?.let { slot ->
-        AlertDialog(
+        TahdigDialog(
             onDismissRequest = { pickerSlotState.value = null },
             title = { Text("انتخاب غذا برای $slot", fontFamily = YekanBakh) },
             text = {

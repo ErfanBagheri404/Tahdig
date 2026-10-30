@@ -3,6 +3,7 @@ package com.erfanbagheri.tahdig.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,10 +20,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import com.erfanbagheri.tahdig.ui.components.EmptyState
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import com.erfanbagheri.tahdig.ui.components.TahdigCheckbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
@@ -49,10 +51,19 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.data.local.entity.ShoppingItemEntity
 import com.erfanbagheri.tahdig.data.prefs.SettingsStore
-import com.erfanbagheri.tahdig.ui.components.GhostRowsEmptyState
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.AislePlanner
 import com.erfanbagheri.tahdig.ui.viewmodel.ShoppingViewModel
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.ClearAll
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.FilledTonalButton
 
 @Composable
 fun ShoppingListScreen(
@@ -74,6 +85,11 @@ fun ShoppingListScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         Spacer(Modifier.height(48.dp))
 
+        // The header used to carry three text buttons beside a
+        // `headlineMedium` title, so the screen opened with four competing
+        // calls to action and no obvious one. Splitting it: title + a quiet
+        // overflow for the tools that are not why the screen opened, then
+        // the single verb below it at full width.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -86,30 +102,63 @@ fun ShoppingListScreen(
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
             )
-            if (checkedCount > 0 && !tripActive) {
-                TextButton(onClick = { viewModel.clearChecked() }) {
-                    Text("حذف انجام‌شده‌ها", fontFamily = YekanBakh)
-                }
+            var toolsOpen by remember { mutableStateOf(false) }
+            IconButton(onClick = { toolsOpen = true }) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "ابزارهای لیست",
+                )
             }
-            if (tripActive) {
-                TextButton(onClick = { showTripEnd = true }) {
-                    Text("پایان", fontFamily = YekanBakh, fontWeight = FontWeight.Bold)
+            DropdownMenu(
+                expanded = toolsOpen,
+                onDismissRequest = { toolsOpen = false },
+            ) {
+                DropdownMenuItem(
+                    text = { Text("مدیریت مسیر", fontFamily = YekanBakh) },
+                    leadingIcon = {
+                        Icon(Icons.Default.Route, contentDescription = null)
+                    },
+                    onClick = { toolsOpen = false; showAisleManager = true },
+                )
+                if (checkedCount > 0 && !tripActive) {
+                    DropdownMenuItem(
+                        text = { Text("حذف انجام‌شده‌ها", fontFamily = YekanBakh) },
+                        leadingIcon = {
+                            Icon(Icons.Default.ClearAll, contentDescription = null)
+                        },
+                        onClick = { toolsOpen = false; viewModel.clearChecked() },
+                    )
                 }
-            } else {
-                TextButton(onClick = { viewModel.startTrip() }) {
-                    Text("شروع سفر خرید", fontFamily = YekanBakh)
-                }
-            }
-            TextButton(onClick = { showAisleManager = true }) {
-                Text("مسیر", fontFamily = YekanBakh)
             }
         }
+
+        // The one verb on the screen — only meaningful once there are items to buy.
+                if (items.isNotEmpty()) {
+                    FilledTonalButton(
+                        onClick = { if (tripActive) showTripEnd = true else viewModel.startTrip() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .height(48.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (tripActive) Icons.Default.Flag else Icons.Default.ShoppingCart,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = if (tripActive) "پایان سفر خرید" else "شروع سفر خرید",
+                            fontFamily = YekanBakh,
+                        )
+                    }
+                }
 
         Spacer(Modifier.height(12.dp))
 
         if (items.isEmpty()) {
             // #126: ghost rows + one CTA instead of a bare sentence.
-            GhostRowsEmptyState(
+            EmptyState(icon = Icons.Default.ShoppingCart,
                 title = "لیست خرید خالیه",
                 subtitle = "از صفحه هر غذا، مواد لازم رو اضافه کن",
                 cta = "دیدن پیشنهاد امروز",
@@ -238,14 +287,14 @@ private fun ShoppingRow(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = if (inPantry) 0.55f else 1f },
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(Radius.sm),
         color = MaterialTheme.colorScheme.surface,
     ) {
         Row(
             modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Checkbox(
+            TahdigCheckbox(
                 checked = checked,
                 onCheckedChange = { target ->
                     localChecked = target
@@ -298,7 +347,7 @@ private fun AisleManagerSheet(onDismiss: () -> Unit) {
     var renames by remember { mutableStateOf(SettingsStore.aisleRenames.value) }
     var hidden by remember { mutableStateOf(SettingsStore.aisleHidden.value) }
 
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = { Text("مسیر خرید", fontFamily = YekanBakh) },
         text = {
@@ -383,7 +432,7 @@ private fun AisleManagerSheet(onDismiss: () -> Unit) {
  */
 @Composable
 private fun TripEndDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = { Text("پایان سفر خرید؟", fontFamily = YekanBakh) },
         text = {

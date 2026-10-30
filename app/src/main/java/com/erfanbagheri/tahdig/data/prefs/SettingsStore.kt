@@ -73,7 +73,10 @@ object SettingsStore {
     private const val KEY_CAL_SYNC = "calendar_plan_sync"     // auto plan→calendar (#84), off by default
 
     private lateinit var prefs: SharedPreferences
-    private val _themeMode = MutableStateFlow(0)
+    // Default LIGHT, not system (0): Tahdig is a light-first warm-paper app and
+    // following a system dark mode made every phone in dark theme render the dark
+    // palette unasked. The settings row still offers system/dark explicitly.
+    private val _themeMode = MutableStateFlow(1)
     val themeMode: StateFlow<Int> = _themeMode
 
     private val _hapticLevel = MutableStateFlow(2)
@@ -338,7 +341,7 @@ object SettingsStore {
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        _themeMode.value = prefs.getInt(KEY_THEME_MODE, 0).coerceIn(0, 3)
+        _themeMode.value = prefs.getInt(KEY_THEME_MODE, 1).coerceIn(0, 3)
         _hapticLevel.value = prefs.getInt(KEY_HAPTIC_LEVEL, 2)
         _accentHex.value = prefs.getString(KEY_ACCENT_HEX, "") ?: ""
         _highContrast.value = prefs.getBoolean(KEY_HIGH_CONTRAST, false)

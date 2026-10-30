@@ -19,12 +19,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.MicroNutrients
 import com.erfanbagheri.tahdig.util.NutriLabel
 import com.erfanbagheri.tahdig.util.PersianText
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.theme.Palette
 
 /**
  * Full nutrition label (#111): per-serving macro table with %DV bars, the
@@ -45,7 +48,7 @@ fun NutritionLabelPanel(
             .fillMaxWidth()
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(Radius.sm),
             )
             .padding(14.dp),
     ) {
@@ -193,7 +196,7 @@ private fun LabelMicroRow(row: MicroNutrients.Row) {
                     .height(3.dp)
                     .background(
                         color = MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(2.dp),
+                        shape = RoundedCornerShape(Radius.xs),
                     ),
             ) {
                 Box(
@@ -202,7 +205,7 @@ private fun LabelMicroRow(row: MicroNutrients.Row) {
                         .height(3.dp)
                         .background(
                             color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(2.dp),
+                            shape = RoundedCornerShape(Radius.xs),
                         ),
                 )
             }
@@ -248,7 +251,7 @@ private fun LabelMacroRow(
                     .height(3.dp)
                     .background(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = dim),
-                        shape = RoundedCornerShape(2.dp),
+                        shape = RoundedCornerShape(Radius.xs),
                     ),
             ) {
                 Box(
@@ -257,7 +260,7 @@ private fun LabelMacroRow(
                         .height(3.dp)
                         .background(
                             color = MaterialTheme.colorScheme.primary.copy(alpha = dim),
-                            shape = RoundedCornerShape(2.dp),
+                            shape = RoundedCornerShape(Radius.xs),
                         ),
                 )
             }
@@ -265,20 +268,27 @@ private fun LabelMacroRow(
     }
 }
 
-/** Flat coloured letter — A green through E red, matching the published scale. */
+/**
+ * Flat coloured letter — A green through E red, matching the published
+ * scale. The scale's own greens fail on the dark ground, so the palette
+ * carries a lifted set and the scheme picks: the test is the ground's
+ * luminance, not `isSystemInDarkTheme()`, because the app can be forced
+ * to a theme the system is not in.
+ */
 @Composable
 private fun ScoreBadge(score: NutriLabel.Score) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val color = when (score) {
-        NutriLabel.Score.A -> Color(0xFF2E7D32)
-        NutriLabel.Score.B -> Color(0xFF7CB342)
-        NutriLabel.Score.C -> Color(0xFFF9A825)
-        NutriLabel.Score.D -> Color(0xFFEF6C00)
-        NutriLabel.Score.E -> Color(0xFFC62828)
+        NutriLabel.Score.A -> if (dark) Palette.NightScoreGreen else Palette.ScoreGreen
+        NutriLabel.Score.B -> if (dark) Palette.NightScoreGreen else Palette.ScoreGreen
+        NutriLabel.Score.C -> if (dark) Palette.NightScoreAmber else Palette.ScoreAmber
+        NutriLabel.Score.D -> if (dark) Palette.NightScoreOrange else Palette.ScoreOrange
+        NutriLabel.Score.E -> if (dark) Palette.NightScoreRed else Palette.ScoreRed
     }
     Box(
         modifier = Modifier
             .size(26.dp)
-            .background(color = color, shape = RoundedCornerShape(4.dp)),
+            .background(color = color, shape = RoundedCornerShape(Radius.xs)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -299,7 +309,7 @@ private fun NovaBadge(group: Int) {
                 .size(26.dp)
                 .background(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(4.dp),
+                    shape = RoundedCornerShape(Radius.xs),
                 ),
             contentAlignment = Alignment.Center,
         ) {

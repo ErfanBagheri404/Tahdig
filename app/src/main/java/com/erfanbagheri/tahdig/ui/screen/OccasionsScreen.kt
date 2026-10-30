@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +34,7 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.OccasionRegistry
 import com.erfanbagheri.tahdig.util.Occasion
 import java.time.LocalDate
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
  * «مناسبت‌ها» browse (#88): every bundled occasion with its curated dish strip.
@@ -98,7 +100,7 @@ private fun OccasionSection(
             )
             if (isActive) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(Radius.sm),
                     color = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Text(
@@ -123,7 +125,7 @@ private fun OccasionSection(
             LazyRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 items(occ.dishes) { foodId ->
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(Radius.sm),
                         color = MaterialTheme.colorScheme.surface,
                         // #128: hairline doubles in high contrast
                         border = BorderStroke(LocalHairline.current, MaterialTheme.colorScheme.outlineVariant),

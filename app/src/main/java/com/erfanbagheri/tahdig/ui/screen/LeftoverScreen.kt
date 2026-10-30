@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.contentDescription
 import com.erfanbagheri.tahdig.ui.components.minTouchTarget
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,7 +36,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +53,8 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.LeftoverViewModel
 import com.erfanbagheri.tahdig.util.VoiceInput
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
 
 /**
  * «غذای مونده دارم» (#107) — enter what is already cooked, get dishes that eat it first.
@@ -137,7 +139,7 @@ fun LeftoverScreen(
                     modifier = Modifier.weight(1f),
                     placeholder = { Text("مثلاً: برنج، مرغ سرخ‌شده", fontFamily = YekanBakh) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(Radius.md),
                     trailingIcon = if (!micAvailable) null else {
                         {
                             IconButton(onClick = { VoiceInput.intent(context)?.let(launcher::launch) }) {
@@ -179,12 +181,9 @@ fun LeftoverScreen(
                 modifier = Modifier.padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Switch(
+                TahdigSwitch(
                     checked = yesterday,
                     onCheckedChange = viewModel::setYesterday,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.primary,
-                    ),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(

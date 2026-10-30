@@ -3,7 +3,9 @@ package com.erfanbagheri.tahdig.util
 import com.erfanbagheri.tahdig.data.local.entity.FoodEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
 import org.junit.Test
+import java.io.File
 
 /**
  * #107 ACs: "Enter برنج + مرغ -> rice/chicken dishes ranked, missing items listed",
@@ -14,6 +16,18 @@ import org.junit.Test
  * (c) expiry urgency — the weights are spaced so (a) can never be overturned.
  */
 class LeftoverRankerTest {
+
+    companion object {
+        // MissingDiff consults the real registries; install them up front so
+        // reads never block on the app-start latch in a unit-test JVM.
+        @JvmStatic
+        @BeforeClass
+        fun loadRealTables() {
+            val seed = File("src/main/assets/seed")
+            IngredientRegistry.installFromJson(File(seed, "ingredients.json").readText())
+            SubstitutionRegistry.installFromJson(File(seed, "substitutions.json").readText())
+        }
+    }
 
     private val DAY = 86_400_000L
     private val now = 1_700_000_000_000L

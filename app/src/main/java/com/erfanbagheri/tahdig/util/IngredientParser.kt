@@ -7,11 +7,10 @@ package com.erfanbagheri.tahdig.util
  * so shopping-list entries inherit that mess: adding two dishes that both need onion
  * used to produce two separate "پیاز" rows.
  *
- * ponytail: handles the quantity forms the seed actually uses (leading integer,
- * Persian or ASCII digits, optional unit word). No fractions, ranges or
- * parenthesised notes — those pass through as the item text unchanged, which is
- * the safe direction: an unparsed line still lands on the list, just unmerged.
- * Add fraction/range parsing if real recipes start needing it.
+ * Handles ``(integer | decimal | ½ | ¼ | 1/2 | number word) + optional unit + item``.
+ * Ranges and anything else that will not parse pass through as the item text
+ * unchanged, which is the safe direction: an unparsed line still lands on the list,
+ * just unmerged.
  */
 object IngredientParser {
 
@@ -20,7 +19,11 @@ object IngredientParser {
         "قاشق غذاخوری", "قاشق چای‌خوری", "قاشق مرباخوری", "قاشق",
         "پیمانه", "فنجان", "لیوان",
         "کیلوگرم", "کیلو", "گرم",
+        "میلی‌لیتر", "میلی لیتر", "میلی‌لیتر", "لیتر", "پوند", "اونس",
         "عدد", "حبه", "برگ", "شاخه", "دانه", "بسته", "قوطی", "ورق", "تکه",
+        "مشت", "دسته", "چوب", "قطره", "نوک قاشق", "غرفه", "قلم",
+        // ZWNJ-joined spellings — one token, so the split-word match above misses them.
+        "نوک‌قاشق", "قاشق‌چای‌خوری", "قاشق‌غذاخوری", "قاشق‌مرباخوری",
     )
 
     /**
@@ -73,29 +76,138 @@ object IngredientParser {
     }
 
     /**
-     * Parse one line. A leading number (ASCII or Persian) becomes the quantity; a
-     * following known unit word is split off; everything else is the item.
+     * Spelled-out quantities the international seed uses instead of digits —
+     * «یک مشت گشنیز», «نصف پیمانه شکر». Without these the line never parses, so it
+     * can never be resolved or merged and shows up as its own raw shopping row.
+     */
+    private val NUM_WORDS: Map<String, Double> = mapOf(
+        "یک" to 1.0, "نیم" to 0.5, "نصف" to 0.5, "یک‌ونیم" to 1.5, "دو" to 2.0,
+        "سه" to 3.0, "چهار" to 4.0, "پنج" to 5.0, "شش" to 6.0, "هفت" to 7.0,
+        "هشت" to 8.0, "نه" to 9.0, "ده" to 10.0, "کمی" to 0.0, "مقداری" to 0.0,
+    )
+
+    /**
+     * Words that describe how much without naming a unit — «مشت», «دسته». A line may
+     * carry one before the ingredient («یک مشت گشنیز») or after the unit
+     * («۱ دسته کوچک گشنیز»), so both passes check for them.
+     */
+    private val MEASURE_WORDS = setOf("مشت", "دسته", "بوته", "شاخه کوچک", "مشت کوچک")
+    private val MEASURE_KEYS: Set<String> = MEASURE_WORDS.map { key(it) }.toSet()
+
+    /**
+     * Parse one line. A leading quantity — digits or a number word — becomes the
+     * quantity; a following known unit word is split off; everything else is the item.
      *
      * The item is returned in its ORIGINAL spelling — normalization is only for
      * matching, and would otherwise turn "آرد" into "ارد" on screen.
      */
+    /**
+     * Unicode and written fractions. The seed writes half a teaspoon as
+     * «½ قاشق چای‌خوری نمک»; if the fraction is not a quantity the whole line stays one
+     * unparsed string and resolves as nothing — that alone was most of the seed's
+     * unresolved vocabulary.
+     */
+    private val FRACTIONS = mapOf(
+        "\u00bd" to 0.5, "\u2153" to 1.0 / 3.0, "\u2154" to 2.0 / 3.0,
+        "\u00bc" to 0.25, "\u00be" to 0.75, "\u215b" to 0.125,
+        "\u215c" to 0.375, "\u215d" to 0.625, "\u215e" to 0.875,
+    )
+    private val SLASH_FRACTION = Regex("""^(\d+)\s*/\s*(\d+)$""")
+
+    /** Quantity of a leading token: digits, a unicode fraction, or «۱/۲». */
+    private fun quantityOf(token: String): Double? {
+        val t = PersianText.toAsciiDigits(token)
+        if (t.isEmpty()) return null
+        t.toDoubleOrNull()?.let { return it }
+        FRACTIONS[t]?.let { return it }
+        val m = SLASH_FRACTION.matchEntire(t) ?: return null
+        val num = m.groupValues[1].toDoubleOrNull() ?: return null
+        val den = m.groupValues[2].toDoubleOrNull() ?: return null
+        return if (den == 0.0) null else num / den
+    }
+
+    /** Words that say how finely something was cut — never the ingredient. */
+    private val ADVERB_WORDS = setOf("ریز", "درشت", "کوچک", "بزرگ", "متوسط", "خردشده", "کوبیده")
+    private val ADVERB_KEYS: Set<String> = ADVERB_WORDS.map { key(it) }.toSet()
+
+    /** Words that can precede a name and describe how it came — «بو تازه». */
+    private val MODIFIER_WORDS = setOf("تازه", "خشک", "مانده", "مزه")
+    private val MODIFIER_KEYS: Set<String> = MODIFIER_WORDS.map { key(it) }.toSet()
+
+    /**
+     * Names whose first word is also a unit — «برگ بو» (bay leaf), «چوب دارچین»
+     * (cinnamon stick), «حبه سیر» (a garlic clove). Splitting the unit off would leave
+     * the meaningless fragment «بو» / «دارچین» as the item, so these match whole,
+     * before the unit pass.
+     */
+    private val NAME_COMPOUNDS = listOf("برگ بو", "چوب دارچین", "برگ مو", "برگ موز")
+    private val COMPOUND_KEYS: List<List<String>> =
+        NAME_COMPOUNDS.map { c -> c.split(' ').map { key(it) } }
+
     fun parse(raw: String): Parsed {
         val text = raw.trim()
         if (text.isEmpty()) return Parsed(null, null, "")
 
         val tokens = text.split(' ').filter { it.isNotBlank() }
-        val firstAscii = PersianText.toAsciiDigits(tokens.firstOrNull().orEmpty())
-        val qty = firstAscii.toDoubleOrNull()
-        if (qty == null) return Parsed(null, null, text)
+        var qty = quantityOf(tokens.firstOrNull().orEmpty())
+        var rest = tokens.drop(1)
+        if (qty == null) {
+            if (key(tokens.first()) in NUM_WORDS) {
+                // «یک مشت گشنیز»: spelled-out quantity, keep going instead of bailing out.
+                qty = NUM_WORDS[key(tokens.first())]
+                // rest already dropped the number word, so the ingredient follows directly;
+                // a measure word may sit between them («یک مشت گشنیز»).
+                if (rest.size > 1 && key(rest.first()) in MEASURE_KEYS) {
+                    rest = rest.drop(1)
+                }
+            } else {
+                // A NAME_COMPOUND with no quantity in front («برگ بو», «چوب دارچین») is a
+                // whole ingredient — never peel the first word off it.
+                val wholeCompound = COMPOUND_KEYS.any { ct ->
+                    tokens.size >= ct.size && tokens.take(ct.size).map { key(it) } == ct
+                }
+                if (wholeCompound) return Parsed(null, null, text)
 
-        val rest = tokens.drop(1)
+                // Bare measure/unit word as the lead, no quantity in front
+                // («نوک‌قاشق جوزِ هندی»، «مشت برگ موز»): drop the lead word so the
+                // ingredient behind it can resolve. Otherwise bail out unchanged.
+                val leadIsMeasure = key(tokens.first()) in MEASURE_KEYS
+                    || key(tokens.first()) in ADVERB_KEYS
+                    || UNITS.any { u -> key(u) == key(tokens.first()) }
+                if (!leadIsMeasure || rest.isEmpty()) return Parsed(null, null, text)
+                // rest already excludes the lead token (dropped from tokens above).
+            }
+        }
+        if (rest.isEmpty()) return Parsed(null, null, text)
+
+
+        // «۲ برگ بو»: the unit word belongs to the name. Recognised only when the
+        // compound is the whole item (or is followed just by a parenthesised note), so
+        // a real «۲ برگ نعنا» still splits into unit + item as before.
+        val compound = COMPOUND_KEYS.firstOrNull { ct ->
+            rest.size >= ct.size && rest.take(ct.size).map { key(it) } == ct &&
+                (rest.size == ct.size || rest[ct.size].startsWith("(") ||
+                    // «شاخه برگ بو تازه» — the compound is still the whole ingredient when
+                    // only prep/measure qualifiers trail it.
+                    rest.drop(ct.size).all { key(it) in MODIFIER_KEYS || key(it) in ADVERB_KEYS })
+        }
+        if (compound != null) return Parsed(qty, null, rest.take(compound.size).joinToString(" "))
+
         // Longest unit match wins, so "قاشق غذاخوری" is not truncated to "قاشق".
         val unit = UNITS.firstOrNull { u ->
             val uTokens = u.split(' ')
             rest.size >= uTokens.size &&
                 rest.take(uTokens.size).map { key(it) } == uTokens.map { key(it) }
         }
-        val itemTokens = if (unit != null) rest.drop(unit.split(' ').size) else rest
+        var itemTokens = if (unit != null) rest.drop(unit.split(' ').size) else rest
+        // «۱ دسته کوچک گشنیز», «بسته کوچک ریحان ریز»: measure and fineness words
+        // describe the ingredient, they are not it. Strip them from the front.
+        // Trailing qualifiers stay in the item (they are useful on screen — «جعفری
+        // درشت») and are peeled by IngredientRegistry.resolve for matching.
+        while (itemTokens.size > 1 && (key(itemTokens.first()) in MEASURE_KEYS
+                || key(itemTokens.first()) in ADVERB_KEYS)) {
+            itemTokens = itemTokens.drop(1)
+        }
         val item = itemTokens.joinToString(" ").trim()
         // "۲" alone is a quantity with no item — keep the original text instead of
         // producing an empty row.

@@ -2,6 +2,7 @@ package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +33,9 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel
 import com.erfanbagheri.tahdig.util.BadgeEngine
 import com.erfanbagheri.tahdig.util.PersianText
-
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.foundation.layout.size
 /**
  * Badge collection (#121) — a Settings overlay, same shape as the diary and
  * the heatmap: unlocked first, then locked with their requirement text.
@@ -119,11 +122,11 @@ private fun BadgeRow(state: BadgeEngine.State) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Locked badges stay at reduced opacity rather than greyed to
-        // invisible: the emoji is the row's identity, and a hidden row reads
+        // invisible: the icon is the row's identity, and a hidden row reads
         // as a missing feature.
         Box(
             Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(Radius.sm))
                 .background(
                     if (state.unlocked) colors.primaryContainer
                     else colors.surfaceVariant.copy(alpha = 0.35f),
@@ -131,7 +134,12 @@ private fun BadgeRow(state: BadgeEngine.State) {
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(state.def.emoji, fontFamily = YekanBakh)
+            Icon(
+                imageVector = com.erfanbagheri.tahdig.ui.components.BadgeIcons.of(state.def.id),
+                contentDescription = null,
+                tint = if (state.unlocked) colors.primary else colors.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
         }
 
         Spacer(Modifier.width(12.dp))
@@ -153,7 +161,12 @@ private fun BadgeRow(state: BadgeEngine.State) {
         }
 
         if (state.unlocked) {
-            Text("✓", fontFamily = YekanBakh, color = colors.primary)
+            Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = "باز شده",
+                tint = colors.primary,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
     Spacer(

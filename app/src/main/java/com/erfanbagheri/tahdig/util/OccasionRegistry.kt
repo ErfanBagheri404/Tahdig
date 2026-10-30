@@ -35,15 +35,22 @@ object OccasionRegistry {
     private var table: List<Occasion> = emptyList()
 
     /** App-start / test load; never throws — an empty library means no shelves ever show. */
+    private val latch = java.util.concurrent.CountDownLatch(1)
+
+    private fun ensureLoaded() = latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
+
+    /** App-start / test load; never throws — an empty library means no shelves ever show. */
     fun load(text: String) {
         table = runCatching { json.decodeFromString<List<Occasion>>(text) }
             .getOrDefault(emptyList())
+        latch.countDown()
     }
 
-    val all: List<Occasion> get() = table
+    val all: List<Occasion> get() { ensureLoaded(); return table }
 
     /** The occasion in effect on [today], or null outside every window. */
     fun activeOn(today: LocalDate): Occasion? {
+        ensureLoaded()
         val j = runCatching { JalaliDate.toJalali(today) }.getOrNull() ?: return null
         val hij = hijriMonthDay(today)
         return table.firstOrNull { active(it.rule, j, hij) }

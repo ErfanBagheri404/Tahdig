@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import com.erfanbagheri.tahdig.ui.components.minTouchTarget
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer

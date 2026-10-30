@@ -30,9 +30,9 @@ object SpiceProfile {
     }
 
     fun label(level: Int): String = when (level) {
-        0 -> "بدون تندی 🍼"
-        1 -> "کم‌تندی 🌶"
-        2 -> "متوسط 🌶🌶"
-        else -> "تند 🌶🌶🌶"
+        0 -> "بدون تندی"
+        1 -> "کم‌تندی"
+        2 -> "متوسط"
+        else -> "تند"
     }
 }

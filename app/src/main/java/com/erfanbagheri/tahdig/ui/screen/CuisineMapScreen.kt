@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +34,8 @@ import com.erfanbagheri.tahdig.util.CuisineRegions
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.util.Region
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 
 /**
  * Cuisine exploration map (#90): region rows with a cooked/total coverage meter.
@@ -116,11 +119,14 @@ private fun RegionRow(region: Region, cov: Coverage, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         ) {
-            Text(
-                text = region.emoji,
-                style = MaterialTheme.typography.titleMedium,
+            Icon(
+                imageVector = com.erfanbagheri.tahdig.ui.components.RegionIcons.of(region.key),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
                 // Decorative: the row already speaks the region name.
-                modifier = Modifier.clearAndSetSemantics { },
+                modifier = Modifier
+                    .size(24.dp)
+                    .clearAndSetSemantics { },
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {

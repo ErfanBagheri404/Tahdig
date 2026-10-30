@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.TagViewModel
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigSheet
 
 /**
  * #80 — the tag sheet: free-form Farsi entry with autocomplete over existing
@@ -55,7 +57,7 @@ fun TagSheet(
     val attached = current.map { it.id }.toSet()
     val suggestions = viewModel.suggestions(all, typed).filter { it.id !in attached }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    TahdigSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Text(
                 text = "برچسب‌های من",
@@ -93,7 +95,7 @@ fun TagSheet(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 placeholder = { Text("برچسب تازه…", fontFamily = YekanBakh) },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(Radius.md),
                 trailingIcon = {
                     if (typed.isNotBlank()) {
                         TextButton(onClick = {
@@ -112,7 +114,7 @@ fun TagSheet(
                 ) {
                     suggestions.take(12).forEach { tag ->
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(Radius.lg),
                             color = MaterialTheme.colorScheme.surfaceVariant,
                             modifier = Modifier.clickable(
                                 role = Role.Button,
@@ -146,7 +148,7 @@ fun TagSheet(
 @Composable
 private fun TagChip(label: String, onRemove: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(Radius.lg),
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Row(

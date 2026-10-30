@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.MisePlace
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
  * Mise-en-place rows (#99): flat square check indicator with a hairline border —
@@ -79,11 +81,11 @@ private fun SquareCheck(checked: Boolean) {
                 // #128: hairline doubles in high contrast
                 width = LocalHairline.current,
                 color = if (checked) primary else MaterialTheme.colorScheme.outlineVariant,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(Radius.xs),
             )
             .background(
                 color = if (checked) primary else Color.Transparent,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp),
+                shape = RoundedCornerShape(Radius.xs),
             ),
     ) {
         if (checked) {

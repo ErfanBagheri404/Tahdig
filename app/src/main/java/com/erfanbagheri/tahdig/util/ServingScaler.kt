@@ -12,7 +12,7 @@ object ServingScaler {
 
     private val GLYPHS = mapOf('¼' to 0.25, '½' to 0.5, '¾' to 0.75)
 
-    private val NUMBER = Regex("""^([۰-۹]+|\d+(?:[.,/]\d+)?|[¼½¾])""")
+    private val NUMBER = Regex("""^([۰-۹]+(?:[٫./][۰-۹]+)?|\d+(?:[.,/]\d+)?|[¼½¾])""")
 
     fun scale(ingredients: String, factor: Double): String =
         ingredients.lineSequence().joinToString("\n") { line -> scaleLine(line, factor) }
@@ -50,14 +50,17 @@ object ServingScaler {
 
     private fun parse(token: String): Double? {
         if (token.length == 1 && token[0] in GLYPHS) return GLYPHS[token[0]]
-        if (token.all { it in '۰'..'۹' }) return token.map { it.code - '۰'.code }.joinToString("").toDoubleOrNull()
-        if (token.contains('/')) {
-            val parts = token.split('/')
+        // The seed stores Persian-digit quantities («۲ پیمانه») and Persian fractions
+        // («۱/۲») — normalize before any numeric branch.
+        val t = PersianText.toAsciiDigits(token)
+        if (t.all { it in '0'..'9' }) return t.toDoubleOrNull()
+        if (t.contains('/')) {
+            val parts = t.split('/')
             val a = parts.getOrNull(0)?.toDoubleOrNull() ?: return null
             val b = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
             return if (b == 0.0) null else a / b
         }
-        return token.replace('٬', '.').toDoubleOrNull()
+        return t.replace('٬', '.').toDoubleOrNull()
     }
 
     private fun format(value: Double): String =

@@ -2,8 +2,8 @@ package com.erfanbagheri.tahdig.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -11,55 +11,113 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.data.prefs.SettingsStore
 
-private val DarkColors = darkColorScheme(
-    primary       = Color(0xFFFFB74D),
-    onPrimary     = Color(0xFF211A00),
-    primaryContainer = Color(0xFF3E2B00),
-    onPrimaryContainer = Color(0xFFFFDEA1),
-    secondary     = Color(0xFFEF6C00),
-    onSecondary   = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFF4A2400),
-    onSecondaryContainer = Color(0xFFFFDCC2),
-    tertiary      = Color(0xFF5C6B2F),
-    onTertiary    = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFF809546),
-    onTertiaryContainer = Color(0xFF0E1B00),
-    background    = Color(0xFF1A1200),
-    onBackground  = Color(0xFFEDE0CA),
-    surface       = Color(0xFF1A1200),
-    onSurface     = Color(0xFFEDE0CA),
-    surfaceVariant = Color(0xFF4E4534),
-    onSurfaceVariant = Color(0xFFD1C5B0),
-    outline       = Color(0xFF9A8E79),
+/**
+ * Every Material 3 role is named explicitly, on purpose.
+ *
+ * A role left unset falls back to the M3 baseline — the lavender-grey
+ * scheme Google ships — and that fallback is exactly the "default
+ * stuff" the redesign is here to remove. Naming all of them means a
+ * component nobody has looked at yet is still on-palette.
+ */
+private val LightColors = lightColorScheme(
+    primary = Palette.Saffron,
+    onPrimary = Color.White,
+    primaryContainer = Palette.SaffronContainer,
+    onPrimaryContainer = Palette.OnSaffronContainer,
+    inversePrimary = Palette.Gold,
+
+    secondary = Palette.Turquoise,
+    onSecondary = Color.White,
+    secondaryContainer = Palette.TurquoiseContainer,
+    onSecondaryContainer = Palette.OnTurquoiseContainer,
+
+    tertiary = Palette.Olive,
+    onTertiary = Color.White,
+    tertiaryContainer = Palette.OliveContainer,
+    onTertiaryContainer = Palette.OnOliveContainer,
+
+    background = Palette.Paper,
+    onBackground = Palette.Ink,
+    surface = Palette.Paper,
+    onSurface = Palette.Ink,
+
+    // The container ladder is the elevation story: cards are white
+    // (a plate on the paper), and each step up warms rather than greys.
+    surfaceContainerLowest = Palette.Card,
+    surfaceContainerLow = Palette.Card,
+    surfaceContainer = Palette.Surface,
+    surfaceContainerHigh = Color(0xFFF7F2E9),
+    surfaceContainerHighest = Color(0xFFF1EADB),
+    surfaceVariant = Color(0xFFEFE7DA),
+    onSurfaceVariant = Palette.Ink2,
+    surfaceDim = Color(0xFFEDE6D9),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceTint = Palette.Saffron,
+
+    inverseSurface = Color(0xFF33291A),
+    inverseOnSurface = Palette.Paper,
+
+    error = Palette.ScoreRed,
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+
+    outline = Color(0xFF86765C),
+    outlineVariant = Palette.Divider,
+    scrim = Color(0xFF000000),
 )
 
-private val LightColors = lightColorScheme(
-    primary       = Color(0xFF8B5A00),
-    onPrimary     = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFDEA1),
-    onPrimaryContainer = Color(0xFF2C1600),
-    secondary     = Color(0xFFBF360C),
-    onSecondary   = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFFFDCC2),
-    onSecondaryContainer = Color(0xFF3B0E00),
-    tertiary      = Color(0xFF556B27),
-    onTertiary    = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFD8E9B0),
-    onTertiaryContainer = Color(0xFF132000),
-    background    = Color(0xFFFFFBFF),
-    onBackground  = Color(0xFF1E1B16),
-    surface       = Color(0xFFFFFBFF),
-    onSurface     = Color(0xFF1E1B16),
-    surfaceVariant = Color(0xFFEDE0CA),
-    onSurfaceVariant = Color(0xFF4C4639),
-    outline       = Color(0xFF7E7667),
+private val DarkColors = darkColorScheme(
+    primary = Palette.Gold,
+    onPrimary = Color(0xFF3D0E18),
+    primaryContainer = Palette.GoldContainer,
+    onPrimaryContainer = Palette.OnGoldContainer,
+    inversePrimary = Palette.Saffron,
+
+    secondary = Palette.NightTurquoise,
+    onSecondary = Color(0xFF1A3016),
+    secondaryContainer = Palette.NightTurquoiseContainer,
+    onSecondaryContainer = Palette.OnNightTurquoiseContainer,
+
+    tertiary = Palette.NightOlive,
+    onTertiary = Color(0xFF3A2A06),
+    tertiaryContainer = Palette.NightOliveContainer,
+    onTertiaryContainer = Palette.OnNightOliveContainer,
+
+    background = Palette.NightPaper,
+    onBackground = Palette.NightInk,
+    surface = Palette.NightPaper,
+    onSurface = Palette.NightInk,
+
+    surfaceContainerLowest = Color(0xFF0B0803),
+    surfaceContainerLow = Palette.NightSurface,
+    surfaceContainer = Color(0xFF241C11),
+    surfaceContainerHigh = Palette.NightCard,
+    surfaceContainerHighest = Color(0xFF332A19),
+    surfaceVariant = Color(0xFF332A19),
+    onSurfaceVariant = Palette.NightInk2,
+    surfaceDim = Palette.NightPaper,
+    surfaceBright = Color(0xFF38301F),
+    surfaceTint = Palette.Gold,
+
+    inverseSurface = Palette.NightInk,
+    inverseOnSurface = Color(0xFF3A2F1C),
+
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+
+    outline = Color(0xFF8A7A5C),
+    outlineVariant = Palette.NightDivider,
+    scrim = Color(0xFF000000),
 )
 
 /**
@@ -101,14 +159,17 @@ fun TahdigTheme(content: @Composable () -> Unit) {
 
     val accent = ThemeTokens.parseHex(accentHex)
     val finalScheme = buildScheme(colorScheme, accent, highContrast)
+    val reduceMotion = rememberReduceMotion()
 
     CompositionLocalProvider(
         LocalHairline provides ThemeTokens.hairlineDp(highContrast).dp,
         LocalAccent provides accent,
+        LocalReduceMotion provides reduceMotion,
     ) {
         MaterialTheme(
             colorScheme = finalScheme,
             typography = TahdigTypography,
+            shapes = TahdigShapes,
             content = content,
         )
     }

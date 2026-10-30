@@ -1,6 +1,7 @@
 package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +25,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +39,8 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.TagViewModel
 import com.erfanbagheri.tahdig.util.PersianText
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 
 /**
  * #80 — the Tags manager. Rename and delete; deleting drops joins only, so no
@@ -60,7 +62,7 @@ fun TagsManagerScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopAppBar(
+            TahdigTopBar(
                 title = { Text("برچسب‌های من", fontFamily = YekanBakh) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -114,7 +116,7 @@ fun TagsManagerScreen(
     }
 
     editing?.let { tag ->
-        AlertDialog(
+        TahdigDialog(
             onDismissRequest = { editing = null },
             title = { Text("تغییر نام برچسب", fontFamily = YekanBakh) },
             text = {
@@ -138,7 +140,7 @@ fun TagsManagerScreen(
     }
 
     deleting?.let { tag ->
-        AlertDialog(
+        TahdigDialog(
             onDismissRequest = { deleting = null },
             title = { Text("حذف برچسب", fontFamily = YekanBakh) },
             text = {

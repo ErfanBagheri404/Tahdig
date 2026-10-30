@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,6 +47,9 @@ import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.viewmodel.SettingsViewModel
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import com.erfanbagheri.tahdig.ui.components.minTouchTarget
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
+import com.erfanbagheri.tahdig.ui.components.TahdigSlider
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -125,7 +129,7 @@ fun SettingsScreen(
         // ── High contrast (#128) ───────────────────────────────────────
         val highContrast by viewModel.highContrast.collectAsState()
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = highContrast,
                 onCheckedChange = { viewModel.setHighContrast(it) },
             )
@@ -196,7 +200,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = profile.hasGoal,
                 onCheckedChange = { viewModel.setProfile(profile.copy(hasGoal = it)) },
             )
@@ -267,7 +271,7 @@ fun SettingsScreen(
                         .background(
                             color = if (on) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(Radius.sm),
                         )
                         .clickable {
                             viewModel.setAllergens(
@@ -282,7 +286,7 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = allergenHide,
                 onCheckedChange = { viewModel.setAllergenHide(it) },
             )
@@ -314,7 +318,7 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = halalStrict,
                 onCheckedChange = { viewModel.setHalalStrict(it) },
             )
@@ -363,7 +367,7 @@ fun SettingsScreen(
                         .background(
                             color = if (on) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(Radius.sm),
                         )
                         .clickable {
                             viewModel.setCapPreset(if (on) null else p.name)
@@ -455,7 +459,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = dailyNotify,
                 onCheckedChange = { enabled ->
                     if (enabled && needsPermission) {
@@ -484,7 +488,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = photoPrompt,
                 onCheckedChange = { enabled ->
                     if (enabled && needsPermission) {
@@ -504,7 +508,7 @@ fun SettingsScreen(
                 fontFamily = YekanBakh,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            androidx.compose.material3.Slider(
+            TahdigSlider(
                 value = photoPromptHour.coerceIn(1, 23).toFloat(),
                 onValueChange = { viewModel.setPhotoPromptHour(context, it.toInt().coerceIn(1, 23)) },
                 valueRange = 7f..23f,
@@ -537,7 +541,7 @@ fun SettingsScreen(
             fontFamily = YekanBakh,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        androidx.compose.material3.Slider(
+        TahdigSlider(
             value = if (notifyHour in 1..23) notifyHour.toFloat() else 20f,
             onValueChange = { viewModel.setNotifyHour(context, it.toInt().coerceIn(1, 23)) },
             valueRange = 7f..23f,
@@ -555,7 +559,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = quietOn,
                 onCheckedChange = { viewModel.setQuietOn(it) },
             )
@@ -572,7 +576,7 @@ fun SettingsScreen(
                 fontFamily = YekanBakh,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            androidx.compose.material3.Slider(
+            TahdigSlider(
                 value = fromH.toFloat(),
                 onValueChange = {
                     viewModel.setQuietWindow(it.toInt().coerceIn(19, 23) * 60, quietUntil)
@@ -580,7 +584,7 @@ fun SettingsScreen(
                 valueRange = 19f..23f,
                 steps = 3,
             )
-            androidx.compose.material3.Slider(
+            TahdigSlider(
                 value = untilH.toFloat(),
                 onValueChange = {
                     viewModel.setQuietWindow(quietFrom, it.toInt().coerceIn(5, 9) * 60)
@@ -617,7 +621,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = scannerEnabled,
                 onCheckedChange = { viewModel.setScannerEnabled(it) },
             )
@@ -649,7 +653,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = voiceControl,
                 onCheckedChange = { viewModel.setVoiceControl(it) },
             )
@@ -666,7 +670,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = voiceReadAloud,
                 onCheckedChange = { viewModel.setVoiceReadAloud(it) },
             )
@@ -699,7 +703,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = shakeAdvance,
                 onCheckedChange = { viewModel.setShakeAdvance(it) },
             )
@@ -719,7 +723,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = shakeSpin,
                 onCheckedChange = { viewModel.setShakeSpin(it) },
             )
@@ -734,7 +738,7 @@ fun SettingsScreen(
                 fontFamily = YekanBakh,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            androidx.compose.material3.Slider(
+            TahdigSlider(
                 value = shakeSensitivity,
                 onValueChange = { viewModel.setShakeSensitivity(it) },
                 valueRange = 0f..1f,
@@ -834,7 +838,7 @@ fun SettingsScreen(
         val calendarSync by viewModel.calendarSync.collectAsState()
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = calendarSync,
                 onCheckedChange = { viewModel.setCalendarSync(it) },
             )
@@ -890,7 +894,7 @@ fun SettingsScreen(
         val carryOver by viewModel.carryOver.collectAsState()
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = carryOver,
                 onCheckedChange = { viewModel.setCarryOver(it) },
             )
@@ -931,7 +935,7 @@ fun SettingsScreen(
                 fontFamily = YekanBakh,
             )
         }
-        androidx.compose.material3.Slider(
+        TahdigSlider(
             value = caffeineCap.coerceIn(0, 2000).toFloat(),
             onValueChange = { viewModel.setCaffeineCap(it.toInt()) },
             valueRange = 0f..1000f,
@@ -940,7 +944,7 @@ fun SettingsScreen(
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.Switch(
+            TahdigSwitch(
                 checked = pregnancyMode,
                 onCheckedChange = { viewModel.setPregnancyMode(it) },
             )
@@ -1067,7 +1071,7 @@ private fun ThemeOption(
             // #129: label + selected state were two stops; the check Icon's
             // "انتخاب‌شده" would be stripped by the merge, so it is folded in.
             .oneA11yStop(label + if (selected) "، انتخاب‌شده" else ""),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(Radius.sm),
         color = if (selected)
             MaterialTheme.colorScheme.primaryContainer
         else
@@ -1125,14 +1129,14 @@ private fun AccentPicker(
                     // #129: 40dp visual, 48dp hit box. minTouchTarget grows only
                     // the touch area, the swatch grid keeps its spacing.
                     .minTouchTarget()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(Radius.sm))
                     .background(accent.forDarkTheme(false))
                     .border(
                         // #128: hairline doubles in high contrast
                         width = if (selected) hairline else hairline * 2,
                         color = if (selected) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.outlineVariant,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(Radius.sm),
                     )
                     .clickable {
                         onPick(if (selected) "" else ThemeTokens.toHex(accent.forDarkTheme(false)))

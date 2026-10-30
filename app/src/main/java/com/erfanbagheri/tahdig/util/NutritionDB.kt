@@ -37,12 +37,15 @@ object NutritionDB {
     )
 
     private var data: Map<String, Entry> = emptyMap()
+    @Volatile
     private var loaded = false
+    private var latch = java.util.concurrent.CountDownLatch(1)
 
-    /** Must be called once at app start — fast, <1ms for ~40 entries. */
+    /** Async load at app start; every read latches until it lands. */
     fun load(assets: AssetManager) {
         if (loaded) return
         loaded = true
+        Thread {
         data = try {
             val raw = assets.open("seed/nutrition.json").bufferedReader().readText()
             org.json.JSONObject(raw).let { obj ->
@@ -71,7 +74,11 @@ object NutritionDB {
                 }
             }
         } catch (_: Exception) { emptyMap() }
+            latch.countDown()
+        }.start()
     }
+
+    private fun ensureLoaded() = latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
 
     /**
      * Leading quantity/unit noise in the seed text: "400ml double cream",
@@ -116,6 +123,7 @@ object NutritionDB {
      * «گوشت», and word-bounded so "cream" never matches "creamed coconut".
      */
     fun get(ingredient: String): Entry? {
+        ensureLoaded()
         val raw = ingredient.trim().lowercase()
         if (raw.isEmpty()) return null
         data[raw]?.let { return it }
@@ -141,7 +149,7 @@ object NutritionDB {
     fun has(ingredient: String): Boolean = get(ingredient) != null
 
     /** Number of ingredients with real data, for diagnostics. */
-    fun coverage(): Int = data.size
+    fun coverage(): Int { ensureLoaded(); return data.size }
 
     // ── test seams ─────────────────────────────────────────────────
     // The label's estimate/real split is decided entirely by what this
@@ -154,12 +162,13 @@ object NutritionDB {
      */
     fun installEntries(entries: Map<String, Entry>) {
         data = entries
-        loaded = true
+        latch.countDown()
     }
 
     /** Empty the table and clear the loaded flag. Test-only. */
     fun reset() {
         data = emptyMap()
         loaded = false
+        latch = java.util.concurrent.CountDownLatch(1)
     }
 }

@@ -1,6 +1,7 @@
 package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +39,7 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.CollectionViewModel
 import com.erfanbagheri.tahdig.util.CollectionMath
 import kotlinx.coroutines.launch
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
 
 /**
  * «مجموعه‌ها» (#79): create / rename / delete named groups, one flat row each
@@ -145,7 +147,7 @@ fun CollectionsScreen(
     }
     deleteTarget?.let { id ->
         val name = counts.firstOrNull { it.id == id }?.name.orEmpty()
-        AlertDialog(
+        TahdigDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("حذف مجموعه", fontFamily = YekanBakh) },
             text = {
@@ -179,7 +181,7 @@ internal fun NameDialog(
     onDismiss: () -> Unit,
 ) {
     var text by remember { mutableStateOf(TextFieldValue(initial)) }
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, fontFamily = YekanBakh) },
         text = {

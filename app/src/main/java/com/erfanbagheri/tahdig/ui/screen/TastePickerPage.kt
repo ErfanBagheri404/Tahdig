@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +30,7 @@ import com.erfanbagheri.tahdig.data.local.entity.CategoryEntity
 import com.erfanbagheri.tahdig.data.prefs.SettingsStore
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import kotlinx.coroutines.launch
+import com.erfanbagheri.tahdig.ui.components.TahdigChip
 
 /**
  * First-run taste picker (#92) — «سلیقت رو انتخاب کن».
@@ -98,14 +98,10 @@ fun TastePickerPage(
         ) {
             categories.forEach { cat ->
                 val on = cat.id in picked
-                FilterChip(
+                TahdigChip(
                     selected = on,
                     onClick = { commit(if (on) picked - cat.id else picked + cat.id) },
                     label = { Text(text = cat.name, fontFamily = YekanBakh) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
                 )
             }
         }

@@ -218,7 +218,9 @@
     "egg",
     "eggs",
     "تخم",
-    "تخم‌مرغ"
+    "تخم‌مرغ",
+    "تخم مرغ متوسط",
+    "تخم مرغ ریز"
    ],
    "allergen": "تخم‌مرغ"
   },
@@ -340,7 +342,8 @@
    "baseUnit": "میلی‌لیتر",
    "aliases": [
     "ml milk",
-    "شیر گاو"
+    "شیر گاو",
+    "کمی شیر"
    ],
    "densityGPerCup": 245,
    "allergen": "لبنیات"
@@ -361,7 +364,8 @@
    "baseUnit": "گرم",
    "aliases": [
     "yoghurt",
-    "ماست معمولی"
+    "ماست معمولی",
+    "بسته کوچک ماست ریز"
    ],
    "densityGPerCup": 245,
    "allergen": "لبنیات"
@@ -491,7 +495,9 @@
    "baseUnit": "گرم",
    "aliases": [
     "unsalted butter",
-    "کره حیوانی"
+    "کره حیوانی",
+    "کره بدون نمک",
+    "کمی کره"
    ],
    "densityGPerCup": 227,
    "allergen": "لبنیات"
@@ -707,7 +713,12 @@
     "onions",
     "red onion",
     "پیاز سفید",
-    "پیاز قرمز"
+    "پیاز قرمز",
+    "پیاز متوسط",
+    "پیاز خردشده",
+    "پیاز ریز",
+    "پیاز متوسط قرمز",
+    "پیاز ریز قرمز"
    ]
   },
   {
@@ -728,7 +739,9 @@
     "cloves garlic",
     "garlic clove",
     "garlic cloves",
-    "سیر تازه"
+    "سیر تازه",
+    "سیر درشت",
+    "سرِ سیر"
    ]
   },
   {
@@ -740,7 +753,9 @@
    "aliases": [
     "potatoes",
     "سیب زمینی آب‌پز",
-    "سیب‌زمینی"
+    "سیب‌زمینی",
+    "سیب زمینی ریز",
+    "سیب زمینی متوسط"
    ]
   },
   {
@@ -752,7 +767,10 @@
    "aliases": [
     "tomatoes",
     "گوجه فرنگی",
-    "گوجه‌فرنگی"
+    "گوجه‌فرنگی",
+    "گوجه ریز",
+    "گوجه‌فرنگیِ کنسروی",
+    "گوجه متوسط"
    ]
   },
   {
@@ -764,7 +782,8 @@
    "aliases": [
     "tomato paste",
     "tomato puree",
-    "رب گوجه فرنگی"
+    "رب گوجه فرنگی",
+    "رب"
    ],
    "densityGPerCup": 260
   },
@@ -776,7 +795,8 @@
    "baseUnit": "میلی‌لیتر",
    "aliases": [
     "passata",
-    "tomato sauce"
+    "tomato sauce",
+    "شیشه گوجه"
    ]
   },
   {
@@ -797,7 +817,9 @@
    "baseUnit": "عدد",
    "aliases": [
     "aubergine",
-    "eggplants"
+    "eggplants",
+    "بادمجان ریز",
+    "بادمجان متوسط"
    ]
   },
   {
@@ -807,7 +829,8 @@
    "aisle": "سبزیجات",
    "baseUnit": "عدد",
    "aliases": [
-    "cucumbers"
+    "cucumbers",
+    "خیار متوسط"
    ]
   },
   {
@@ -829,7 +852,11 @@
    "baseUnit": "عدد",
    "aliases": [
     "courgette",
-    "zucchini"
+    "zucchini",
+    "کدوسبزِ خردشده",
+    "کدوسبز متوسط",
+    "کدو سبز ریز",
+    "کدوسبز درشت"
    ]
   },
   {
@@ -838,7 +865,9 @@
    "en": "Pumpkin",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "کدو حلوایی ریز"
+   ]
   },
   {
    "id": "squash",
@@ -846,7 +875,10 @@
    "en": "Squash",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "کدو متوسط",
+    "کدو ریز"
+   ]
   },
   {
    "id": "carrot",
@@ -855,7 +887,9 @@
    "aisle": "سبزیجات",
    "baseUnit": "عدد",
    "aliases": [
-    "carrots"
+    "carrots",
+    "هویج متوسط",
+    "هویج ریز"
    ]
   },
   {
@@ -878,7 +912,12 @@
     "green pepper",
     "peppers",
     "red pepper",
-    "فلفل دلمه‌ای"
+    "فلفل دلمه‌ای",
+    "فلفل متوسط قرمز",
+    "پودر فلفل قرمز",
+    "فلفل قرمز درشت",
+    "فلفل سبز",
+    "فلفل قرمز متوسط"
    ]
   },
   {
@@ -891,7 +930,8 @@
     "chili",
     "chillies",
     "red chilli",
-    "فلفل تند"
+    "فلفل تند",
+    "فلفل قرمز ریز"
    ]
   },
   {
@@ -908,7 +948,11 @@
    "en": "Lettuce",
    "aisle": "سبزیجات",
    "baseUnit": "عدد",
-   "aliases": []
+   "aliases": [
+    "یک کاهو",
+    "کاهو ریز",
+    "برگ کاهو"
+   ]
   },
   {
    "id": "cabbage",
@@ -916,7 +960,9 @@
    "en": "Cabbage",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "کلم متوسط"
+   ]
   },
   {
    "id": "red_cabbage",
@@ -924,7 +970,9 @@
    "en": "Red cabbage",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "کلم قرمز"
+   ]
   },
   {
    "id": "broccoli",
@@ -948,7 +996,10 @@
    "en": "Celery",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "کرفس ریز",
+    "ساقه کرفس"
+   ]
   },
   {
    "id": "beetroot",
@@ -973,7 +1024,8 @@
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
    "aliases": [
-    "sweetcorn"
+    "sweetcorn",
+    "یک‌مشت ذرت"
    ]
   },
   {
@@ -992,7 +1044,9 @@
    "en": "Green olives",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "مشت زیتون سبز"
+   ]
   },
   {
    "id": "avocado",
@@ -1061,7 +1115,11 @@
    "baseUnit": "گرم",
    "aliases": [
     "mint leaves",
-    "نعناع"
+    "نعناع",
+    "دسته نعنا",
+    "مشت نعنا",
+    "یک‌مشت نعنا",
+    "نعنا کوچک ریز"
    ]
   },
   {
@@ -1081,7 +1139,11 @@
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
    "aliases": [
-    "flat parsley"
+    "flat parsley",
+    "جعفری کوچک ریز",
+    "دسته جعفری",
+    "مشت جعفری",
+    "مشت بزرگ جعفری درشت"
    ]
   },
   {
@@ -1090,7 +1152,10 @@
    "en": "Dill",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "دسته شوید",
+    "مشت شوید"
+   ]
   },
   {
    "id": "basil",
@@ -1099,7 +1164,14 @@
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
    "aliases": [
-    "basil leaves"
+    "basil leaves",
+    "مشت ریحان",
+    "مشت برگ ریحان",
+    "برگ ریحان کوچک ریز",
+    "دسته ریحان",
+    "برگ ریحان",
+    "دسته برگ ریحان",
+    "بسته کوچک ریحان ریز"
    ]
   },
   {
@@ -1108,7 +1180,10 @@
    "en": "Chives",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "مشت تره",
+    "دسته تره"
+   ]
   },
   {
    "id": "fenugreek",
@@ -1126,7 +1201,9 @@
    "baseUnit": "قاشق چای‌خوری",
    "aliases": [
     "sprigs thyme",
-    "thyme sprigs"
+    "thyme sprigs",
+    "مشت آویشن",
+    "دسته آویشن"
    ]
   },
   {
@@ -1153,7 +1230,8 @@
    "baseUnit": "عدد",
    "aliases": [
     "lemons",
-    "لیمو ترش"
+    "لیمو ترش",
+    "لیمو متوسط"
    ]
   },
   {
@@ -1184,7 +1262,8 @@
    "aisle": "سبزیجات",
    "baseUnit": "عدد",
    "aliases": [
-    "oranges"
+    "oranges",
+    "پرتقال متوسط"
    ]
   },
   {
@@ -1194,7 +1273,8 @@
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
    "aliases": [
-    "orange zest"
+    "orange zest",
+    "پوست پرتقال"
    ]
   },
   {
@@ -1212,7 +1292,8 @@
    "aisle": "سبزیجات",
    "baseUnit": "عدد",
    "aliases": [
-    "bananas"
+    "bananas",
+    "موز متوسط"
    ]
   },
   {
@@ -1368,7 +1449,8 @@
    "baseUnit": "گرم",
    "aliases": [
     "raisins",
-    "کشمش پلویی"
+    "کشمش پلویی",
+    "مشت کشمش"
    ]
   },
   {
@@ -1438,7 +1520,10 @@
    "en": "Turnip",
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "شلغمِ بزرگ",
+    "شلقم"
+   ]
   },
   {
    "id": "watermelon",
@@ -1563,7 +1648,8 @@
    "baseUnit": "گرم",
    "aliases": [
     "coconut milk",
-    "desiccated coconut"
+    "desiccated coconut",
+    "شیر نارگیل"
    ]
   },
   {
@@ -1574,7 +1660,8 @@
    "baseUnit": "میلی‌لیتر",
    "aliases": [
     "extra virgin olive oil",
-    "olive oil"
+    "olive oil",
+    "روغن زیتون فرابکر"
    ],
    "densityGPerCup": 216
   },
@@ -1610,7 +1697,8 @@
    "aliases": [
     "all purpose flour",
     "plain flour",
-    "آرد سفید"
+    "آرد سفید",
+    "آرد ساده"
    ],
    "densityGPerCup": 125,
    "allergen": "گلوتن"
@@ -1623,7 +1711,8 @@
    "baseUnit": "گرم",
    "aliases": [
     "self-raising flour",
-    "selfraising flour"
+    "selfraising flour",
+    "آرد پفکی"
    ]
   },
   {
@@ -1665,7 +1754,8 @@
    "aisle": "غلات",
    "baseUnit": "عدد",
    "aliases": [
-    "bread"
+    "bread",
+    "ورقه نان"
    ],
    "allergen": "گلوتن"
   },
@@ -1683,7 +1773,9 @@
    "en": "Baguette",
    "aisle": "غلات",
    "baseUnit": "عدد",
-   "aliases": [],
+   "aliases": [
+    "نان باگت کوچک"
+   ],
    "allergen": "گلوتن"
   },
   {
@@ -1919,7 +2011,8 @@
    "baseUnit": "گرم",
    "aliases": [
     "cornflour",
-    "نشاسته ذرت"
+    "نشاسته ذرت",
+    "آرد ذرت"
    ],
    "densityGPerCup": 120
   },
@@ -1965,7 +2058,8 @@
    "aisle": "غلات",
    "baseUnit": "گرم",
    "aliases": [
-    "shortcrust pastry"
+    "shortcrust pastry",
+    "خمیرِ پایِ کوتاه"
    ]
   },
   {
@@ -2036,7 +2130,9 @@
    "aliases": [
     "pinch salt",
     "salt",
-    "نمک دریا"
+    "نمک دریا",
+    "یک‌پر نمک",
+    "یک نمک"
    ]
   },
   {
@@ -2047,7 +2143,9 @@
    "baseUnit": "قاشق چای‌خوری",
    "aliases": [
     "black pepper",
-    "فلفل سیاه"
+    "فلفل سیاه",
+    "یک‌پر فلفل",
+    "پودر فلفل سیاه"
    ]
   },
   {
@@ -2065,7 +2163,8 @@
    "aisle": "ادویه",
    "baseUnit": "گرم",
    "aliases": [
-    "زعفران دم کرده"
+    "زعفران دم کرده",
+    "یک‌پر زعفران"
    ]
   },
   {
@@ -2075,7 +2174,10 @@
    "aisle": "ادویه",
    "baseUnit": "قاشق چای‌خوری",
    "aliases": [
-    "cinnamon stick"
+    "cinnamon stick",
+    "پودر دارچین",
+    "چوب دارچین",
+    "دارچین ریز"
    ]
   },
   {
@@ -2084,7 +2186,9 @@
    "en": "Ginger",
    "aisle": "ادویه",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "زنجبیل درشت"
+   ]
   },
   {
    "id": "cardamom",
@@ -2104,7 +2208,8 @@
    "baseUnit": "قاشق چای‌خوری",
    "aliases": [
     "cumin seeds",
-    "ground cumin"
+    "ground cumin",
+    "پودر زیره"
    ]
   },
   {
@@ -2116,7 +2221,8 @@
    "aliases": [
     "mixed spice",
     "ادویه هندی",
-    "ادویه پلویی"
+    "ادویه پلویی",
+    "قاشق‌غذاخوری ادویهٔ مخلوط"
    ]
   },
   {
@@ -2127,7 +2233,9 @@
    "baseUnit": "قاشق چای‌خوری",
    "aliases": [
     "vanilla essence",
-    "vanilla extract"
+    "vanilla extract",
+    "وانیل ریز",
+    "غلاف وانیل"
    ]
   },
   {
@@ -2136,7 +2244,9 @@
    "en": "Paprika",
    "aisle": "ادویه",
    "baseUnit": "قاشق چای‌خوری",
-   "aliases": []
+   "aliases": [
+    "یک‌پر پاپریکا"
+   ]
   },
   {
    "id": "allspice",
@@ -2155,7 +2265,8 @@
    "aisle": "ادویه",
    "baseUnit": "قاشق غذاخوری",
    "aliases": [
-    "curry powder"
+    "curry powder",
+    "پودر کاری"
    ]
   },
   {
@@ -2165,7 +2276,10 @@
    "aisle": "ادویه",
    "baseUnit": "قاشق چای‌خوری",
    "aliases": [
-    "baking powder"
+    "baking powder",
+    "بیکینگ‌پودر",
+    "قاشق‌چای‌خوری بیکینگ‌پودر",
+    "بکینگ پودر"
    ]
   },
   {
@@ -2232,7 +2346,8 @@
    "aliases": [
     "sunflower oil",
     "vegetable oil",
-    "روغن مایع"
+    "روغن مایع",
+    "یک روغن"
    ],
    "densityGPerCup": 216
   },
@@ -2303,7 +2418,9 @@
    "aliases": [
     "caster sugar",
     "granulated sugar",
-    "شکر سفید"
+    "شکر سفید",
+    "پودر شکر",
+    "نوک‌قاشق برگ‌بو"
    ],
    "densityGPerCup": 200
   },
@@ -2355,7 +2472,8 @@
    "aisle": "روغن و سس",
    "baseUnit": "قاشق غذاخوری",
    "aliases": [
-    "marmalade"
+    "marmalade",
+    "شیشه مربا"
    ]
   },
   {
@@ -2384,7 +2502,8 @@
    "aisle": "روغن و سس",
    "baseUnit": "گرم",
    "aliases": [
-    "cocoa powder"
+    "cocoa powder",
+    "پودر کاکائو"
    ],
    "densityGPerCup": 85
   },
@@ -2395,7 +2514,8 @@
    "aisle": "روغن و سس",
    "baseUnit": "گرم",
    "aliases": [
-    "custard powder"
+    "custard powder",
+    "پودر کاستارد"
    ]
   },
   {
@@ -2554,7 +2674,9 @@
    "en": "Ice",
    "aisle": "سایر",
    "baseUnit": "گرم",
-   "aliases": []
+   "aliases": [
+    "مشت بزرگ یخ درشت مکعبی"
+   ]
   },
   {
    "id": "stock",
@@ -2566,7 +2688,9 @@
     "broth",
     "chicken stock",
     "stock cube",
-    "آب گوشت"
+    "آب گوشت",
+    "آب مرغ",
+    "قرص عصاره مرغ"
    ]
   },
   {
@@ -2588,7 +2712,10 @@
    "baseUnit": "گرم",
    "aliases": [
     "almonds",
-    "flaked almonds"
+    "flaked almonds",
+    "مشت بادام ورقه‌ای",
+    "مشت بادام",
+    "بادام ورقه‌ای"
    ],
    "allergen": "مغزها"
   },
@@ -2619,7 +2746,8 @@
    "aisle": "غلات",
    "baseUnit": "گرم",
    "aliases": [
-    "pistachios"
+    "pistachios",
+    "مشت پسته"
    ],
    "allergen": "مغزها"
   },
@@ -2641,7 +2769,9 @@
    "aisle": "غلات",
    "baseUnit": "گرم",
    "aliases": [
-    "peanuts"
+    "peanuts",
+    "مشت بادام‌زمینی",
+    "بادام زمینی بو‌داده"
    ],
    "allergen": "مغزها"
   },
@@ -2683,6 +2813,3715 @@
    "aisle": "سبزیجات",
    "baseUnit": "گرم",
    "aliases": []
+  },
+  {
+   "id": "coriander",
+   "fa": "گشنیز",
+   "en": "Coriander",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "یک مشت گشنیز",
+    "برگ‌گشنیز",
+    "پودرِ گشنیز",
+    "یک دسته گشنیز",
+    "گشنیزِ خردشده",
+    "مقداری گشنیز",
+    "بسته کوچک گشنیز",
+    "گشنیز ریز",
+    "چند شاخه گشنیزِ تازه",
+    "نوک قاشق گشنیز",
+    "پاشیدن گشنیز",
+    "برگ گشنیز خردشده",
+    "برگ گشنیزِ تازه",
+    "کوچک گشنیز ریز"
+   ]
+  },
+  {
+   "id": "bay",
+   "fa": "برگ‌بو",
+   "en": "Bay",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "شاخه برگ بو تازه"
+   ]
+  },
+  {
+   "id": "fish_sauce",
+   "fa": "سس ماهی",
+   "en": "Fish Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "ماهی"
+  },
+  {
+   "id": "vegetable_stock",
+   "fa": "آب سبزیجات",
+   "en": "Vegetable Stock",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [
+    "قرص عصاره سبزیجات"
+   ]
+  },
+  {
+   "id": "nutmeg",
+   "fa": "جوزِ هندی",
+   "en": "Nutmeg",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": [
+    "پودرِ جوزِ هندی",
+    "جوزِ هندیِ تمام کامل",
+    "قاشق‌چای‌خوری جوزِ هندی",
+    "یک‌پر جوزِ هندی",
+    "جوزِ هندیِ رنده‌شده",
+    "چارک قاشق چایخوری جوز هندی",
+    "هندی",
+    "نوک‌قاشق جوزِ هندی",
+    "¼ قاشق چای‌خوری پودرِ جوزِ هندی"
+   ]
+  },
+  {
+   "id": "pork",
+   "fa": "گوشتِ چرخ‌کرده‌ی خوک",
+   "en": "Pork",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "گوشتِ خوک",
+    "گوشت خوک خردشده",
+    "مقدار گوشتِ خوک"
+   ]
+  },
+  {
+   "id": "cilantro",
+   "fa": "گشنیزِ تازه",
+   "en": "Cilantro",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "برگ‌هایِ گشنیزِ تازه",
+    "گشنیزِ تازه‌ی خردشده"
+   ]
+  },
+  {
+   "id": "sesame_seed_oil",
+   "fa": "روغن کنجد",
+   "en": "Sesame Seed Oil",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "کنجد"
+  },
+  {
+   "id": "mustard",
+   "fa": "خردل",
+   "en": "Mustard",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [
+    "پودرِ خردل",
+    "سس خردل آب‌شده"
+   ]
+  },
+  {
+   "id": "leek",
+   "fa": "تره‌فرنگی",
+   "en": "Leek",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "تره‌فرنگیِ خردشده",
+    "/۲ تره‌فرنگی",
+    "تره‌فرنگیِ حلقه‌شده ورقه‌ای",
+    "فرنگی‌فراد خلالی ورقه‌ای",
+    "فرنگی‌فراد کوچک ریز",
+    "فرنگی‌فراد ریز خردشده",
+    "پیاز قرمز خلالی"
+   ]
+  },
+  {
+   "id": "scallions",
+   "fa": "پیازچه",
+   "en": "Scallions",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "پیازچۀ خردشده",
+    "پیازچه حلقه‌ای",
+    "پیازچه‌هایِ حلقه‌شده ورقه‌ای",
+    "پیازچه خردشده",
+    "پیازچه حلقه‌ای ورقه‌ای"
+   ]
+  },
+  {
+   "id": "scotch_bonnet",
+   "fa": "فلفلِ اسکاتچ‌بوننی",
+   "en": "Scotch Bonnet",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "فلفلِ اسکاتچ‌بوننیِ خردشده",
+    "فلفل اسکاچ‌بانِه خردشده",
+    "فلفل اسکاچ‌بانِه حلقه‌ای ورقه‌ای",
+    "فلفل اسکاچ‌بانِه"
+   ]
+  },
+  {
+   "id": "rosemary",
+   "fa": "رزماری",
+   "en": "Rosemary",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "شاخه‌هایِ رزماریِ تازه",
+    "یک دسته رزماری",
+    "رزماری تازه"
+   ]
+  },
+  {
+   "id": "white_wine",
+   "fa": "شرابِ سفید",
+   "en": "White Wine",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "white_wine_vinegar",
+   "fa": "سرکه شراب سفید",
+   "en": "White Wine Vinegar",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "rice_vinegar",
+   "fa": "سرکه برنج",
+   "en": "Rice Vinegar",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "red_wine_vinegar",
+   "fa": "سرکه شراب قرمز",
+   "en": "Red Wine Vinegar",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "egg_white",
+   "fa": "تخم مرغ سفید",
+   "en": "Egg White",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "سفیده تخم مرغ"
+   ],
+   "allergen": "تخم‌مرغ"
+  },
+  {
+   "id": "shallots",
+   "fa": "موسیرِ خردشده",
+   "en": "Shallots",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "موسیرِ کوچک ریز",
+    "موسیرِ نگینی‌شده",
+    "موسیرِ حلقه‌شده ورقه‌ای",
+    "موسیر ورقه‌ای"
+   ]
+  },
+  {
+   "id": "cream_cheese",
+   "fa": "پنیر خامه‌ای",
+   "en": "Cream Cheese",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "oyster_sauce",
+   "fa": "سس صدف",
+   "en": "Oyster Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "صدف"
+  },
+  {
+   "id": "garlic_powder",
+   "fa": "پودر سیر",
+   "en": "Garlic Powder",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "puff_pastry",
+   "fa": "خمیرِ هزارلا",
+   "en": "Puff Pastry",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "خمیر هزارلا"
+   ],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "lime_juice",
+   "fa": "آب لیموترش",
+   "en": "Lime Juice",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "hotsauce",
+   "fa": "سسِ تند",
+   "en": "Hotsauce",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "تند"
+   ]
+  },
+  {
+   "id": "red_wine",
+   "fa": "شرابِ قرمز",
+   "en": "Red Wine",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "creme_fraiche",
+   "fa": "خامه‌ی ترش",
+   "en": "Creme Fraiche",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "خامه ترش غلیظ"
+   ],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "dry_white_wine",
+   "fa": "شرابِ سفیدِ خشک",
+   "en": "Dry White Wine",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "garam_masala",
+   "fa": "گارام ماسالا",
+   "en": "Garam Masala",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": [
+    "قاشق‌چای‌خوری گارام ماسالا"
+   ]
+  },
+  {
+   "id": "thai_red_curry_paste",
+   "fa": "خمیرِ کاریِ قرمزِ تایلندی",
+   "en": "Thai Red Curry Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [
+    "قاشق‌غذاخوری خمیرِ کاریِ قرمزِ تایلندی"
+   ]
+  },
+  {
+   "id": "dry_sherry",
+   "fa": "شرابِ شیرّیِ خشک",
+   "en": "Dry Sherry",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "peanut_butter",
+   "fa": "کره بادام‌زمینی",
+   "en": "Peanut Butter",
+   "aisle": "لبنیات",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "apple_cider_vinegar",
+   "fa": "سرکه سیب",
+   "en": "Apple Cider Vinegar",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "fennel",
+   "fa": "رازیانه کوچک ریز",
+   "en": "Fennel",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": [
+    "رازیانه",
+    "گُردهٔ بزرگِ رازیانه",
+    "رازیانه متوسط",
+    "رازیانه ریز خردشده نگینی",
+    "رازیانه درشت",
+    "پیاز رازیانه ورقه‌ای"
+   ]
+  },
+  {
+   "id": "harissa_spice",
+   "fa": "هریسایِ ادویه",
+   "en": "Harissa Spice",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "هاریسا",
+    "غذاخوری هاریسا"
+   ]
+  },
+  {
+   "id": "lemongrass",
+   "fa": "ساقه علف‌لیمو",
+   "en": "Lemongrass",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "علف‌لیمو",
+    "ساقه علف لیمو خردشده",
+    "ساقهٔ علف‌لیمو"
+   ]
+  },
+  {
+   "id": "dulce_de_leche",
+   "fa": "دولسه‌ی‌دِ‌لاشه",
+   "en": "Dulce De Leche",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "squid",
+   "fa": "ماهی‌مرکب",
+   "en": "Squid",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "ماهی مرکب متوسط",
+    "ماهی مرکب کوچک"
+   ],
+   "allergen": "صدف"
+  },
+  {
+   "id": "lard",
+   "fa": "چربیِ خوک",
+   "en": "Lard",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "strong_white_bread_flour",
+   "fa": "آرد نان",
+   "en": "Strong White Bread Flour",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "brandy",
+   "fa": "براندی",
+   "en": "Brandy",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [
+    "لیوان براندی"
+   ]
+  },
+  {
+   "id": "dijon_mustard",
+   "fa": "خردلِ دیژون",
+   "en": "Dijon Mustard",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "bicarbonate_soda",
+   "fa": "جوش‌شیرین",
+   "en": "Bicarbonate Soda",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "raspberries",
+   "fa": "توت‌فرنگی‌کوهی",
+   "en": "Raspberries",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "rocket",
+   "fa": "شنبلیله‌یِ تازه",
+   "en": "Rocket",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "جارجر برای سرو",
+    "مشت جارجر",
+    "۶ اونس جارجیر"
+   ]
+  },
+  {
+   "id": "star_anise",
+   "fa": "بادیان ستاره‌ای",
+   "en": "Star Anise",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "coconut_cream",
+   "fa": "خامه نارگیل",
+   "en": "Coconut Cream",
+   "aisle": "لبنیات",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "tamarind_paste",
+   "fa": "رب تمرهندی",
+   "en": "Tamarind Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "jalapeno",
+   "fa": "فلفلِ هالاپینو",
+   "en": "Jalapeno",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "هالاپینویِ حلقه‌شده و بذرگیری‌شده ورقه‌ای",
+    "فلفل خالاپینو حلقه‌ای ورقه‌ای",
+    "فلفل خالاپینو خردشده",
+    "فلفل خالاپینو"
+   ]
+  },
+  {
+   "id": "yellow_pepper",
+   "fa": "فلفل زرد",
+   "en": "Yellow Pepper",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "shortening",
+   "fa": "روغنِ جامد",
+   "en": "Shortening",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "marjoram",
+   "fa": "مرزنجوش",
+   "en": "Marjoram",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": [
+    "قاشق‌چای‌خوری مرزنجوش",
+    "نوک قاشق مرزنجوش"
+   ]
+  },
+  {
+   "id": "brown_sugar",
+   "fa": "شکر قهوه‌ای",
+   "en": "Brown Sugar",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fish_stock",
+   "fa": "آب ماهی",
+   "en": "Fish Stock",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "ماهی"
+  },
+  {
+   "id": "sirloin_steak",
+   "fa": "استیکِ فیله‌ی گاو",
+   "en": "Sirloin Steak",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "استیک راسته"
+   ]
+  },
+  {
+   "id": "spring_onions",
+   "fa": "دسته پیاز",
+   "en": "Spring Onions",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "swede",
+   "fa": "شلغمِ سوئدی",
+   "en": "Swede",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "شلغمِ سوئدیِ کوچک ریز",
+    "شالغم بزرگ"
+   ]
+  },
+  {
+   "id": "english_mustard",
+   "fa": "خردلِ انگلیسی",
+   "en": "English Mustard",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [
+    "قاشق‌غذاخوری خردلِ انگلیسی",
+    "قاشق‌چای‌خوری خردلِ انگلیسی"
+   ]
+  },
+  {
+   "id": "white_cabbage",
+   "fa": "کلم سفید",
+   "en": "White Cabbage",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "cardomom",
+   "fa": "پودرِ هل",
+   "en": "Cardomom",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "peanut_oil",
+   "fa": "روغن بادام‌زمینی",
+   "en": "Peanut Oil",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "zest_lime",
+   "fa": "پوستِ رنده‌شده‌ی ۱ لیموِ ترش",
+   "en": "Zest Lime",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "پوستِ رنده‌شدهٔ ۲ لیموِ ترش"
+   ]
+  },
+  {
+   "id": "blackberries",
+   "fa": "شاتوت",
+   "en": "Blackberries",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "kale",
+   "fa": "کلم‌قمری",
+   "en": "Kale",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "کلم پیچ خردشده"
+   ]
+  },
+  {
+   "id": "sauerkraut",
+   "fa": "کلمِ ترش",
+   "en": "Sauerkraut",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "شیشه کلمِ ترش",
+    "کلم ترش"
+   ]
+  },
+  {
+   "id": "pak_choi",
+   "fa": "کلم چینی",
+   "en": "Pak Choi",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "کلم چینی برای سرو"
+   ]
+  },
+  {
+   "id": "celeriac",
+   "fa": "کرفسِ نشاسته‌ای",
+   "en": "Celeriac",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "suet",
+   "fa": "چربیِ دورۀ گاو",
+   "en": "Suet",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "prunes",
+   "fa": "آلو‌ بوته",
+   "en": "Prunes",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "آلوبوخته"
+   ]
+  },
+  {
+   "id": "pork_shoulder",
+   "fa": "دندۀِ شانه‌ی خوک",
+   "en": "Pork Shoulder",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "celery_salt",
+   "fa": "نمک کرفس",
+   "en": "Celery Salt",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sage",
+   "fa": "مریم‌گلی",
+   "en": "Sage",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "یک‌مشت مریم‌گلی",
+    "دسته مریم‌گلی کوچک ریز"
+   ]
+  },
+  {
+   "id": "beaten",
+   "fa": "هم‌زده",
+   "en": "Beaten",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "all_purpose_seasoning",
+   "fa": "ادیه‌ی همه‌منظوره",
+   "en": "All-purpose Seasoning",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "galangal",
+   "fa": "چوگدار",
+   "en": "Galangal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sweet_chilli_sauce",
+   "fa": "سس چیلی شیرین",
+   "en": "Sweet Chilli Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "vanilla_sugar",
+   "fa": "شکر وانیل",
+   "en": "Vanilla Sugar",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ricotta",
+   "fa": "پنیرِ ریکوتا",
+   "en": "Ricotta",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "پنیر ریکوتا"
+   ]
+  },
+  {
+   "id": "filo_pastry",
+   "fa": "خمیرِ یوفکا",
+   "en": "Filo Pastry",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "خمیر یوفکا"
+   ],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "lamb_leg",
+   "fa": "ران گوشت",
+   "en": "Lamb Leg",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "ران گوشت ریز"
+   ]
+  },
+  {
+   "id": "gruy_re",
+   "fa": "پنیرِ گرویر",
+   "en": "Gruy Re",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "پنیر گرویر رنده‌شده"
+   ]
+  },
+  {
+   "id": "clams",
+   "fa": "صدف",
+   "en": "Clams",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "نیم کیلو صدف"
+   ]
+  },
+  {
+   "id": "caraway_seed",
+   "fa": "تخمِ گرز",
+   "en": "Caraway Seed",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pork_chops",
+   "fa": "برشِ دندۀ خوک",
+   "en": "Pork Chops",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "راسته گوشت خوک"
+   ]
+  },
+  {
+   "id": "pot_sour_cream",
+   "fa": "خامه ترش",
+   "en": "Pot Sour Cream",
+   "aisle": "لبنیات",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "smoked_haddock",
+   "fa": "هلوکِ دودشده",
+   "en": "Smoked Haddock",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "beer",
+   "fa": "آبجو",
+   "en": "Beer",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [
+    "مقداری آبجو"
+   ]
+  },
+  {
+   "id": "onion_salt",
+   "fa": "نمک پیاز",
+   "en": "Onion Salt",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "summer_savoury",
+   "fa": "مرزنجوشِ تابستانی",
+   "en": "Summer Savoury",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "برگ‌هایِ خشکِ مرزنجوشِ تابستانی"
+   ]
+  },
+  {
+   "id": "chinese_five_spice_powder",
+   "fa": "پودرِ پنج‌ادویِ چینی",
+   "en": "Chinese Five Spice Powder",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "tofu",
+   "fa": "توفو",
+   "en": "Tofu",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ginger_paste",
+   "fa": "رب زنجبیل",
+   "en": "Ginger Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "sake",
+   "fa": "ساکه",
+   "en": "Sake",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "black_olives",
+   "fa": "زیتون سیاه",
+   "en": "Black Olives",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "مشت زیتون سیاه"
+   ]
+  },
+  {
+   "id": "makrut_lime",
+   "fa": "لیموی کافیر",
+   "en": "Makrut Lime",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "لیموِ مکروت"
+   ]
+  },
+  {
+   "id": "kaffir_lime",
+   "fa": "لیموِ کافیر",
+   "en": "Kaffir Lime",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "تازهٔ لیموِ کافیر"
+   ]
+  },
+  {
+   "id": "fennel_seeds",
+   "fa": "تخمِ رازیانه",
+   "en": "Fennel Seeds",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "thai_green_curry_paste",
+   "fa": "خمیرِ کاریِ سبزِ تایلندی",
+   "en": "Thai Green Curry Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "radish",
+   "fa": "تربچه",
+   "en": "Radish",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "tapioca",
+   "fa": "تاپیوکا",
+   "en": "Tapioca",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "breadfruit",
+   "fa": "/۲ نان‌میوه",
+   "en": "Breadfruit",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "نان‌واوه",
+    "نان‌میوه"
+   ]
+  },
+  {
+   "id": "red_pepper_paste",
+   "fa": "رب فلفل",
+   "en": "Red Pepper Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "wheat_flour",
+   "fa": "آرد گندم",
+   "en": "Wheat Flour",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "plantain",
+   "fa": "موزکوکویی",
+   "en": "Plantain",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "موزکِ بزرگ"
+   ]
+  },
+  {
+   "id": "poppy_seeds",
+   "fa": "دانه‌ی خشخاش",
+   "en": "Poppy Seeds",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "پودرِ دانهٔ خشخاش"
+   ]
+  },
+  {
+   "id": "chilli_sauce",
+   "fa": "سس چیلی",
+   "en": "Chilli Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "bulb_garlic",
+   "fa": "پیاز سیر",
+   "en": "Bulb Garlic",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "lamb_stock",
+   "fa": "آب گوشت گوسفند",
+   "en": "Lamb Stock",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "black_pudding",
+   "fa": "سوسیسِ خونی",
+   "en": "Black Pudding",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "سوسیس خون ورقه‌ای سیاه"
+   ]
+  },
+  {
+   "id": "mirin",
+   "fa": "میرین",
+   "en": "Mirin",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "asparagus",
+   "fa": "مارچوبه",
+   "en": "Asparagus",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "mussels",
+   "fa": "صدفِ دریایی",
+   "en": "Mussels",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "مشت صدف"
+   ]
+  },
+  {
+   "id": "capers",
+   "fa": "کیپر",
+   "en": "Capers",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "green_chilli",
+   "fa": "فلفل سبز ریز",
+   "en": "Green Chilli",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "فلفل سبز متوسط",
+    "فلفل قرمز سبز"
+   ]
+  },
+  {
+   "id": "courgettes",
+   "fa": "کدوسبز حلقه‌ای ورقه‌ای",
+   "en": "Courgettes",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "کدوسبز ریز خردشده"
+   ]
+  },
+  {
+   "id": "oxtail",
+   "fa": "دُمِ گاو",
+   "en": "Oxtail",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "goose_fat",
+   "fa": "چربیِ غاز",
+   "en": "Goose Fat",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "coriander_seeds",
+   "fa": "دانه‌ی گشنیز",
+   "en": "Coriander Seeds",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "peppercorns",
+   "fa": "دانهٔ فلفلِ سیاه",
+   "en": "Peppercorns",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pork_back_ribs",
+   "fa": "دنده‌هایِ پشتِ خوک",
+   "en": "Pork Back Ribs",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "garlic_sauce",
+   "fa": "سس سیر",
+   "en": "Garlic Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "pita_bread",
+   "fa": "نان پیتا",
+   "en": "Pita Bread",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "flank_steak",
+   "fa": "استیکِ لبِ دنده",
+   "en": "Flank Steak",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "beef_fillet",
+   "fa": "فیله گوشت ریز",
+   "en": "Beef Fillet",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "فیله گوشت"
+   ]
+  },
+  {
+   "id": "challots",
+   "fa": "موسیرِ متوسطِ ریزِ نگینی",
+   "en": "Challots",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "موسیر خردشده"
+   ]
+  },
+  {
+   "id": "cooking_wine",
+   "fa": "شرابِ آشپزی",
+   "en": "Cooking Wine",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "buns",
+   "fa": "نانِ گرد",
+   "en": "Buns",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pickle_juice",
+   "fa": "آب خیارشور",
+   "en": "Pickle Juice",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "mustard_powder",
+   "fa": "پودر خردل",
+   "en": "Mustard Powder",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ginger_garlic_paste",
+   "fa": "رب سیر و زنجبیل",
+   "en": "Ginger Garlic Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "red_potatoes",
+   "fa": "سیب زمینی قرمز",
+   "en": "Red Potatoes",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ginger_cordial",
+   "fa": "شربت زنجبیل",
+   "en": "Ginger Cordial",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "couscous",
+   "fa": "کوسکوس",
+   "en": "Couscous",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "sherry",
+   "fa": "شرابِ شیرّی",
+   "en": "Sherry",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "chicken_legs",
+   "fa": "ران مرغ",
+   "en": "Chicken Legs",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "cassava",
+   "fa": "کاساوا",
+   "en": "Cassava",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "daikon_radish",
+   "fa": "تربچۀ سفیدِ ژاپنی",
+   "en": "Daikon Radish",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "bamboo_shoot",
+   "fa": "جوانه‌ی بامبو",
+   "en": "Bamboo Shoot",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sweet_potatoes",
+   "fa": "سیب زمینی شیرین",
+   "en": "Sweet Potatoes",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "marzipan",
+   "fa": "مرزپان",
+   "en": "Marzipan",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "dark_rum",
+   "fa": "رمِ تیره",
+   "en": "Dark Rum",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "candied_peel",
+   "fa": "پوستِ مرکباتِ شکرپز",
+   "en": "Candied Peel",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "glace_cherry",
+   "fa": "گیلاسِ شیشه‌ای",
+   "en": "Glace Cherry",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "christmas_pudding",
+   "fa": "پودینگِ کریسمس",
+   "en": "Christmas Pudding",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "grand_marnier",
+   "fa": "لیکورِ گرن‌مارنیه",
+   "en": "Grand Marnier",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fast_action_yeast",
+   "fa": "خمیرمایه فوری",
+   "en": "Fast Action Yeast",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "peel",
+   "fa": "پوستِ مرکباتِ مخلوط",
+   "en": "Peel",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "dark_beer",
+   "fa": "آبجویِ تیره",
+   "en": "Dark Beer",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "miniature_marshmallows",
+   "fa": "پف‌فرفتگانِ کوچک",
+   "en": "Miniature Marshmallows",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "mincemeat",
+   "fa": "مخلوطِ میوۀ خشک‌ِ پخت",
+   "en": "Mincemeat",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "blueberries",
+   "fa": "توتِ خوشه‌ای",
+   "en": "Blueberries",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pods_cardamom",
+   "fa": "غلاف هل",
+   "en": "Pods Cardamom",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "coconut_oil",
+   "fa": "روغن نارگیل",
+   "en": "Coconut Oil",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "vegetable_millk",
+   "fa": "شیرِ سبزیجات",
+   "en": "Vegetable Millk",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pul_biber",
+   "fa": "فلفلِ قرمزِ ترک",
+   "en": "Pul Biber",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "seasoning",
+   "fa": "چاشنی",
+   "en": "Seasoning",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "duck_legs",
+   "fa": "رانِ اردک",
+   "en": "Duck Legs",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pork_belly",
+   "fa": "برش‌هایِ شکمِ خوک",
+   "en": "Pork Belly",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pork_tenderloin",
+   "fa": "فیلۀ گوشتِ خوک",
+   "en": "Pork Tenderloin",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "horseradish",
+   "fa": "فلفل‌کوهی رنده‌شده",
+   "en": "Horseradish",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "فلفل‌کوهی"
+   ]
+  },
+  {
+   "id": "conchs",
+   "fa": "قوطی صدف کانک",
+   "en": "Conchs",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "صدف صدفی"
+   ]
+  },
+  {
+   "id": "haddock",
+   "fa": "هلوک",
+   "en": "Haddock",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "jerusalem_artichokes",
+   "fa": "جلبان",
+   "en": "Jerusalem Artichokes",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "cod",
+   "fa": "ماهی کاد",
+   "en": "Cod",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sardines",
+   "fa": "ساردین",
+   "en": "Sardines",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "seafood_mix",
+   "fa": "مخلوطِ غذای دریاییِ یخ‌زده",
+   "en": "Seafood Mix",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "rice_wine",
+   "fa": "شراب برنج",
+   "en": "Rice Wine",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "buckwheat",
+   "fa": "آردِ باقلا",
+   "en": "Buckwheat",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "brie",
+   "fa": "پنیرِ بری",
+   "en": "Brie",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "callaloo",
+   "fa": "برگ‌سبزیِ کالالو",
+   "en": "Callaloo",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "rye",
+   "fa": "دانه چاودار",
+   "en": "Rye",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "چاودار"
+   ]
+  },
+  {
+   "id": "cornmeal",
+   "fa": "آردِ ذرتِ درشت",
+   "en": "Cornmeal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "semolina_flour",
+   "fa": "آرد سمولینا",
+   "en": "Semolina Flour",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "sazon_goya_azafran",
+   "fa": "ادیه‌ی سازون با زعفران",
+   "en": "Sazon Goya Azafran",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "hummus",
+   "fa": "حمص",
+   "en": "Hummus",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "brown_lentils",
+   "fa": "عدس قهوه‌ای",
+   "en": "Brown Lentils",
+   "aisle": "حبوبات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "plum_tomatoes",
+   "fa": "گوجه آلو",
+   "en": "Plum Tomatoes",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "corn_arepa_filled_mozarella_cheese",
+   "fa": "نان آرپا ذرت پرشده با پنیر موزارلا",
+   "en": "Corn Arepa Filled Mozarella Cheese",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "pico_de_gallo_sauce",
+   "fa": "سس پیکو دگایو",
+   "en": "Pico De Gallo Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "pigs_trotters",
+   "fa": "دستِ خوک",
+   "en": "Pigs Trotters",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "morcilla",
+   "fa": "سوسیسِ خونیِ مورسیا",
+   "en": "Morcilla",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "lean_steak",
+   "fa": "استیکِ چرخ‌کرده‌ی کم‌چرب",
+   "en": "Lean Steak",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "naan_bread",
+   "fa": "نان کوچک",
+   "en": "Naan Bread",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "stout",
+   "fa": "استوت",
+   "en": "Stout",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "oysters",
+   "fa": "صدفِ خوراکی",
+   "en": "Oysters",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "beef_stock_concentrate",
+   "fa": "رب عصاره گوشت",
+   "en": "Beef Stock Concentrate",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "bouquet_garni",
+   "fa": "دستهٔ گیاهی معطر",
+   "en": "Bouquet Garni",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sirop_de_li_ge",
+   "fa": "شیرهٔ میوهٔ لیژ",
+   "en": "Sirop De Li Ge",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "parma_ham",
+   "fa": "ورقه ژامبون",
+   "en": "Parma Ham",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "juniper_berries",
+   "fa": "توتِ ارس",
+   "en": "Juniper Berries",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "beef_stock",
+   "fa": "قرص عصاره گوشت مکعبی",
+   "en": "Beef Stock",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "skinned_shallots",
+   "fa": "موسیرِ پوست‌کنده",
+   "en": "Skinned Shallots",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "massaman_curry_paste",
+   "fa": "خمیرِ کاریِ ماسامان",
+   "en": "Massaman Curry Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "cut_wedges_onion",
+   "fa": "پیاز خلالی",
+   "en": "Cut Wedges Onion",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "red_deseeded",
+   "fa": "فلفلِ قرمزِ بذرگیری‌شده و نازک‌بریده ورقه‌ای",
+   "en": "Red Deseeded",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "doubanjiang",
+   "fa": "دوبان‌جیان",
+   "en": "Doubanjiang",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "قاشق‌چای‌خوری دوبان‌جیان"
+   ]
+  },
+  {
+   "id": "sirloin_steak_tips",
+   "fa": "نوک‌هایِ استیکِ فیلهٔ گاو",
+   "en": "Sirloin Steak Tips",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ready_rolled_shortcrust_pastry",
+   "fa": "خمیرِ پایِ کوتاهِ رول‌شده",
+   "en": "Ready Rolled Shortcrust Pastry",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "chive",
+   "fa": "ترهٔ خردشده",
+   "en": "Chive",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "beef_brisket",
+   "fa": "سینه گاو",
+   "en": "Beef Brisket",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "mulukhiyah",
+   "fa": "ملوخیه",
+   "en": "Mulukhiyah",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ciabatta",
+   "fa": "نانِ چیباتا",
+   "en": "Ciabatta",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "handfulls_rocket",
+   "fa": "شنبلیلهٔ تازه",
+   "en": "Handfulls Rocket",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "black_beans",
+   "fa": "لوبیا سیاه",
+   "en": "Black Beans",
+   "aisle": "حبوبات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "chuck_roast",
+   "fa": "گوشتِ شانهٔ گاو",
+   "en": "Chuck Roast",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fillet_steak",
+   "fa": "فیلهٔ استیکِ گاو",
+   "en": "Fillet Steak",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [
+    "استیکِ فیلهٔ گاو"
+   ]
+  },
+  {
+   "id": "parsnips",
+   "fa": "هویجِ سفید",
+   "en": "Parsnips",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "hind_shank",
+   "fa": "ساقِ پایِ عقبِ گاو",
+   "en": "Hind Shank",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "cassaba",
+   "fa": "کاسابا",
+   "en": "Cassaba",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "yautia",
+   "fa": "یاوتیا",
+   "en": "Yautia",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "white_yam",
+   "fa": "یامِ سفید",
+   "en": "White Yam",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "skirty_steak",
+   "fa": "استیکِ دامنۀ گاو",
+   "en": "Skirty Steak",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sesame_seed_burger_buns",
+   "fa": "نان برگر کنجدی",
+   "en": "Sesame Seed Burger Buns",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "کنجد"
+  },
+  {
+   "id": "cut_inch_squash",
+   "fa": "کدو مکعبی",
+   "en": "Cut -inch Squash",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "jerk",
+   "fa": "ادویهٔ جرک",
+   "en": "Jerk",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "packet_fajita_seasoning",
+   "fa": "ادویهٔ فاجیتا",
+   "en": "Packet Fajita Seasoning",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "bottle_vinaigrette_dressing",
+   "fa": "بطری سسِ وینیگرت",
+   "en": "Bottle Vinaigrette Dressing",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "hard_taco_shells",
+   "fa": "پوستهٔ تاکو",
+   "en": "Hard Taco Shells",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "green_salsa",
+   "fa": "سالسایِ سبز",
+   "en": "Green Salsa",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "gochujang",
+   "fa": "خمیرِ فلفلِ کره‌ای",
+   "en": "Gochujang",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "kabse_spice",
+   "fa": "ادویهٔ کبسۀ عربی",
+   "en": "Kabse Spice",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sriracha",
+   "fa": "سریراچا",
+   "en": "Sriracha",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "panang_curry_paste",
+   "fa": "خمیرِ کاریِ پانانگ",
+   "en": "Panang Curry Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [
+    "قاشق‌غذاخوری خمیرِ کاریِ پانانگ"
+   ]
+  },
+  {
+   "id": "shrimp_paste",
+   "fa": "خمیر میگو",
+   "en": "Shrimp Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [],
+   "allergen": "صدف"
+  },
+  {
+   "id": "pot_creme_fraiche",
+   "fa": "ظرف خامهٔ ترش",
+   "en": "Pot Creme Fraiche",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "achiote_paste",
+   "fa": "خمیرِ آکیوته",
+   "en": "Achiote Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [
+    "قاشق‌چای‌خوری خمیرِ آکیوته"
+   ]
+  },
+  {
+   "id": "pineapple_juice",
+   "fa": "آب آناناس",
+   "en": "Pineapple Juice",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "stir_fry_vegetables",
+   "fa": "سبزیجات سرخ‌کردنی",
+   "en": "Stir-fry Vegetables",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "scoop_raspberry_jam",
+   "fa": "مربای تمشک",
+   "en": "Scoop Raspberry Jam",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "meringue_nests",
+   "fa": "لانهٔ مرنگ",
+   "en": "Meringue Nests",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "turkish_delight",
+   "fa": "راحتُ الحلقوم",
+   "en": "Turkish Delight",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "vanilla_bean_paste",
+   "fa": "خمیر وانیل",
+   "en": "Vanilla Bean Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "pink_food_colouring",
+   "fa": "رنگِ غذایِ صورتی",
+   "en": "Pink Food Colouring",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "قاشق‌چای‌خوری رنگِ غذایِ صورتی"
+   ]
+  },
+  {
+   "id": "berries",
+   "fa": "مخلوطِ توت‌هایِ یخ‌زده",
+   "en": "Berries",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sultanas",
+   "fa": "½ اونس کشمش",
+   "en": "Sultanas",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "shots_cafe_la_llave",
+   "fa": "شات لیکورِ قهوهٔ لا یابه",
+   "en": "Shots Cafe La Llave",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "red_wine_jelly",
+   "fa": "ژلهٔ شرابِ قرمز",
+   "en": "Red Wine Jelly",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "mars_bar",
+   "fa": "شکلاتِ مارسِ خردشده",
+   "en": "Mars Bar",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "lemon_zest",
+   "fa": "پوست لیمو",
+   "en": "Lemon Zest",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "dutch_stroop",
+   "fa": "شیرۀ کاراملیِ هلندی",
+   "en": "Dutch Stroop",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "cm_meringue_nests",
+   "fa": "لانهٔ مرنگِ ۷٫۵ سانتی",
+   "en": "Cm Meringue Nests",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "speculaas_spice_mix",
+   "fa": "ادویهٔ اسپکولاس",
+   "en": "Speculaas Spice Mix",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "almond_paste",
+   "fa": "خمیر بادام",
+   "en": "Almond Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "gingerbread_spice",
+   "fa": "ادویهٔ نانِ زنجبیلی",
+   "en": "Gingerbread Spice",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "white_chocolate_chips",
+   "fa": "شکلات سفید",
+   "en": "White Chocolate Chips",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "knafeh",
+   "fa": "کنافه",
+   "en": "Knafeh",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "yellow_food_colouring",
+   "fa": "یک‌پر رنگِ غذایِ زرد",
+   "en": "Yellow Food Colouring",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "almond_flour",
+   "fa": "آرد بادام",
+   "en": "Almond Flour",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "vanilla_powder",
+   "fa": "پودر وانیل",
+   "en": "Vanilla Powder",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "raw_yucca",
+   "fa": "یوکایِ خام",
+   "en": "Raw Yucca",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "unflavoured_gelatin",
+   "fa": "ژلاتینِ بی‌مزه",
+   "en": "Unflavoured Gelatin",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "قاشق‌غذاخوری ژلاتینِ بی‌مزه"
+   ]
+  },
+  {
+   "id": "passion_fruit_pulp",
+   "fa": "گوشت میوه پشن‌فروت",
+   "en": "Passion Fruit Pulp",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "oatmeal",
+   "fa": "پرکِ جو",
+   "en": "Oatmeal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pistachio_paste",
+   "fa": "خمیر پسته",
+   "en": "Pistachio Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "unwaxed_lime",
+   "fa": "لیموِ ترشِ بدونِ موم",
+   "en": "Unwaxed Lime",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sevaiiya",
+   "fa": "سِواییا",
+   "en": "Sevaiiya",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "malai",
+   "fa": "مالایِ ستّه",
+   "en": "Malai",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "peach_juice",
+   "fa": "آب هلو",
+   "en": "Peach Juice",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "sweet_quark",
+   "fa": "پنیرِ کوارکِ شیرین",
+   "en": "Sweet Quark",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "vegetable_shortening",
+   "fa": "روغنِ گیاهیِ جامد",
+   "en": "Vegetable Shortening",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "saskatoon_berries",
+   "fa": "توت‌هایِ سسکاتون",
+   "en": "Saskatoon Berries",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "nougatine",
+   "fa": "نوقانیه",
+   "en": "Nougatine",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "redcurrants",
+   "fa": "گل‌اقباقِ قرمز",
+   "en": "Redcurrants",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "freekeh",
+   "fa": "فریکه",
+   "en": "Freekeh",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sweet_peppadew_peppers",
+   "fa": "فلفل دلمه شیرین",
+   "en": "Sweet Peppadew Peppers",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "black_peppercorns",
+   "fa": "فلفلِ سیاهِ دانه‌ای",
+   "en": "Black Peppercorns",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "khus_khus",
+   "fa": "خاش‌خاش",
+   "en": "Khus Khus",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "خاش‌خاش",
+    "خاش خاش",
+    "قاشق‌غذاخوری خاش‌خاش"
+   ]
+  },
+  {
+   "id": "dissolved_warm_milk_saffron",
+   "fa": "شیر گرم",
+   "en": "Dissolved Warm Milk Saffron",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "full_fat_yogurt",
+   "fa": "ماست پرچرب",
+   "en": "Full Fat Yogurt",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "biryani_masala",
+   "fa": "ادویهٔ بیریانی",
+   "en": "Biryani Masala",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "steamed_couscous",
+   "fa": "کوسکوسِ بخارپز",
+   "en": "Steamed Couscous",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "cut_cm_thick_italian_fennel_sausages",
+   "fa": "ورقه سوسیس",
+   "en": "Cut Cm-thick Italian Fennel Sausages",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "trimmed_reserve_any_fronds_garnish_fen",
+   "fa": "گُردهٔ رازیانهٔ تمیز و خردشده؛ برگ‌هایش در صورت تمایل برای تزئین نگهداری شود",
+   "en": "Trimmed Reserve Any Fronds Garnish Fennel",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "lightly_then_gently_fennel_seeds",
+   "fa": "تخمِ رازیانهٔ کمی برشتاشده و سپس کمی کوبیده",
+   "en": "Lightly Then Gently Fennel Seeds",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "rigatoni",
+   "fa": "ریگاتونی",
+   "en": "Rigatoni",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "crumbled_cm_pecorino",
+   "fa": "پنیرِ پکورینو به تکه‌هایِ ۰٫۵ سانتی",
+   "en": "Crumbled Cm Pecorino",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pine_nuts",
+   "fa": "دانه کاج",
+   "en": "Pine Nuts",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "achiote_seeds",
+   "fa": "دانهٔ آکیوت",
+   "en": "Achiote Seeds",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "habanero_pepper",
+   "fa": "فلفل هابانرو",
+   "en": "Habanero Pepper",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "tbls_black_treacle",
+   "fa": "شیرهٔ سیاه",
+   "en": "Tbls Black Treacle",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [
+    "قاشق‌غذاخوری شیرهٔ سیاه"
+   ]
+  },
+  {
+   "id": "sea_salt",
+   "fa": "مشت نمک دریا",
+   "en": "Sea Salt",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": [
+    "نمک دریا"
+   ]
+  },
+  {
+   "id": "tarragon_2",
+   "fa": "ترخونِ خردشده",
+   "en": "Tarragon",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "frogs_legs",
+   "fa": "ساقِ قورباغه",
+   "en": "Frogs Legs",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "meaty_shanks_veal",
+   "fa": "ساقِ گوشت‌دارِ گوساله",
+   "en": "Meaty Shanks Veal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "bulb_inch_fennel",
+   "fa": "گُردهٔ رازیانهٔ خردشده به اندازهٔ ½ اینچ",
+   "en": "Bulb -inch Fennel",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "banana_pepper",
+   "fa": "فلفل بانانا",
+   "en": "Banana Pepper",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "turkey",
+   "fa": "بوقلمون",
+   "en": "Turkey",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pod_cayenne_pepper",
+   "fa": "غلاف فلفل",
+   "en": "Pod Cayenne Pepper",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fromage_frais",
+   "fa": "پنیرِ تازه",
+   "en": "Fromage Frais",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pilchards",
+   "fa": "ماهیِ پیچارد",
+   "en": "Pilchards",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pecorino",
+   "fa": "پنیرِ پکورینو",
+   "en": "Pecorino",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "required_black_pepper",
+   "fa": "سیاه",
+   "en": "Required Black Pepper",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "brussels_sprouts",
+   "fa": "گل‌کلمِ بروکسل",
+   "en": "Brussels Sprouts",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "morning_glory",
+   "fa": "سبزیِ پیچکِ آب",
+   "en": "Morning Glory",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "kielbasa",
+   "fa": "سوسیسِ کیلباسا",
+   "en": "Kielbasa",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "worcestershire_sauce",
+   "fa": "سس ووسترشر",
+   "en": "Worcestershire Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "ماهی"
+  },
+  {
+   "id": "cut_casabe",
+   "fa": "ورقه برشِ ضخیمِ کاسابه",
+   "en": "Cut Casabe",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "wild_garlic",
+   "fa": "برگ سیر کوهی",
+   "en": "Wild Garlic",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "سیر کوهی"
+   ]
+  },
+  {
+   "id": "manchego",
+   "fa": "پنیر مانچگو",
+   "en": "Manchego",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sour_pork_sausage",
+   "fa": "سوسیس ترش خوک",
+   "en": "Sour Pork Sausage",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pickled_garlics",
+   "fa": "سیر شور خردشده نگینی",
+   "en": "Pickled Garlics",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "white_sauerkraut",
+   "fa": "کلم ترش سفید",
+   "en": "White Sauerkraut",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pork_knuckle",
+   "fa": "زانوی گوشت خوک",
+   "en": "Pork Knuckle",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "bouillon",
+   "fa": "قرص عصاره مرغ مکعبی",
+   "en": "Bouillon",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pounds_pork",
+   "fa": "گوشت خوک ورقه‌ای",
+   "en": "Pounds Pork",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "nut_oil",
+   "fa": "روغن بادام زمینی",
+   "en": "Nut Oil",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "pork_shoulder_steaks",
+   "fa": "استیک شانه گوشت خوک",
+   "en": "Pork Shoulder Steaks",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "packet_wonton",
+   "fa": "پوست وانتن",
+   "en": "Packet Wonton",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "polish_kabanos",
+   "fa": "سوسیس کابانوس لهستانی",
+   "en": "Polish Kabanos",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "seafood_stock",
+   "fa": "آب غذای دریایی",
+   "en": "Seafood Stock",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "salt_cod",
+   "fa": "ماهی نمک‌سود",
+   "en": "Salt Cod",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "barramundi",
+   "fa": "ماهی باراموندی",
+   "en": "Barramundi",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "cajun",
+   "fa": "ادویه کاجون",
+   "en": "Cajun",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fillets_white_fish",
+   "fa": "فیله ماهی",
+   "en": "Fillets White Fish",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "ماهی"
+  },
+  {
+   "id": "salsa",
+   "fa": "سس سالسا",
+   "en": "Salsa",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "lobster",
+   "fa": "لابستر",
+   "en": "Lobster",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "صدف"
+  },
+  {
+   "id": "topping_codfish_bulljaw",
+   "fa": "ماهی نمکین روی غذا",
+   "en": "Topping Codfish Bulljaw",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "shaoxing_wine",
+   "fa": "شراب شائوسینگ",
+   "en": "Shaoxing Wine",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "pounds_red_snapper",
+   "fa": "ماهی سرخوی قرمز",
+   "en": "Pounds Red Snapper",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "grating_nutmeg",
+   "fa": "جوز هندی رنده‌شده",
+   "en": "Grating Nutmeg",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "crab_meay",
+   "fa": "گوشت خرچنگ",
+   "en": "Crab Meay",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "صدف"
+  },
+  {
+   "id": "cubed_feta_cheese",
+   "fa": "پنیر فتا مکعبی",
+   "en": "Cubed Feta Cheese",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "annatto",
+   "fa": "آرد آناتو",
+   "en": "Annatto",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "shrimp_stock",
+   "fa": "آب میگو",
+   "en": "Shrimp Stock",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "صدف"
+  },
+  {
+   "id": "other_halved_lime",
+   "fa": "نیمه دیگر لیمو",
+   "en": "Other Halved Lime",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "farfalle",
+   "fa": "پاپاردل",
+   "en": "Farfalle",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pickled_scallion",
+   "fa": "سرپیازچه شور",
+   "en": "Pickled Scallion",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pickled_scallion_brine",
+   "fa": "آب پیازچه شور",
+   "en": "Pickled Scallion Brine",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pretzels",
+   "fa": "پرتزل برای سرو",
+   "en": "Pretzels",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "hake",
+   "fa": "ماهی هیک",
+   "en": "Hake",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "mackerel",
+   "fa": "ماهی خال‌مخالی",
+   "en": "Mackerel",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "petit_pois",
+   "fa": "نخود فرنگی ریز",
+   "en": "Petit Pois",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "szechuan_peppercorns",
+   "fa": "فلفل سیچوان",
+   "en": "Szechuan Peppercorns",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ackee",
+   "fa": "آکی",
+   "en": "Ackee",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sea_bass_fillets",
+   "fa": "فیله ماهی سوف",
+   "en": "Sea Bass Fillets",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "tail_monkfish",
+   "fa": "دم ماهی فالو",
+   "en": "Tail Monkfish",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "herring",
+   "fa": "ماهی شاه‌ماهی",
+   "en": "Herring",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pak_koi",
+   "fa": "کلم چینی کوچک",
+   "en": "Pak Koi",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "gruyere",
+   "fa": "پنیر گرویر",
+   "en": "Gruyere",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "plum_sauce",
+   "fa": "سس آلو",
+   "en": "Plum Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "queso_fresco",
+   "fa": "پنیر فرسکو",
+   "en": "Queso Fresco",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "yuca",
+   "fa": "مانوک درشت",
+   "en": "Yuca",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "red_pepper_sauce",
+   "fa": "سس فلفل قرمز",
+   "en": "Red Pepper Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "required_codfish_bulljaw",
+   "fa": "نمکین به مقدار لازم",
+   "en": "Required Codfish Bulljaw",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "prosciutto",
+   "fa": "پروشوتو",
+   "en": "Prosciutto",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pickled_grape",
+   "fa": "برگ مو شوریده",
+   "en": "Pickled Grape",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [
+    "مو شوریده"
+   ]
+  },
+  {
+   "id": "chickpea_flour",
+   "fa": "آرد نخود",
+   "en": "Chickpea Flour",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "mahleb",
+   "fa": "آرد محلب",
+   "en": "Mahleb",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sticky_rice_flour",
+   "fa": "آرد برنج چسبنده",
+   "en": "Sticky Rice Flour",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "pandan",
+   "fa": "پاندان",
+   "en": "Pandan",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "taro",
+   "fa": "اروند",
+   "en": "Taro",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "longan",
+   "fa": "چپوله",
+   "en": "Longan",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "mung_bean_paste",
+   "fa": "خمیر لوبیا ماش",
+   "en": "Mung Bean Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "codfish_bulljaw",
+   "fa": "ماهی نمکین",
+   "en": "Codfish Bulljaw",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "bread_rolls",
+   "fa": "نان گرد",
+   "en": "Bread Rolls",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "sazon",
+   "fa": "ادویه سازون",
+   "en": "Sazon",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "yellow_masarepa",
+   "fa": "آرد ذرت زرد",
+   "en": "Yellow Masarepa",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sorrel",
+   "fa": "ترشک خشک",
+   "en": "Sorrel",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "palm_hearts",
+   "fa": "دل نخل",
+   "en": "Palm Hearts",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "raw_cacao",
+   "fa": "کاکائوی خام",
+   "en": "Raw Cacao",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "chicken_bouillon_powder",
+   "fa": "پودر عصاره مرغ",
+   "en": "Chicken Bouillon Powder",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "toor_dal",
+   "fa": "عدس زرد توغری",
+   "en": "Toor Dal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "mustard_seeds",
+   "fa": "دانه خردل",
+   "en": "Mustard Seeds",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "falafel",
+   "fa": "فلافل",
+   "en": "Falafel",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "dill_pickles",
+   "fa": "خیارشور شویدی",
+   "en": "Dill Pickles",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "romano_pepper",
+   "fa": "فلفل متوسط",
+   "en": "Romano Pepper",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "salsa_lizano",
+   "fa": "سس لیزانو",
+   "en": "Salsa Lizano",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "ras_el_hanout",
+   "fa": "ادویه راس‌الحانوت",
+   "en": "Ras El Hanout",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "paneer",
+   "fa": "پنیر پانیر",
+   "en": "Paneer",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "white_asparagus",
+   "fa": "مارچوبه سفید",
+   "en": "White Asparagus",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "green_papaya",
+   "fa": "پاپایا سبز",
+   "en": "Green Papaya",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "wholegrain_bread",
+   "fa": "ورقه نان سبوس‌دار",
+   "en": "Wholegrain Bread",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "silken_tofu",
+   "fa": "توفو ابریشمی",
+   "en": "Silken Tofu",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "chinese_sesame_sauce",
+   "fa": "سس کنجد چینی",
+   "en": "Chinese Sesame Sauce",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "کنجد"
+  },
+  {
+   "id": "cashews",
+   "fa": "بادام‌هندی",
+   "en": "Cashews",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "italian_seasoning",
+   "fa": "ادویه ایتالیایی",
+   "en": "Italian Seasoning",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "parmigiano_reggiano",
+   "fa": "پاشیدن پنیر پارمزان",
+   "en": "Parmigiano-reggiano",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "shredded_kale",
+   "fa": "کلم پیچ رنده‌شده",
+   "en": "Shredded Kale",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "wholegrain_mustard",
+   "fa": "خردل دانه‌ای کامل",
+   "en": "Wholegrain Mustard",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق چای‌خوری",
+   "aliases": []
+  },
+  {
+   "id": "marinated_tofu",
+   "fa": "توفو مزه‌دار",
+   "en": "Marinated Tofu",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "rapeseed_oil",
+   "fa": "روغن کانولا",
+   "en": "Rapeseed Oil",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "packet",
+   "fa": "غلات مخلوط",
+   "en": "Packet",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "grits",
+   "fa": "ارذرت",
+   "en": "Grits",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "yellow_cornmeal",
+   "fa": "آرد ذرت زرد نرم",
+   "en": "Yellow Cornmeal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sugar_syrup",
+   "fa": "شربت شکر",
+   "en": "Sugar Syrup",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": []
+  },
+  {
+   "id": "english_muffins",
+   "fa": "نان مافین انگلیسی",
+   "en": "English Muffins",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "smoked_salmon",
+   "fa": "ماهی سالمون دودی",
+   "en": "Smoked Salmon",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "white_cornmeal",
+   "fa": "آرد ذرت سفید",
+   "en": "White Cornmeal",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "curry_paste",
+   "fa": "خمیرِ کاریِ قرمز",
+   "en": "Curry Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "black_eye_pea",
+   "fa": "لوبیا چشم‌بلبلی",
+   "en": "Black-Eyed Pea",
+   "aisle": "حبوبات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "grape_leaf",
+   "fa": "برگ مو",
+   "en": "Grape Leaf",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "مو"
+   ]
+  },
+  {
+   "id": "ash_noodle",
+   "fa": "رشته آش",
+   "en": "Ash Noodle",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "nori",
+   "fa": "نوری",
+   "en": "Nori",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "pretzel",
+   "fa": "پِرتزل",
+   "en": "Pretzel",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "maria_biscuit",
+   "fa": "بیسکویتِ ماریا",
+   "en": "Maria Biscuit",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "green_almond",
+   "fa": "چغاله بادام",
+   "en": "Green Almond",
+   "aisle": "مغزها",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "مغزها"
+  },
+  {
+   "id": "minced_fish",
+   "fa": "ماهی چرخ‌کرده",
+   "en": "Minced Fish",
+   "aisle": "پروتئین",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "ماهی"
+  },
+  {
+   "id": "sour_cream",
+   "fa": "خامهٔ ترش",
+   "en": "Sour Cream",
+   "aisle": "لبنیات",
+   "baseUnit": "گرم",
+   "aliases": [
+    "خامۀ ترش"
+   ],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "caramel",
+   "fa": "کارامل",
+   "en": "Caramel",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "mixed_fruit",
+   "fa": "میوه‌های مختلف",
+   "en": "Mixed Fruit",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "lasagna_sheet",
+   "fa": "ورق لازانیا",
+   "en": "Lasagna Sheet",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "toffee_corn",
+   "fa": "ذرتِ مکه‌ایِ تافی",
+   "en": "Toffee Corn",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "لبنیات"
+  },
+  {
+   "id": "germinated_wheat",
+   "fa": "گندم جوانه‌زده",
+   "en": "Germinated Wheat",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "peach_sheet",
+   "fa": "برگه هلو",
+   "en": "Peach Sheet",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fried_noodle",
+   "fa": "نان سرخ‌شده",
+   "en": "Fried Noodle",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "hotdog_bun",
+   "fa": "نان هات‌داگ",
+   "en": "Hotdog Bun",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "smoked_aioli",
+   "fa": "سسِ آیوولی دودی",
+   "en": "Smoked Aioli",
+   "aisle": "روغن و سس",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "تخم‌مرغ"
+  },
+  {
+   "id": "dough_sheet",
+   "fa": "ورق خمیر",
+   "en": "Dough Sheet",
+   "aisle": "غلات",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "french_fries",
+   "fa": "سیب‌زمینیِ سرخ‌کردهٔ انگشتی",
+   "en": "French Fries",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "glaze",
+   "fa": "برای لعاب",
+   "en": "Glaze",
+   "aisle": "سایر",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "fermented_prahok",
+   "fa": "پراهوک تخمیری",
+   "en": "Fermented Prahok",
+   "aisle": "روغن و سس",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "ماهی"
+  },
+  {
+   "id": "banana_leaf",
+   "fa": "برگ موز",
+   "en": "Banana Leaf",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "clove",
+   "fa": "میخک",
+   "en": "Clove",
+   "aisle": "ادویه",
+   "baseUnit": "حبه",
+   "aliases": [
+    "میخک",
+    "پودرِ میخک",
+    "دانهٔ میخک کامل",
+    "قاشق‌چای‌خوری میخک",
+    "قاشق‌چای‌خوری پودرِ میخک",
+    "نوک‌قاشق میخک"
+   ]
+  },
+  {
+   "id": "tempeh",
+   "fa": "تمپه",
+   "en": "Tempeh",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "chili_bean_paste",
+   "fa": "خمیر فلفل و لوبیا",
+   "en": "Chili Bean Paste",
+   "aisle": "روغن و سس",
+   "baseUnit": "گرم",
+   "aliases": [],
+   "allergen": "گلوتن"
+  },
+  {
+   "id": "galangal_paste",
+   "fa": "خمیرِ چوگدار",
+   "en": "Galangal Paste",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "madras_paste",
+   "fa": "خمیرِ مدرس",
+   "en": "Madras Paste",
+   "aisle": "ادویه",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "sweet_sherry",
+   "fa": "شراب شیرین شری",
+   "en": "Sweet Sherry",
+   "aisle": "روغن و سس",
+   "baseUnit": "میلی‌لیتر",
+   "aliases": [],
+   "allergen": "سولفیت"
+  },
+  {
+   "id": "fine_ginger",
+   "fa": "زنجبیل ریز",
+   "en": "Finely Chopped Ginger",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "chopped_lime",
+   "fa": "لیمو ترش خردشده",
+   "en": "Chopped Lime",
+   "aisle": "سبزیجات",
+   "baseUnit": "گرم",
+   "aliases": []
+  },
+  {
+   "id": "jarjar",
+   "fa": "جارجر",
+   "en": "Jarjar Herb",
+   "aisle": "سبزیجات",
+   "baseUnit": "مشت",
+   "aliases": []
+  },
+  {
+   "id": "food_coloring",
+   "fa": "رنگ خوراکی",
+   "en": "Food Coloring",
+   "aisle": "روغن و سس",
+   "baseUnit": "نوک قاشق",
+   "aliases": [
+    "رنگ غذا",
+    "رنگِ غذا"
+   ]
+  },
+  {
+   "id": "conch",
+   "fa": "صدف کانک",
+   "en": "Conch",
+   "aisle": "پروتئین",
+   "baseUnit": "قوطی",
+   "aliases": []
+  },
+  {
+   "id": "pine_nut",
+   "fa": "کاج",
+   "en": "Pine Nuts",
+   "aisle": "خشکبار",
+   "baseUnit": "مشت",
+   "aliases": [
+    "بادام کاج",
+    "کاج بو"
+   ]
+  },
+  {
+   "id": "molasses_syrup",
+   "fa": "شیرهٔ سیاه",
+   "en": "Black Treacle",
+   "aisle": "روغن و سس",
+   "baseUnit": "قاشق",
+   "aliases": [
+    "شیره سیاه",
+    "شیرهٔ چغندر",
+    "تریکل"
+   ]
+  },
+  {
+   "id": "penang_curry_paste",
+   "fa": "خمیرِ کاریِ پانانگ",
+   "en": "Penang Curry Paste",
+   "aisle": "ادویه",
+   "baseUnit": "قاشق",
+   "aliases": [
+    "خمیر کاری پانانگ"
+   ]
+  },
+  {
+   "id": "mixed_spice",
+   "fa": "ادویهٔ مخلوط",
+   "en": "Mixed Spice",
+   "aisle": "ادویه",
+   "baseUnit": "قاشق",
+   "aliases": [
+    "ادویه مخلوط",
+    "ادویهٔ پای"
+   ]
   }
  ]
 }

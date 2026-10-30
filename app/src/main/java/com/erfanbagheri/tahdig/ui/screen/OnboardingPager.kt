@@ -36,13 +36,22 @@ import com.erfanbagheri.tahdig.util.FirstRun
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.erfanbagheri.tahdig.ui.theme.ShimmerBox
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.SoupKitchen
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.Icon
 
-private data class Page(val emoji: String, val title: String, val body: String)
+private data class Page(val icon: ImageVector, val title: String, val body: String)
 
 private val pages = listOf(
-    Page("🍽", "به طاق دیگ خوش آمدید!", "غذای امروزت رو با یک کلیک پیدا کن"),
-    Page("⭐", "امتیاز بده", "غذاها رو امتیازدهی کن تا هر بار بهترین انتخاب رو ببینی"),
-    Page("🛒", "لیست خرید", "مواد لازم هر غذا رو مستقیم به لیست خریدت اضافه کن"),
+    Page(Icons.Filled.Restaurant, "به طاق دیگ خوش آمدید!", "غذای امروزت رو با یک کلیک پیدا کن"),
+    Page(Icons.Filled.Star, "امتیاز بده", "غذاها رو امتیازدهی کن تا هر بار بهترین انتخاب رو ببینی"),
+    Page(Icons.Filled.ShoppingCart, "لیست خرید", "مواد لازم هر غذا رو مستقیم به لیست خریدت اضافه کن"),
 )
 
 /**
@@ -89,7 +98,12 @@ private fun FirstDishHandoff(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(text = "🍲", fontSize = 64.sp)
+        Icon(
+            imageVector = Icons.Filled.SoupKitchen,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(60.dp),
+        )
         Spacer(Modifier.height(16.dp))
         Text(
             text = "اولین غذات رو انتخاب کن",
@@ -134,14 +148,14 @@ private fun FirstDishHandoff(
             }
             Spacer(Modifier.height(12.dp))
             Button(onClick = { onPick(current.id) }, modifier = Modifier.fillMaxWidth()) {
-                Text("همین رو باز کن", fontFamily = YekanBakh, fontSize = 16.sp)
+                Text("همین رو باز کن", style = MaterialTheme.typography.titleMedium, fontFamily = YekanBakh)
             }
             TextButton(onClick = { variation++ }) {
                 Text("یه نمونه دیگه", fontFamily = YekanBakh)
             }
         } else {
             // Seed still loading (first launch is exactly when this happens).
-            CircularProgressIndicator()
+            ShimmerBox(Modifier.size(48.dp))
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onSkip) {
@@ -189,7 +203,12 @@ fun OnboardingPager(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(text = p.emoji, fontSize = 80.sp)
+                Icon(
+                    imageVector = p.icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(72.dp),
+                )
                 Spacer(Modifier.height(24.dp))
                 Text(
                     text = p.title,
@@ -245,8 +264,8 @@ fun OnboardingPager(
         ) {
             Text(
                 text = if (pagerState.currentPage < TOTAL_PAGES - 1) "بعدی" else "شروع!",
+                style = MaterialTheme.typography.titleMedium,
                 fontFamily = YekanBakh,
-                fontSize = 16.sp,
             )
         }
     }

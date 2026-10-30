@@ -40,7 +40,7 @@ class TimerReceiver : BroadcastReceiver() {
         TimerStore.markFired(timer.id)
         // One notification id per timer id: two timers firing minutes apart
         // appear as two rows AND race on the same id collapses safely.
-        fire(context, NOTIF_BASE + timer.id.toInt(), timer.name, "زمان تایمر تمام شد ⏰")
+        fire(context, NOTIF_BASE + timer.id.toInt(), timer.name, "زمان تایمر تمام شد")
     }
 
     private fun fire(context: Context, notificationId: Int, title: String, text: String) {

@@ -2,6 +2,7 @@ package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.CollectionViewModel
+import com.erfanbagheri.tahdig.ui.components.TahdigSheet
 
 /**
  * «افزودن به مجموعه» (#79): long-press a dish → this sheet. Every collection
@@ -49,7 +51,7 @@ fun AddToCollectionSheet(
     val members by viewModel.memberIds(foodId).collectAsState(initial = emptyList())
     var creating by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TahdigSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -36,13 +36,13 @@ class WidgetLogicTest {
 
     @Test
     fun streakLineFormatsWithPersianDigits() {
-        assertEquals("🔥 ۱۲ روز", WidgetLogic.streakLine(12, false))
-        assertEquals("🔥 ۱ روز", WidgetLogic.streakLine(1, false))
+        assertEquals("۱۲ روز", WidgetLogic.streakLine(12, false))
+        assertEquals("۱ روز", WidgetLogic.streakLine(1, false))
     }
 
     @Test
     fun streakLineShowsFreezeTag() {
-        assertEquals("🔥 ۵ روز (بیفریز)", WidgetLogic.streakLine(5, true))
+        assertEquals("۵ روز (بیفریز)", WidgetLogic.streakLine(5, true))
     }
 
     @Test
@@ -56,7 +56,7 @@ class WidgetLogicTest {
             weeklyFloor = 3,
             frozenDay = today.minusDays(1),
         )
-        assertEquals("🔥 ۷ روز (بیفریز)", WidgetLogic.streakLine(state))
+        assertEquals("۷ روز (بیفریز)", WidgetLogic.streakLine(state))
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -39,8 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,6 +66,13 @@ import com.erfanbagheri.tahdig.ui.viewmodel.RatingViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import java.util.Locale
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
+import androidx.compose.material.icons.outlined.StarBorder
+import com.erfanbagheri.tahdig.ui.components.TahdigSkeleton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -171,7 +177,7 @@ fun FoodDetailScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopAppBar(
+            TahdigTopBar(
                 title = { Text(food?.name ?: "", fontFamily = YekanBakh) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -217,10 +223,30 @@ fun FoodDetailScreen(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
             )
+
+            if (food == null) {
+                // The detail body is the screen. Without a placeholder the
+                // sheet arrives empty and the whole page lands in one jump —
+                // the single worst-feeling load in the app.
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    TahdigSkeleton.Block(height = 200.dp, shape = RoundedCornerShape(Radius.xl))
+                    Spacer(Modifier.height(20.dp))
+                    TahdigSkeleton.Bar(width = 200.dp, height = 26.dp)
+                    Spacer(Modifier.height(12.dp))
+                    TahdigSkeleton.Bar(width = 130.dp, height = 16.dp)
+                    Spacer(Modifier.height(28.dp))
+                    TahdigSkeleton.Bar(width = 110.dp, height = 14.dp)
+                    Spacer(Modifier.height(12.dp))
+                    TahdigSkeleton.Rows(count = 5, modifier = Modifier.fillMaxWidth())
+                }
+            }
 
             food?.let { f ->
                 Column(
@@ -261,7 +287,6 @@ fun FoodDetailScreen(
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.Bold,
                         fontFamily = YekanBakh,
-                        fontSize = 36.sp,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
@@ -295,7 +320,7 @@ fun FoodDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             if (f.prepTimeMin > 0) {
-                                DetailChip("زمان آماده‌سازی: ${f.prepTimeMin} دقیقه")
+                                DetailChip("زمان آماده‌سازی: ${com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(f.prepTimeMin)} دقیقه")
                             }
                             if (f.difficulty.isNotBlank()) {
                                 DetailChip("سختی: ${difficultyLabel(f.difficulty)}")
@@ -316,7 +341,7 @@ fun FoodDetailScreen(
                     // Cooking timer
                     if (f.prepTimeMin > 0) {
                         Spacer(Modifier.height(20.dp))
-                        Button(
+                        OutlinedButton(
                             onClick = {
                                 // Toggle: start if idle, else pause/resume — never reset while running.
                                 if (running) {
@@ -371,7 +396,7 @@ fun FoodDetailScreen(
                     ) {
                         Surface(
                             color = MaterialTheme.colorScheme.errorContainer,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(Radius.sm),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
@@ -399,7 +424,7 @@ fun FoodDetailScreen(
                     com.erfanbagheri.tahdig.util.HalalFlags.warningText(halalFlags)?.let { text ->
                         Surface(
                             color = MaterialTheme.colorScheme.tertiaryContainer,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(Radius.sm),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
@@ -429,7 +454,7 @@ fun FoodDetailScreen(
                         com.erfanbagheri.tahdig.util.Caffeine.warningText(safety)?.let { text ->
                             Surface(
                                 color = MaterialTheme.colorScheme.errorContainer,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(Radius.sm),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(
@@ -594,7 +619,7 @@ fun FoodDetailScreen(
                                         .background(
                                             color = if (selected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.surfaceVariant,
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = RoundedCornerShape(Radius.sm),
                                         )
                                         .clickable { batch = mult }
                                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -748,7 +773,7 @@ fun FoodDetailScreen(
                                             .background(
                                                 color = if (selected) MaterialTheme.colorScheme.primary
                                                 else MaterialTheme.colorScheme.surfaceVariant,
-                                                shape = RoundedCornerShape(8.dp),
+                                                shape = RoundedCornerShape(Radius.sm),
                                             )
                                             .clickable { persianUnits = iranian }
                                             .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -774,19 +799,22 @@ fun FoodDetailScreen(
                                         modifier = Modifier.weight(1f),
                                     )
                                     // One-tap favorite (#103): remembered across restart.
-                                    Text(
-                                        text = if (isFav) "★" else "☆",
-                                        fontFamily = YekanBakh,
-                                        color = MaterialTheme.colorScheme.primary,
+                                    // Vector star, not ★/☆ glyphs: the glyph pair renders at
+                                    // different weights across fonts and reads as text, not a control.
+                                    Icon(
+                                        imageVector = if (isFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                                        contentDescription = if (isFav) "برداشتن از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها",
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier
                                             .clickable { SettingsStore.setConvertFavorite(row.key) }
-                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                            .padding(6.dp)
+                                            .size(20.dp),
                                     )
                                 }
                             }
                             Spacer(Modifier.height(12.dp))
                         }
-                        Button(
+                        OutlinedButton(
                             // Same mergeInto path as before (#103): the whole blob is
                             // pre-scaled once, so dedupe sees the scaled quantities.
                             onClick = {
@@ -864,7 +892,9 @@ fun FoodDetailScreen(
                     }
                     Button(
                         onClick = { onStartStepMode(f.id) },
-                        border = cookBorder,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
                     ) {
                         Text("حالت پخت مرحله‌به‌مرحله", fontFamily = YekanBakh)
                     }
@@ -873,7 +903,7 @@ fun FoodDetailScreen(
                     // to its step + countdown. Renders above the fresh-start button.
                     if (cookSession != null) {
                         Spacer(Modifier.height(8.dp))
-                        Button(onClick = { onResumeStepMode(f.id) }) {
+                        FilledTonalButton(onClick = { onResumeStepMode(f.id) }) {
                             Icon(
                                 imageVector = Icons.Filled.PlayArrow,
                                 contentDescription = null,
@@ -888,9 +918,10 @@ fun FoodDetailScreen(
                     }
 
                     Spacer(Modifier.height(12.dp))
-                    Button(
+                    OutlinedButton(
                         onClick = { tts?.speak(f.ingredients, TextToSpeech.QUEUE_FLUSH, null, "tahdig") },
                         enabled = ttsReady,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.VolumeUp,
@@ -939,7 +970,7 @@ private fun StarRating(stars: Int, onRate: (Int) -> Unit) {
 @Composable
 private fun TimerDialog(show: Boolean, onDismiss: () -> Unit) {
     if (!show) return
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = { Text("تایمر تمام شد", fontFamily = YekanBakh) },
         text = { Text("زمان آماده‌سازی به پایان رسید!", fontFamily = YekanBakh) },
@@ -967,7 +998,7 @@ private fun DetailChip(label: String) {
         modifier = Modifier
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(Radius.sm),
             )
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )

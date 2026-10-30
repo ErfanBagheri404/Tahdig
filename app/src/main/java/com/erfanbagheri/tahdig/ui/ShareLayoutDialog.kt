@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.util.ShareLayout
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
 
 /**
  * Which card do you want to send? (#132)
@@ -27,7 +28,7 @@ fun ShareLayoutDialog(
     onPick: (ShareLayout) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = { Text("کارت را چطور بفرستیم؟") },
         text = {

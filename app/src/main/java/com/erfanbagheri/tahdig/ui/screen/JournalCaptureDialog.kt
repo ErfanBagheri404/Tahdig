@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
+import com.erfanbagheri.tahdig.ui.components.TahdigDialog
 
 /**
  * Journal capture (#124) — the one-time prompt after «پختم».
@@ -52,7 +53,7 @@ fun JournalCaptureDialog(
         }
     }
 
-    AlertDialog(
+    TahdigDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -74,7 +75,7 @@ fun JournalCaptureDialog(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        text = if (photoPicked) "عکس انتخاب شد ✓" else "افزودن عکس",
+                        text = if (photoPicked) "عکس انتخاب شد" else "افزودن عکس",
                         fontFamily = YekanBakh,
                     )
                 }

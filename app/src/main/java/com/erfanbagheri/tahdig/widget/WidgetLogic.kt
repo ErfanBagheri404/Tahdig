@@ -40,7 +40,7 @@ object WidgetLogic {
      */
     fun streakLine(current: Int, frozenDayPresent: Boolean): String? =
         if (current <= 0) null
-        else "🔥 ${PersianText.toPersianDigits(current.toString())} روز" +
+        else PersianText.toPersianDigits(current.toString()) + " روز" +
             if (frozenDayPresent) " (بیفریز)" else ""
 
     /** Streak line from a full [StreakMath.State]; null when un-started. */
