@@ -9,12 +9,24 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import com.erfanbagheri.tahdig.ui.theme.LocalReduceMotion
+import com.erfanbagheri.tahdig.ui.theme.Motion
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -27,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,7 +64,9 @@ import com.erfanbagheri.tahdig.data.local.TahdigDatabase
 import com.erfanbagheri.tahdig.ui.screen.BarcodeScreen
 import com.erfanbagheri.tahdig.ui.screen.CategoryBrowseScreen
 import com.erfanbagheri.tahdig.ui.screen.CategoryDishesScreen
+import com.erfanbagheri.tahdig.ui.screen.ExploreScreen
 import com.erfanbagheri.tahdig.ui.screen.FavoritesScreen
+import com.erfanbagheri.tahdig.ui.screen.ProfileScreen
 import com.erfanbagheri.tahdig.ui.screen.FoodDetailScreen
 import com.erfanbagheri.tahdig.data.prefs.SettingsStore
 import com.erfanbagheri.tahdig.ui.screen.HomeScreen
@@ -59,14 +74,17 @@ import com.erfanbagheri.tahdig.ui.screen.LeftoverScreen
 import androidx.compose.ui.Alignment
 import com.erfanbagheri.tahdig.ui.components.UndoSnackbarHost
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.Elevation
+import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.theme.TahdigNavItem
-import com.erfanbagheri.tahdig.ui.theme.ContentSwap
+import com.erfanbagheri.tahdig.ui.theme.ScreenEnter
 import com.erfanbagheri.tahdig.ui.screen.OnboardingPager
 import com.erfanbagheri.tahdig.ui.screen.ImportHubScreen
 import com.erfanbagheri.tahdig.ui.screen.RecipeImportScreen
@@ -247,7 +265,6 @@ class MainActivity : ComponentActivity() {
                         onImportRecipe = ::importRecipeFrom,
                         onStageExport = { pendingExport = it },
                     )
-                }
             }
         }
     }
@@ -273,8 +290,8 @@ private fun TahdigApp(
     /** #132: hand the dish to the Activity, which holds it across the picker. */
     onStageExport: (FoodEntity) -> Unit = {},
 ) {
-    // Tab 2 is Favorites/History where the journal tab lives.
-    var selectedTab by rememberSaveable { mutableIntStateOf(if (startAttachPhoto) 2 else 0) }
+    // Four tabs: خانه / جستجو / کشف / من. Everything else is an overlay.
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // #75: the import hub is app-local state, not a hoisted param — it is a
     // transient capture flow, and hoisting it would force the Activity to track
     // a second import flag alongside `pendingImport`.
@@ -292,12 +309,6 @@ private fun TahdigApp(
             .copy(photoUrl = uri.toString())
         ocrLowConfidence = flagged
         ocrPhotoUri = uri.toString()
-    }
-    androidx.compose.runtime.LaunchedEffect(startAttachPhoto) {
-        if (startAttachPhoto) {
-            selectedTab = 2
-            onAttachHandled()
-        }
     }
     var detailFoodId by rememberSaveable { mutableLongStateOf(-1L) }
 
@@ -419,6 +430,17 @@ private fun TahdigApp(
     var showHeatmap by rememberSaveable { mutableStateOf(false) }
     var showDiary by rememberSaveable { mutableStateOf(false) }
     var showBadges by rememberSaveable { mutableStateOf(false) }
+    var showCollections by rememberSaveable { mutableStateOf(false) }
+    var showFavorites by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(startAttachPhoto) {
+        if (startAttachPhoto) {
+            showFavorites = true
+            onAttachHandled()
+        }
+    }
+    var showShopping by rememberSaveable { mutableStateOf(false) }
+    var showMealPlan by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var showTags by rememberSaveable { mutableStateOf(false) }
     var browseTechniques by rememberSaveable { mutableStateOf(false) }
     var browseOccasions by rememberSaveable { mutableStateOf(false) }
@@ -443,60 +465,81 @@ private fun TahdigApp(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(start = 20.dp, end = 20.dp, bottom = 14.dp),
                     shape = RoundedCornerShape(Radius.pill),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    // A floating pill needs an edge: without a hairline the
+                    // 4/255 tonal step off the paper reads as no bar at all.
+                    border = BorderStroke(
+                        LocalHairline.current,
+                        MaterialTheme.colorScheme.outlineVariant,
+                    ),
                     tonalElevation = 0.dp,
                     shadowElevation = Elevation.lamp,
                 ) {
-                    Row(
+                    // One pill slides between tabs instead of four pills
+                    // blinking on and off: the movement is what tells the eye
+                    // which way the selection went. Widths are equal (weight
+                    // 1f per item), so the target offset is just slot * tab.
+                    BoxWithConstraints(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .height(64.dp)
+                            .padding(horizontal = 16.dp),
                     ) {
-                    TahdigNavItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.Default.Home, contentDescription = null) },
-                        label = "خانه",
-                        modifier = Modifier.weight(1f),
-                    )
-                    TahdigNavItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        label = "جستجو",
-                        modifier = Modifier.weight(1f),
-                    )
-                    TahdigNavItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = { Icon(Icons.Default.Favorite, contentDescription = null) },
-                        label = "علاقه‌مندی‌ها",
-                        modifier = Modifier.weight(1f),
-                    )
-                    TahdigNavItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
-                        label = "لیست خرید",
-                        modifier = Modifier.weight(1f),
-                    )
-                    TahdigNavItem(
-                        selected = selectedTab == 4,
-                        onClick = { selectedTab = 4 },
-                        icon = { Icon(Icons.Default.Star, contentDescription = null) },
-                        label = "برنامه",
-                        modifier = Modifier.weight(1f),
-                    )
-                    TahdigNavItem(
-                        selected = selectedTab == 5,
-                        onClick = { selectedTab = 5 },
-                        icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        label = "تنظیمات",
-                        modifier = Modifier.weight(1f),
-                    )
+                        val slot = maxWidth / 4
+                        val reduce = LocalReduceMotion.current
+                        val pillX by animateDpAsState(
+                            targetValue = slot * selectedTab,
+                            animationSpec = if (reduce) snap() else Motion.snappy(),
+                            label = "navPillX",
+                        )
+                        Box(
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .offset(x = pillX)
+                                .width(slot)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(Radius.pill))
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                        TahdigNavItem(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            icon = { Icon(Icons.Default.Home, contentDescription = null, modifier = Modifier.size(22.dp)) },
+                            label = "خانه",
+                            pill = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TahdigNavItem(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            icon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(22.dp)) },
+                            label = "جستجو",
+                            pill = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TahdigNavItem(
+                            selected = selectedTab == 2,
+                            onClick = { selectedTab = 2 },
+                            icon = { Icon(Icons.Default.Explore, contentDescription = null, modifier = Modifier.size(22.dp)) },
+                            label = "کشف",
+                            pill = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TahdigNavItem(
+                            selected = selectedTab == 3,
+                            onClick = { selectedTab = 3 },
+                            icon = { Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(22.dp)) },
+                            label = "من",
+                            pill = false,
+                            modifier = Modifier.weight(1f),
+                        )
+                        }
                     }
                 }
             }
@@ -512,10 +555,36 @@ private fun TahdigApp(
         // #127: one undo host for the whole app. Any ViewModel arms UndoHub
         // and the snackbar appears here, above every screen.
         UndoSnackbarHost(modifier = Modifier.align(Alignment.BottomCenter))
-        // Tab swaps crossfade rather than jump: six tabs share one Scaffold,
-        // and an instant swap made each tap read as a new screen with no
-        // continuity. Under reduced motion the swap is instant.
-        ContentSwap(key = selectedTab) {
+        // Every destination change re-enters with the iOS-style push
+        // (slide from the leading edge + fade). The key covers every state
+        // the `when` below branches on, so opening a detail, a hub or a tab
+        // all animate the same way; under reduced motion the swap is instant.
+        val navKey = listOf<Any>(
+            importHubOpen, hubDraft != null, importDraft != null,
+            stepModeFoodId, detailFoodId, categoryRoute, browseCategories,
+            showPantry, showLeftover, showScanner, showHeatmap, showDiary,
+            showBadges, showFavorites, showShopping, showMealPlan,
+            showCollections, showSettings, showTags, selectedTab,
+            browseTechniques, techniqueRoute, browseOccasions,
+            browseCuisineMap, stepModeResume,
+        )
+        // A tab switch is a lateral move, not a push: nothing is added to
+        // the stack, so it crossfades in place. Every other destination
+        // change (detail, hub, sheet-as-screen) still slides in from the
+        // leading edge, which is the hierarchy cue a push needs.
+        val routeKey = listOf<Any>(
+            importHubOpen, hubDraft != null, importDraft != null,
+            stepModeFoodId, detailFoodId, categoryRoute, browseCategories,
+            showPantry, showLeftover, showScanner, showHeatmap, showDiary,
+            showBadges, showFavorites, showShopping, showMealPlan,
+            showCollections, showSettings, showTags,
+            browseTechniques, techniqueRoute, browseOccasions,
+            browseCuisineMap, stepModeResume,
+        )
+        var lastRoute by remember { mutableStateOf(routeKey) }
+        val tabSwap = routeKey == lastRoute
+        SideEffect { lastRoute = routeKey }
+        ScreenEnter(key = navKey, swap = tabSwap) {
             when {
                 // #75: the import hub (paste / source buttons) and the review screen
                 // are two states of ONE destination, so a shared draft swaps the
@@ -618,11 +687,11 @@ private fun TahdigApp(
                         val cm = viewModel<CategoryViewModel>()
                         CategoryBrowseScreen(
                             viewModel = cm,
-                            onCategoryClick = { categoryRoute = it },
                             onBack = { browseCategories = false },
                             onTechniques = { browseTechniques = true },
                             onOccasions = { browseOccasions = true },
                             onCuisineMap = { browseCuisineMap = true },
+                            onCategoryClick = { categoryRoute = it },
                         )
                     }
                     showPantry -> {
@@ -686,36 +755,7 @@ private fun TahdigApp(
                             onBack = { categoryRoute = -1L },
                         )
                     }
-                    selectedTab == 0 -> {
-                        val vm: HomeViewModel = viewModel()
-                        val wvm: com.erfanbagheri.tahdig.ui.viewmodel.WellnessViewModel = viewModel()
-                        val cvm: com.erfanbagheri.tahdig.ui.viewmodel.CaffeineViewModel = viewModel()
-                        val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel = viewModel()
-                        HomeScreen(
-                            viewModel = vm,
-                            wellness = wvm,
-                            caffeine = cvm,
-                            badges = bvm,
-                            onBrowseCategories = { browseCategories = true },
-                            onFoodClick = { detailFoodId = it },
-                            onOpenLeftover = { showLeftover = true },
-                            onOpenPantry = { showPantry = true },
-                            onCategoryClick = { categoryRoute = it },
-                        )
-                    }
-                    selectedTab == 1 -> {
-                        val vm: SearchViewModel = viewModel()
-                        SearchScreen(
-                            viewModel = vm,
-                            onFoodClick = { detailFoodId = it },
-                            onOpenPantry = { showPantry = true },
-                            onOpenScanner = { showScanner = true },
-                            // #75: the hub shares this tab instead of adding a 7th
-                            // nav item — 6 bottom items is already the practical cap.
-                            onOpenImportHub = { importHubOpen = true },
-                        )
-                    }
-                    selectedTab == 2 -> {
+                    showFavorites -> {
                         val fvm: FavoritesViewModel = viewModel()
                         val hvm: HistoryViewModel = viewModel()
                         val jvm: com.erfanbagheri.tahdig.ui.viewmodel.JournalViewModel = viewModel()
@@ -726,16 +766,16 @@ private fun TahdigApp(
                             onFoodClick = { detailFoodId = it },
                             // #126: every ghost-row CTA needs a way out of the
                             // empty list it was shown in.
-                            onGoHome = { selectedTab = 0 },
+                            onGoHome = { showFavorites = false; selectedTab = 0 },
                             startInJournal = startAttachPhoto,
                             onAttachHandled = onAttachHandled,
                         )
                     }
-                    selectedTab == 3 -> {
+                    showShopping -> {
                         val vm: ShoppingViewModel = viewModel()
-                        ShoppingListScreen(viewModel = vm, onGoHome = { selectedTab = 0 })
+                        ShoppingListScreen(viewModel = vm, onGoHome = { showShopping = false; selectedTab = 0 })
                     }
-                    selectedTab == 4 -> {
+                    showMealPlan -> {
                         val vm: MealPlanViewModel = viewModel()
                         val svm: ShoppingViewModel = viewModel()
                         MealPlanScreen(
@@ -744,7 +784,14 @@ private fun TahdigApp(
                             onAddPlanToShopping = { svm.addPlanIngredients() },
                         )
                     }
-                    selectedTab == 5 -> {
+                    showCollections -> {
+                        val vm: com.erfanbagheri.tahdig.ui.viewmodel.CollectionViewModel = viewModel()
+                        com.erfanbagheri.tahdig.ui.screen.CollectionsScreen(
+                            viewModel = vm,
+                            onBack = { showCollections = false },
+                        )
+                    }
+                    showSettings -> {
                         val vm: SettingsViewModel = viewModel()
                         SettingsScreen(
                             viewModel = vm,
@@ -765,8 +812,69 @@ private fun TahdigApp(
                             onBack = { showTags = false },
                         )
                     }
+                    selectedTab == 0 -> {
+                        val vm: HomeViewModel = viewModel()
+                        val wvm: com.erfanbagheri.tahdig.ui.viewmodel.WellnessViewModel = viewModel()
+                        val cvm: com.erfanbagheri.tahdig.ui.viewmodel.CaffeineViewModel = viewModel()
+                        val bvm: com.erfanbagheri.tahdig.ui.viewmodel.BadgeViewModel = viewModel()
+                        HomeScreen(
+                            viewModel = vm,
+                            wellness = wvm,
+                            caffeine = cvm,
+                            badges = bvm,
+                            onBrowseCategories = { browseCategories = true },
+                            onFoodClick = { detailFoodId = it },
+                            onOpenLeftover = { showLeftover = true },
+                            onOpenPantry = { showPantry = true },
+                        )
+                    }
+                    selectedTab == 1 -> {
+                        val vm: SearchViewModel = viewModel()
+                        SearchScreen(
+                            viewModel = vm,
+                            onFoodClick = { detailFoodId = it },
+                            onOpenPantry = { showPantry = true },
+                            onOpenScanner = { showScanner = true },
+                            // #75: the hub shares this tab instead of adding a 7th
+                            // nav item — 6 bottom items is already the practical cap.
+                            onOpenImportHub = { importHubOpen = true },
+                        )
+                    }
+                    selectedTab == 2 -> {
+                        ExploreScreen(
+                            onSearch = { selectedTab = 1 },
+                            onCategories = { browseCategories = true },
+                            onCuisines = { browseCuisineMap = true },
+                            onTechniques = { browseTechniques = true },
+                            onOccasions = { browseOccasions = true },
+                            onPantry = { showPantry = true },
+                            onLeftover = { showLeftover = true },
+                            onBadges = { showBadges = true },
+                            onCollections = { showCollections = true },
+                            onHeatmap = { showHeatmap = true },
+                            onDiary = { showDiary = true },
+                            onTags = { showTags = true },
+                            onImportHub = { importHubOpen = true },
+                            onScanner = { showScanner = true },
+                            onMealPlan = { showMealPlan = true },
+                            onShopping = { showShopping = true },
+                        )
+                    }
+                    selectedTab == 3 -> {
+                        ProfileScreen(
+                            onFavorites = { showFavorites = true },
+                            onShopping = { showShopping = true },
+                            onMealPlan = { showMealPlan = true },
+                            onBadges = { showBadges = true },
+                            onHeatmap = { showHeatmap = true },
+                            onDiary = { showDiary = true },
+                            onTags = { showTags = true },
+                            onSettings = { showSettings = true },
+                        )
+                    }
                 }
-        }
+                }
+            }
             // Technique library overlays (#101) — stacked ABOVE the current screen:
             // a technique opened from a step never disposes the step screen, so
             // back lands on the exact step again (acceptance criterion).
@@ -780,7 +888,8 @@ private fun TahdigApp(
                     || browseOccasions || browseCuisineMap || browseTechniques
                     || categoryRoute >= 0 || browseCategories || showPantry
                     || showLeftover || showScanner || showHeatmap || showDiary
-                    || showBadges
+                    || showBadges || showFavorites || showShopping || showMealPlan
+                    || showCollections || showSettings || showTags
                     )
                 )
             androidx.activity.compose.BackHandler(enabled = backOpen) {
@@ -799,6 +908,11 @@ private fun TahdigApp(
                     showHeatmap -> showHeatmap = false
                     showDiary -> showDiary = false
                     showBadges -> showBadges = false
+                    showCollections -> showCollections = false
+                    showFavorites -> showFavorites = false
+                    showShopping -> showShopping = false
+                    showMealPlan -> showMealPlan = false
+                    showSettings -> showSettings = false
                     showTags -> showTags = false
                 }
             }

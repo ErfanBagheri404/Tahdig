@@ -69,6 +69,15 @@ class MealPlanViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // All seven day cards are on screen, so one week-wide live flow feeds them.
+    private val weekCache = mutableMapOf<Long, StateFlow<List<MealPlanEntity>>>()
+
+    fun observeWeek(weekStart: Long): StateFlow<List<MealPlanEntity>> =
+        weekCache.getOrPut(weekStart) {
+            mealPlanDao.observeSlotsForWeek(weekStart)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        }
+
     fun assignFood(dayIndex: Int, slot: String, foodId: Long) {
         viewModelScope.launch {
             val week = _weekStart.value

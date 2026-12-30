@@ -1,34 +1,32 @@
 package com.erfanbagheri.tahdig.ui.theme
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.erfanbagheri.tahdig.ui.theme.Radius
-import androidx.compose.ui.unit.sp
 
 /**
  * One tab in the floating nav bar.
@@ -38,10 +36,11 @@ import androidx.compose.ui.unit.sp
  * the opposite of what a six-tab Farsi bar needs: the labels are short
  * and the icon alone is ambiguous («برنامه» vs «لیست خرید»).
  *
- * So: every label is always visible, and selection is carried by three
- * things at once — the icon/label colour, a filled pill behind the icon,
- * and a small lift. Three signals instead of one, because a colour-only
- * selected state is the classic unreadable-tab bug.
+ * So: every label is always visible, and selection is carried by two
+ * things at once — the icon/label colour and a pill behind the whole
+ * tab. Two signals instead of one, because a colour-only selected state
+ * is the classic unreadable-tab bug. Geometry follows kit.tabbar: a 48dp
+ * capsule per tab inside the 64dp bar, 22dp icon over a 10sp label.
  */
 @Composable
 fun TahdigNavItem(
@@ -50,57 +49,51 @@ fun TahdigNavItem(
     icon: @Composable () -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    /** False when the bar draws one sliding pill behind all tabs. */
+    pill: Boolean = true,
 ) {
-    val reduce = LocalReduceMotion.current
     val scheme = MaterialTheme.colorScheme
-
-    // The pill scales in rather than fading, so the selected tab reads as
-    // "pressed in" — the same gesture vocabulary as [pressScale].
-    val pillScale by animateFloatAsState(
-        targetValue = if (selected && !reduce) 1f else 0.72f,
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) scheme.primary else scheme.onSurfaceVariant,
         animationSpec = Motion.snappy(),
-        label = "navPillScale",
+        label = "navTint",
     )
-    val iconTint = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
-    val labelTint = if (selected) scheme.primary else scheme.onSurfaceVariant
+    val pillColor by animateColorAsState(
+        targetValue = if (selected && pill) scheme.primaryContainer else Color.Transparent,
+        animationSpec = Motion.snappy(),
+        label = "navPill",
+    )
+    val interaction = remember { MutableInteractionSource() }
+    // Persian labels vary 4–12 chars; at large font scale the longest
+    // («علاقه‌مندی‌ها») would ellipsize. Shrink-to-fit instead of clip.
+    var fits by remember { mutableStateOf(true) }
+    val labelStyle = MaterialTheme.typography.labelSmall.let {
+        val sized = if (fits) it else it.copy(fontSize = it.fontSize * 0.85f)
+        sized.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+    }
 
     Column(
         modifier = modifier
             .widthIn(min = 52.dp)
-            .clip(RoundedCornerShape(Radius.md))
+            .height(48.dp)
+            .clip(RoundedCornerShape(Radius.pill))
+            .background(pillColor)
             .selectable(
                 selected = selected,
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
                 onClick = onClick,
             )
-            .padding(horizontal = 2.dp, vertical = 4.dp),
+            .pressScale(interaction)
+            .padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .size(width = 44.dp, height = 26.dp)
-                .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
-                .clip(RoundedCornerShape(Radius.pill))
-                .background(
-                    if (selected) scheme.primaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.material3.LocalContentColor provides iconTint,
-            ) { icon() }
-        }
-        // Persian labels vary 4–12 chars; at large font scale the longest
-        // («علاقه‌مندی‌ها») would ellipsize. Shrink-to-fit instead of clip.
-        var fits by remember { mutableStateOf(true) }
+        CompositionLocalProvider(LocalContentColor provides iconTint) { icon() }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = if (fits) 11.sp else 9.sp,
-            ),
-            color = labelTint,
+            style = labelStyle,
+            color = iconTint,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Clip,

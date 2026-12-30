@@ -1,6 +1,7 @@
 package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -34,23 +35,19 @@ import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -113,6 +110,7 @@ import com.erfanbagheri.tahdig.ui.components.TahdigSheet
 import androidx.compose.material.icons.filled.AutoAwesome
 import com.erfanbagheri.tahdig.ui.components.TahdigSkeleton
 import androidx.compose.foundation.layout.RowScope
+import com.erfanbagheri.tahdig.ui.components.*
 
 @Composable
 fun HomeScreen(
@@ -125,11 +123,8 @@ fun HomeScreen(
     onOpenLeftover: () -> Unit = {},
     /** «رو به اتمام» card taps through to the pantry (#106). */
     onOpenPantry: () -> Unit = {},
-    /** Category chip on the home rail — opens that category's dishes. */
-    onCategoryClick: (Long) -> Unit = {},
 ) {
     val suggestion by viewModel.suggestion.collectAsState()
-    val categories by viewModel.categories.collectAsState()
     val mealLabel by viewModel.mealLabel.collectAsState()
     val isFavorite by viewModel.isFavorite.collectAsState()
     val view = LocalView.current
@@ -207,12 +202,12 @@ fun HomeScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.acceptFreeze() }) {
+                TahdigTextAction(onClick = { viewModel.acceptFreeze() }) {
                     Text("بله، انجماد", fontFamily = YekanBakh)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.declineFreeze() }) {
+                TahdigTextAction(onClick = { viewModel.declineFreeze() }) {
                     Text("نه", fontFamily = YekanBakh)
                 }
             },
@@ -271,68 +266,32 @@ fun HomeScreen(
                 Spacer(Modifier.height(16.dp))
             }
 
-            // Meal window + streak (#120), as the screen's masthead.
-            //
-            // Every one of the audited apps opens with a brand band that
-            // states where you are (Bring!/Mealime/Chibo Khorm all paint a
-            // saturated header over a light body). Tahdig's equivalent is
-            // quiet — no band, but the meal window and the streak now read
-            // from the start edge as a masthead instead of floating as two
-            // centered pills. Streak renders only when alive: a 0 would
-            // read as failure, not information.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = mealLabel,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontFamily = YekanBakh,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-                if (streakUi.state.current > 0) {
-                    Text(
-                        text = PersianText.toPersianDigits(streakUi.state.current.toString()) + " روز",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontFamily = YekanBakh,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .background(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                shape = RoundedCornerShape(Radius.pill),
-                            )
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
-                }
+            // Greeting header (design home()): a bold greeting over a muted
+            // context line, both read from the start edge. No name is stored
+            // locally, so the greeting stays unnamed — a wrong name is worse
+            // than none.
+            Text(
+                text = "سلام",
+                style = MaterialTheme.typography.headlineSmall,
+                fontFamily = YekanBakh,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = mealLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = YekanBakh,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            // Streak strip (#120): the pill's information with the week's
+            // shape visible. Renders only when alive — a 0 reads as failure.
+            if (streakUi.state.current > 0) {
+                Spacer(Modifier.height(14.dp))
+                StreakStrip(streakUi.state.current)
             }
 
-            // Category rail. Chibo Khorm puts a horizontal chip row under the
-            // header on all eight of its screens — the single most repeated
-            // pattern in the audit, and the fix for the one real gap here:
-            // the catalogue was only reachable through a text link below the
-            // fold. Chips, not tiles: a rail costs one line of height.
-            if (categories.isNotEmpty()) {
-                Spacer(Modifier.height(16.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(categories, key = { it.id }) { cat ->
-                        TahdigChip(
-                            selected = false,
-                            onClick = { onCategoryClick(cat.id) },
-                            label = {
-                                Text(cat.name, fontFamily = YekanBakh)
-                            },
-                        )
-                    }
-                }
-            }
-
-            // ── The screen's one job ────────────────────────────────────
-            // The actionable dish used to sit at line ~595, below the
-            // dish-of-the-day card, tips, nutrition, water and caffeine, so
-            // «پختم» needed a scroll to reach while a decorative card owned
-            // the top. The suggestion and its verbs now lead the screen.
+            // The suggestion leads the screen.
             Spacer(Modifier.height(24.dp))
             if (suggestion != null) {
                 SuggestionCard(
@@ -346,85 +305,6 @@ fun HomeScreen(
                     bodyHeight = 132.dp,
                 )
             }
-
-            // ── Actions ────────────────────────────────────────────────
-            // Moved directly under the dish: the screen exists for «پختم»,
-            // and it used to sit below the nutrition/water/streak stack, so
-            // the primary action needed a scroll to reach.
-            // ── Actions ────────────────────────────────────────────────
-            //
-            // Emphasis scale (Material 3): exactly ONE filled button per
-            // region, and it goes to the action the screen exists for. Here
-            // that is «پختم» — recording the cook is the whole point of the
-            // suggestion card. It used to be a bare IconButton while the two
-            // secondary actions were filled and weighted, so the eye landed on
-            // «غذای دیگه»/«چرخوندن» and the primary read as tertiary. Favorite
-            // and block stay icon-only: they are toggles, not verbs.
-            Button(
-                onClick = {
-                    Haptics.confirm(view)
-                    viewModel.markCooked()
-                    // Re-evaluate badges right after the cook, which is the
-                    // only moment a badge can newly unlock.
-                    badges?.refresh()
-                },
-                enabled = suggestion != null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Restaurant,
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text("پختم", fontFamily = YekanBakh, style = MaterialTheme.typography.titleMedium)
-            }
-
-            Spacer(Modifier.height(10.dp))
-
-            // Secondary verbs: present, but clearly one step down.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        Haptics.tap(view)
-                        viewModel.roll()
-                    },
-                    enabled = suggestion != null,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text("غذای دیگه", fontFamily = YekanBakh)
-                }
-
-                OutlinedButton(
-                    onClick = {
-                        Haptics.tap(view)
-                        viewModel.openSpin()
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Casino,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text("چرخوندن", fontFamily = YekanBakh)
-                }
-            }
-
-            Spacer(Modifier.height(40.dp))
 
             // Dish of the day (deterministic by date)
             dishOfDay?.let { dod ->
@@ -463,291 +343,16 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(20.dp))
             }
-            TextButton(onClick = onBrowseCategories) {
+            TahdigTextAction(onClick = onBrowseCategories) {
                 Text("مرور دسته‌بندی‌ها", fontFamily = YekanBakh)
             }
             // #107: the zero-waste daily trigger lives next to the browse entry.
-            TextButton(onClick = onOpenLeftover) {
+            TahdigTextAction(onClick = onOpenLeftover) {
                 Text("غذای مونده دارم", fontFamily = YekanBakh)
             }
-            Spacer(Modifier.height(12.dp))
-
-            
-// ── First-run hints (#126) ─────────────────────────────────────
-            // One line each, shown until dismissed, never returning after.
-            // Placed below the suggestion so they never push the dish off screen.
-            FirstRunTip(
-                id = FirstRun.Tip.HOME_REROLL,
-                text = "«غذای دیگه» یه انتخاب تازه میاره؛ ستاره برای ذخیره، رد کردن برای مسدود کردن.",
-            )
-            FirstRunTip(
-                id = FirstRun.Tip.PANTRY,
-                text = "مواد خونه‌ت رو بگو تا بگیم چی می‌تونی همین حالا بپزی.",
-            )
-            // Post-first-cook done state: a pointer at the next action.
-            FirstSuccessNote()
-            Spacer(Modifier.height(24.dp))
-
-            // ── Expiry summary (#106) ──────────────────────────────────────
-            // Computed from Room alone; the card emits NOTHING when the string is
-            // empty, so a fresh pantry shows no empty row.
-            if (expirySummary.isNotBlank()) {
-                Surface(
-                    shape = RoundedCornerShape(Radius.md),
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenPantry),
-                ) {
-                    Text(
-                        text = expirySummary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = YekanBakh,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-            }
-
-            // ── Today's budget (#110) ──────────────────────────────────────
-            // No-goal mode renders the totals line only — the card must never
-            // draw a ring it has no target for (AC: بدون هدف = totals only).
-            nutritionDay?.let { day ->
-                // Daily sodium against the cap (#117): resolve pass/warn/fail
-                // here with the same pure rule the report uses. Hidden when no
-                // cap is set or no meal had real data.
-                val sodium by viewModel.dailySodium.collectAsState()
-                val sodiumCap by viewModel.sodiumCap.collectAsState()
-                val sodiumLine: String? = sodiumCap?.let { cap ->
-                    if (sodium < 0.0) "سدیم امروز: بدون داده"
-                    else {
-                        val status = com.erfanbagheri.tahdig.util.MicroNutrients
-                            .dailyStatus(sodium, cap)
-                        val whole = sodium.toLong().toString()
-                        "${status?.symbol} سدیم امروز: ${
-                            PersianText.toPersianDigits(whole)
-                        } از ${PersianText.toPersianDigits(cap.toLong().toString())} — ${
-                            status?.label ?: ""
-                        }"
-                    }
-                }
-                val sodiumColor = sodiumCap?.let { cap ->
-                    when (com.erfanbagheri.tahdig.util.MicroNutrients.dailyStatus(sodium, cap)) {
-                        com.erfanbagheri.tahdig.util.NutrientCaps.Status.FAIL ->
-                            MaterialTheme.colorScheme.error
-                        com.erfanbagheri.tahdig.util.NutrientCaps.Status.WARN ->
-                            MaterialTheme.colorScheme.tertiary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                } ?: MaterialTheme.colorScheme.onSurfaceVariant
-                TodayCard(day, sodiumLine, sodiumColor)
-                Spacer(Modifier.height(16.dp))
-            }
-
-            // Water + weight (#115). `wellness` is optional so callers that
-            // never constructed a WellnessViewModel still compile.
-            if (wellness != null) {
-                val water by wellness.todayWater.collectAsState()
-                val week by wellness.weekWater.collectAsState()
-                val glass by wellness.glassSizeMl.collectAsState()
-                WaterCard(
-                    consumedMl = water,
-                    targetMl = wellness.targetMl(),
-                    week = week,
-                    glassSizeMl = glass,
-                    onAdd = wellness::addWater,
-                )
-                Spacer(Modifier.height(16.dp))
-
-                val weightRows by wellness.weightEntries.collectAsState()
-                WeightTrendCard(
-                    entries = weightRows.map {
-                        com.erfanbagheri.tahdig.util.WeightTrend.Entry(
-                            java.time.LocalDate.ofEpochDay(it.epochDay),
-                            it.kg,
-                        )
-                    },
-                    goalStale = wellness.goalStale(),
-                    onUpdateGoalPrompt = wellness::setGoalWeightFromLatest,
-                    onLog = wellness::logWeight,
-                )
-                Spacer(Modifier.height(16.dp))
-            }
-
-            // Caffeine + pregnancy mode (#119). Optional like `wellness`, so
-            // previews and tests that never build the VM still compile.
-            if (caffeine != null) {
-                val mg by caffeine.todayMg.collectAsState()
-                val cap by caffeine.effectiveCap.collectAsState()
-                val mode by caffeine.pregnancyMode.collectAsState()
-                val rows by caffeine.todayRows.collectAsState()
-                val week by caffeine.weekMg.collectAsState()
-                CaffeineCard(
-                    todayMg = mg,
-                    capMg = cap,
-                    pregnancyMode = mode,
-                    rows = rows,
-                    week = week,
-                    onLogPreset = caffeine::logPreset,
-                    onLogCustom = caffeine::logCustom,
-                    onRemove = caffeine::remove,
-                )
-                Spacer(Modifier.height(16.dp))
-            }
-
-            // Weekly floor progress (#120) — flat line, no card.
-            Text(
-                text = "این هفته " +
-                    PersianText.toPersianDigits(streakUi.state.thisWeek.toString()) +
-                    " از " +
-                    PersianText.toPersianDigits(streakUi.state.weeklyFloor.toString()) +
-                    " پخت",
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = YekanBakh,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-
-            // ── Occasion shelf (#88) ───────────────────────────────────────
-            // Renders only while an occasion window is active — outside every
-            // window this emits nothing at all, so no empty row can appear (AC).
-            occasion?.let { occ ->
-                if (occasionDishes.isNotEmpty()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = occ.shelf,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontFamily = YekanBakh,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            text = "مناسبت‌ها",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontFamily = YekanBakh,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(occasionDishes, key = { it.id }) { food ->
-                            Surface(
-                                shape = RoundedCornerShape(Radius.sm),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = androidx.compose.foundation.BorderStroke(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outlineVariant,
-                                ),
-                                modifier = Modifier.clickable { onFoodClick(food.id) },
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                ) {
-                                    Text(
-                                        text = food.name,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontFamily = YekanBakh,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    androidx.compose.foundation.layout.Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                    )
-                    Spacer(Modifier.height(20.dp))
-                }
-            }
-
-            leftoverSuggestions.takeIf { it.isNotEmpty() }?.let { leftovers ->
-                Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(Radius.md),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "از این چیزی مونده؟ فردا با باقی‌مونده‌ش چی درست کنم؟",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontFamily = YekanBakh,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.weight(1f),
-                            )
-                            // #129: 48dp hit box on the 18dp glyph (minTouchTarget).
-                            IconButton(
-                                onClick = viewModel::dismissLeftover,
-                                modifier = Modifier.minTouchTarget(),
-                            ) {
-                                Icon(Icons.Default.Close, contentDescription = "بستن",
-                                    modifier = Modifier.size(18.dp))
-                            }
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(leftovers, key = { it.id }) { food ->
-                                Surface(
-                                    shape = RoundedCornerShape(Radius.sm),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    modifier = Modifier.clickable { onFoodClick(food.id) },
-                                ) {
-                                    Text(
-                                        text = food.name,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontFamily = YekanBakh,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-            }
-
-            // Suggestion card.
-            //
-            // The hero used to be a bare «در حال انتخاب…» line, so the card
-            // arrived with a jarring pop — that pop reads as the app being
-            // slow even when it isn't. The skeleton holds the shape the card
-            // will take, so the lamp settles in instead of landing.
-
-            // Spin sheet (#123) — wheel of the current filter pool.
-            if (spinOpen) {
-                SpinSheet(
-                    pool = spinPool,
-                    pick = spinPick,
-                    token = spinToken,
-                    bucket = spinBucket,
-                    diet = spinDiet,
-                    onPickFilters = { b, d -> viewModel.spinWith(b, d) },
-                    onVeto = viewModel::vetoSpin,
-                    onClose = viewModel::closeSpin,
-                    onOpenDish = { id ->
-                        viewModel.closeSpin()
-                        onFoodClick(id)
-                    },
-                    onLanded = { Haptics.confirm(view) },
-                )
-            }
-
-            // No weight() here — a scrolling column has unbounded height.
             Spacer(Modifier.height(16.dp))
 
-
-            Spacer(Modifier.height(4.dp))
-
-            // Toggles, kept quiet and full-width-tappable so they never
-            // compete with the verbs above.
+            // Toggles, kept quiet so they never compete with the suggestion.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -785,6 +390,77 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 96.dp, start = 16.dp, end = 16.dp),
+        )
+    }
+}
+
+/**
+ * Streak strip from the home comp: flame at the start edge, copy, seven pips.
+ * Pips show the current chain capped at a week; today is the ringed one.
+ */
+@Composable
+private fun StreakStrip(days: Int) {
+    val primary = MaterialTheme.colorScheme.primary
+    val shown = days.coerceAtMost(7)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Radius.lg))
+            .border(
+                LocalHairline.current,
+                MaterialTheme.colorScheme.outlineVariant,
+                RoundedCornerShape(Radius.lg),
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            repeat(7) { i ->
+                when {
+                    i == shown - 1 -> Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .border(1.5.dp, primary, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.size(4.dp).background(primary, CircleShape))
+                    }
+                    i < shown -> Box(
+                        Modifier.size(8.dp).background(primary, CircleShape),
+                    )
+                    else -> Box(
+                        Modifier
+                            .size(8.dp)
+                            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                    )
+                }
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "زنجیره‌ات نشکسته",
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = YekanBakh,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = PersianText.toPersianDigits(days.toString()) + " روز پشت‌سرهم",
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = YekanBakh,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            imageVector = Icons.Default.LocalFireDepartment,
+            contentDescription = null,
+            tint = primary,
+            modifier = Modifier.size(20.dp),
         )
     }
 }
@@ -986,6 +662,13 @@ fun SuggestionCard(
                     RoundedCornerShape(topStart = Radius.xl, topEnd = Radius.xl),
                 ),
             )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp),
+            ) {
+                PhotoPill(text = "پیشنهاد امشب")
+            }
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -1247,7 +930,7 @@ private fun SpinSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                TextButton(onClick = onClose) { Text("بستن", fontFamily = YekanBakh) }
+                TahdigTextAction(onClick = onClose) { Text("بستن", fontFamily = YekanBakh) }
                 return@Column
             }
 
@@ -1357,14 +1040,14 @@ private fun SpinSheet(
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { onOpenDish(pick.id) }) {
+                TahdigPrimaryAction(onClick = { onOpenDish(pick.id) }) {
                     Text("می‌بینمش", fontFamily = YekanBakh)
                 }
-                OutlinedButton(onClick = onVeto) {
+                TahdigSecondaryAction(onClick = onVeto) {
                     Text("نه", fontFamily = YekanBakh)
                 }
             }
-            TextButton(onClick = onClose) { Text("بستن", fontFamily = YekanBakh) }
+            TahdigTextAction(onClick = onClose) { Text("بستن", fontFamily = YekanBakh) }
         }
     }
 }

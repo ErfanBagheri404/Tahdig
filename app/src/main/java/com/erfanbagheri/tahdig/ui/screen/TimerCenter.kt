@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,18 +15,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,7 +83,7 @@ fun TimerStrip(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpen)
+                .tapScale(onClick = onOpen)
                 // #129: one tap target that spoke N separate timer rows; joined
                 // so a swipe reads "شام: ۱۲:۰۰، صبحانه: ۱۵:۰۰" in one stop.
                 .oneA11yStop(
@@ -158,7 +162,7 @@ fun TimerCenterOverlay(onClose: () -> Unit, defaultName: String = "تایمر") 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = onClose) {
+                TextAction(onClick = onClose) {
                     Text("بستن", fontFamily = YekanBakh)
                 }
             }
@@ -173,29 +177,73 @@ fun TimerCenterOverlay(onClose: () -> Unit, defaultName: String = "تایمر") 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(
-                    value = draftName,
-                    onValueChange = { draftName = it },
+                Surface(
+                    shape = RoundedCornerShape(Radius.md),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("نام (ته‌دیگ)", fontFamily = YekanBakh) },
-                    singleLine = true,
+                ) {
+                    BasicTextField(
+                        value = draftName,
+                        onValueChange = { draftName = it },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(Radius.md))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = YekanBakh,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        decorationBox = { inner ->
+                            if (draftName.isEmpty()) {
+                                Text(
+                                    text = "نام (ته‌دیگ)",
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            inner()
+                        },
+                    )
+                }
+                Surface(
                     shape = RoundedCornerShape(Radius.md),
-                    colors = timerFieldColors(),
-                )
-                OutlinedTextField(
-                    value = draftTime,
-                    onValueChange = { draftTime = it },
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.weight(0.8f),
-                    placeholder = { Text("۱۰ دقیقه", fontFamily = YekanBakh) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(Radius.md),
-                    colors = timerFieldColors(),
-                )
+                ) {
+                    BasicTextField(
+                        value = draftTime,
+                        onValueChange = { draftTime = it },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(Radius.md))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = YekanBakh,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        decorationBox = { inner ->
+                            if (draftTime.isEmpty()) {
+                                Text(
+                                    text = "۱۰ دقیقه",
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            inner()
+                        },
+                    )
+                }
                 // «۱۰ دقیقه» parses as text; a bare «45» means seconds — the hint
                 // field must never accept input the parser would silently drop.
                 val secs = durationSeconds(draftTime)
                 val canAdd = !atLimit && secs != null
-                IconButton(
+                IconAction(
                     onClick = {
                         if (secs != null && TimerStore.add(context, draftName, secs * 1000L)) {
                             draftName = defaultName
@@ -321,13 +369,13 @@ private fun TimerRow(
                 else MaterialTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = onToggle) {
+            TextAction(onClick = onToggle) {
                 Text(if (timer.running) "توقف" else "ادامه", fontFamily = YekanBakh)
             }
-            TextButton(onClick = onReset) {
+            TextAction(onClick = onReset) {
                 Text("از نو", fontFamily = YekanBakh)
             }
-            IconButton(onClick = onRemove) {
+            IconAction(onClick = onRemove) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "حذف تایمر",
@@ -352,10 +400,52 @@ private fun durationSeconds(raw: String): Long? {
     return PersianText.toAsciiDigits(text).toLongOrNull()?.takeIf { it > 0 }
 }
 
+/* File-local primitives for M3 controls with no Tahdig* twin. */
 @Composable
-private fun timerFieldColors() = OutlinedTextFieldDefaults.colors(
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-    focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-    focusedContainerColor = MaterialTheme.colorScheme.surface,
-)
+private fun IconAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(Radius.pill),
+        color = Color.Transparent,
+        contentColor = tint,
+        modifier = modifier,
+    ) {
+        Box(
+            modifier = Modifier
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(12.dp),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+    }
+}
+
+@Composable
+private fun TextAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(Radius.md),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}

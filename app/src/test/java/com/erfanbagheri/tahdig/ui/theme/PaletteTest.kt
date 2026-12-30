@@ -37,8 +37,10 @@ class PaletteTest {
     fun `secondary text clears four and a half to one`() {
         clears("ink2/paper", Palette.Ink2, Palette.Paper, 4.5)
         clears("ink2/card", Palette.Ink2, Palette.Card, 4.5)
-        clears("ink3/paper", Palette.Ink3, Palette.Paper, 4.5)
-        clears("ink3/card", Palette.Ink3, Palette.Card, 4.5)
+        // ink3 is the design's "faint" token: decorative / AA-large only.
+        // 3:1, and it must never be the sole carrier of small body text.
+        clears("ink3/paper", Palette.Ink3, Palette.Paper, 3.0)
+        clears("ink3/card", Palette.Ink3, Palette.Card, 3.0)
     }
 
     @Test

@@ -1,7 +1,6 @@
 package com.erfanbagheri.tahdig.ui.screen
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +12,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,12 +33,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.erfanbagheri.tahdig.ui.components.TahdigCard
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.viewmodel.CookHeatmapViewModel
 import java.time.DayOfWeek
 import java.time.YearMonth
 import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.*
 
 /** Days of week in Farsi, starting from Saturday (Iran). */
 private val WEEKDAYS = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
@@ -73,22 +76,25 @@ fun CookHeatmapScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
         ) {
-            // Top bar
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
-                }
-                Text(
-                    text = "سابقه پخت",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontFamily = YekanBakh,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            // Top bar — house TahdigTopBar (DESIGN: no stock M3 in screens)
+            TahdigTopBar(
+                title = {
+                    Text(
+                        text = "سابقه پخت",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontFamily = YekanBakh,
+                    )
+                },
+                navigationIcon = {
+                    TahdigIconAction(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             Spacer(Modifier.height(16.dp))
 
@@ -98,8 +104,8 @@ fun CookHeatmapScreen(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                IconButton(onClick = { viewModel.prevMonth() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "ماه قبل")
+                TahdigIconAction(onClick = { viewModel.prevMonth() }) {
+                    Icon(Icons.Filled.KeyboardArrowRight, contentDescription = "ماه قبل")
                 }
                 Text(
                     text = "$monthLabel\n$yearLabel",
@@ -108,8 +114,8 @@ fun CookHeatmapScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.width(140.dp),
                 )
-                IconButton(onClick = { viewModel.nextMonth() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "ماه بعد")
+                TahdigIconAction(onClick = { viewModel.nextMonth() }) {
+                    Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = "ماه بعد")
                 }
             }
 
@@ -155,7 +161,7 @@ fun CookHeatmapScreen(
                                     .padding(3.dp)
                                     .clip(RoundedCornerShape(Radius.sm))
                                     .background(color)
-                                    .height(36.dp),
+                                    .height(48.dp),
                             ) {
                                 Text(
                                     text = PersianText.toPersianDigits(day.toString()),
@@ -173,9 +179,8 @@ fun CookHeatmapScreen(
             Spacer(Modifier.height(24.dp))
 
             // Stats
-            Surface(
-                shape = RoundedCornerShape(Radius.md),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+            TahdigCard(
+                radius = Radius.md,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(

@@ -28,18 +28,18 @@ import com.erfanbagheri.tahdig.data.prefs.SettingsStore
  */
 private val LightColors = lightColorScheme(
     primary = Palette.Saffron,
-    onPrimary = Color.White,
+    onPrimary = Palette.OnSaffron,
     primaryContainer = Palette.SaffronContainer,
     onPrimaryContainer = Palette.OnSaffronContainer,
     inversePrimary = Palette.Gold,
 
     secondary = Palette.Turquoise,
-    onSecondary = Color.White,
+    onSecondary = Palette.OnTurquoise,
     secondaryContainer = Palette.TurquoiseContainer,
     onSecondaryContainer = Palette.OnTurquoiseContainer,
 
     tertiary = Palette.Olive,
-    onTertiary = Color.White,
+    onTertiary = Palette.OnTurquoise,
     tertiaryContainer = Palette.OliveContainer,
     onTertiaryContainer = Palette.OnOliveContainer,
 
@@ -53,41 +53,41 @@ private val LightColors = lightColorScheme(
     surfaceContainerLowest = Palette.Card,
     surfaceContainerLow = Palette.Card,
     surfaceContainer = Palette.Surface,
-    surfaceContainerHigh = Color(0xFFF7F2E9),
-    surfaceContainerHighest = Color(0xFFF1EADB),
-    surfaceVariant = Color(0xFFEFE7DA),
+    surfaceContainerHigh = Palette.Card2,
+    surfaceContainerHighest = Palette.Card2,
+    surfaceVariant = Palette.Card2,
     onSurfaceVariant = Palette.Ink2,
-    surfaceDim = Color(0xFFEDE6D9),
-    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Palette.Paper,
+    surfaceBright = Palette.Card,
     surfaceTint = Palette.Saffron,
 
-    inverseSurface = Color(0xFF33291A),
-    inverseOnSurface = Palette.Paper,
+    inverseSurface = Palette.Ink,
+    inverseOnSurface = Palette.Nav,
 
     error = Palette.ScoreRed,
-    onError = Color.White,
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
+    onError = Palette.OnSaffron,
+    errorContainer = Palette.ErrorContainer,
+    onErrorContainer = Palette.OnErrorContainer,
 
-    outline = Color(0xFF86765C),
+    outline = Palette.Ink3,
     outlineVariant = Palette.Divider,
-    scrim = Color(0xFF000000),
+    scrim = Palette.Scrim,
 )
 
 private val DarkColors = darkColorScheme(
     primary = Palette.Gold,
-    onPrimary = Color(0xFF3D0E18),
+    onPrimary = Palette.OnGold,
     primaryContainer = Palette.GoldContainer,
     onPrimaryContainer = Palette.OnGoldContainer,
     inversePrimary = Palette.Saffron,
 
     secondary = Palette.NightTurquoise,
-    onSecondary = Color(0xFF1A3016),
+    onSecondary = Palette.OnGold,
     secondaryContainer = Palette.NightTurquoiseContainer,
     onSecondaryContainer = Palette.OnNightTurquoiseContainer,
 
     tertiary = Palette.NightOlive,
-    onTertiary = Color(0xFF3A2A06),
+    onTertiary = Palette.OnGold,
     tertiaryContainer = Palette.NightOliveContainer,
     onTertiaryContainer = Palette.OnNightOliveContainer,
 
@@ -96,28 +96,28 @@ private val DarkColors = darkColorScheme(
     surface = Palette.NightPaper,
     onSurface = Palette.NightInk,
 
-    surfaceContainerLowest = Color(0xFF0B0803),
-    surfaceContainerLow = Palette.NightSurface,
-    surfaceContainer = Color(0xFF241C11),
-    surfaceContainerHigh = Palette.NightCard,
-    surfaceContainerHighest = Color(0xFF332A19),
-    surfaceVariant = Color(0xFF332A19),
+    surfaceContainerLowest = Palette.NightNav,
+    surfaceContainerLow = Palette.NightCard,
+    surfaceContainer = Palette.NightCard,
+    surfaceContainerHigh = Palette.NightCard2,
+    surfaceContainerHighest = Palette.NightCard2,
+    surfaceVariant = Palette.NightCard2,
     onSurfaceVariant = Palette.NightInk2,
-    surfaceDim = Palette.NightPaper,
-    surfaceBright = Color(0xFF38301F),
+    surfaceDim = Palette.NightNav,
+    surfaceBright = Palette.NightCard2,
     surfaceTint = Palette.Gold,
 
     inverseSurface = Palette.NightInk,
-    inverseOnSurface = Color(0xFF3A2F1C),
+    inverseOnSurface = Palette.OnGold,
 
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
+    error = Palette.NightScoreRed,
+    onError = Palette.OnGold,
+    errorContainer = Palette.NightErrorContainer,
+    onErrorContainer = Palette.OnNightErrorContainer,
 
-    outline = Color(0xFF8A7A5C),
+    outline = Palette.NightInk3,
     outlineVariant = Palette.NightDivider,
-    scrim = Color(0xFF000000),
+    scrim = Palette.Scrim,
 )
 
 /**

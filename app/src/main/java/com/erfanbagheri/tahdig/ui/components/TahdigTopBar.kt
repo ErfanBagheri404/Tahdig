@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
@@ -40,18 +41,19 @@ fun TahdigTopBar(
             .fillMaxWidth()
             .statusBarsPadding()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 20.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (navigationIcon != null) {
             navigationIcon()
         } else {
-            Spacer(Modifier.padding(start = 4.dp))
+            Spacer(Modifier)
         }
         Box(
             Modifier
                 .weight(1f)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 8.dp),
         ) {
             ProvideTextStyle(
                 MaterialTheme.typography.titleLarge.copy(

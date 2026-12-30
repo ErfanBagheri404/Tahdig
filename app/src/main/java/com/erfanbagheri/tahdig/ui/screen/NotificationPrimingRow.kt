@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.components.*
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -12,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +24,7 @@ import androidx.core.content.ContextCompat
 import com.erfanbagheri.tahdig.data.prefs.SettingsStore
 import com.erfanbagheri.tahdig.notify.DailyNotifyScheduler
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
+import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
  * Permission priming (#122), shown AFTER the first cook — never on first
@@ -48,6 +50,7 @@ fun NotificationPrimingRow(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Radius.lg),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -65,7 +68,7 @@ fun NotificationPrimingRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.fillMaxWidth()) {
-                TextButton(
+                TahdigTextAction(
                     onClick = {
                         if (Build.VERSION.SDK_INT >= 33) {
                             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -80,7 +83,7 @@ fun NotificationPrimingRow(
                 ) {
                     Text("روشن کن", fontFamily = YekanBakh)
                 }
-                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                TahdigTextAction(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                     Text("بعداً", fontFamily = YekanBakh, textAlign = TextAlign.Center)
                 }
             }

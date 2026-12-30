@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.components.*
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -19,12 +20,9 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,7 +63,7 @@ fun TagsManagerScreen(
             TahdigTopBar(
                 title = { Text("برچسب‌های من", fontFamily = YekanBakh) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    TahdigIconAction(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
                     }
                 },
@@ -98,10 +96,10 @@ fun TagsManagerScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(onClick = { editing = tag; draft = tag.name }) {
+                        TahdigIconAction(onClick = { editing = tag; draft = tag.name }) {
                             Icon(Icons.Default.Edit, contentDescription = "تغییر نام ${tag.name}")
                         }
-                        IconButton(onClick = { deleting = tag }) {
+                        TahdigIconAction(onClick = { deleting = tag }) {
                             Icon(
                                 Icons.Default.Delete,
                                 contentDescription = "حذف برچسب ${tag.name}",
@@ -120,7 +118,7 @@ fun TagsManagerScreen(
             onDismissRequest = { editing = null },
             title = { Text("تغییر نام برچسب", fontFamily = YekanBakh) },
             text = {
-                OutlinedTextField(
+                TahdigField(
                     value = draft,
                     onValueChange = { draft = it },
                     singleLine = true,
@@ -128,13 +126,13 @@ fun TagsManagerScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TahdigTextAction(onClick = {
                     viewModel.renameTag(tag.id, draft)
                     editing = null
                 }) { Text("ذخیره", fontFamily = YekanBakh) }
             },
             dismissButton = {
-                TextButton(onClick = { editing = null }) { Text("انصراف", fontFamily = YekanBakh) }
+                TahdigTextAction(onClick = { editing = null }) { Text("انصراف", fontFamily = YekanBakh) }
             },
         )
     }
@@ -150,13 +148,13 @@ fun TagsManagerScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TahdigTextAction(onClick = {
                     viewModel.deleteTag(tag.id)
                     deleting = null
                 }) { Text("حذف", fontFamily = YekanBakh) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text("انصراف", fontFamily = YekanBakh) }
+                TahdigTextAction(onClick = { deleting = null }) { Text("انصراف", fontFamily = YekanBakh) }
             },
         )
     }

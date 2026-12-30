@@ -1,405 +1,483 @@
 package com.erfanbagheri.tahdig.ui.screen
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.erfanbagheri.tahdig.ui.components.oneA11yStop
+import com.erfanbagheri.tahdig.data.CalendarExport
+import com.erfanbagheri.tahdig.data.local.entity.FoodEntity
+import com.erfanbagheri.tahdig.data.local.entity.MealPlanEntity
+import com.erfanbagheri.tahdig.ui.components.TahdigCard
+import com.erfanbagheri.tahdig.ui.components.TahdigSheet
+import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
+import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.MealPlanViewModel
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.LocalContext
-import com.erfanbagheri.tahdig.data.CalendarExport
+import com.erfanbagheri.tahdig.util.JalaliDate
+import com.erfanbagheri.tahdig.util.NutritionEstimate
 import com.erfanbagheri.tahdig.util.PersianText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import com.erfanbagheri.tahdig.ui.components.TahdigDialog
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.shape.RoundedCornerShape
-import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.*
 
-private val DAYS = listOf("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")
-private val MEALS = listOf("صبحانه", "ناهار", "شام")
+private val DAY_NAMES = listOf(
+    "شنبه", "یکشنبه", "دوشنبه", "سه\u200cشنبه", "چهارشنبه", "پنجشنبه", "جمعه",
+)
+private val JALALI_MONTHS = listOf(
+    "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+    "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
+)
+
+/** ponytail: FoodEntity has no kcal column; reuse the dish estimator for the weekly summary. */
+private fun FoodEntity.planKcal(): Int = NutritionEstimate.estimate(name, tags).calories
+
+private fun jalaliLabel(day: LocalDate): String {
+    val j = JalaliDate.toJalali(day)
+    return PersianText.toPersianDigits(j.day.toDouble()) + " " + JALALI_MONTHS[j.month - 1] +
+        " " + PersianText.toPersianDigits(j.year.toDouble())
+}
+
+private fun exportMessage(message: String, context: android.content.Context) {
+    android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+}
 
 /**
- * #83 — the plan is editable, not just generated.
- *
- * Drag-and-drop needs a library and is hostile to TalkBack, so a long-press
- * opens the same moves as a menu: move to another day, duplicate a day, clear
- * a cell. Zero new deps, and every action is reachable without a finger drag.
- * «تکرار هفتهٔ قبل» sits in the header because it targets the whole week, not
- * one cell.
+ * Weekly plan: seven days × three meals in one horizontally scrolling table.
+ * Tap a cell to pick a dish, long-press to clear it. The old per-day tab flow
+ * lost the week at a glance — all 21 cells now live on one surface.
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MealPlanScreen(
     viewModel: MealPlanViewModel,
     onFoodClick: (Long) -> Unit = {},
     onAddPlanToShopping: () -> Unit = {},
+    onBack: () -> Unit = {},
+    modifier: Modifier = Modifier,
 ) {
-    val currentDay by viewModel.currentDay.collectAsState()
-    val weekStart by viewModel.weekStart.collectAsState()
-    val allPlan by viewModel.observeSlots(weekStart, currentDay).collectAsState()
+    val scheme = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val weekStartEpoch by viewModel.weekStart.collectAsState()
+    val weekStart = LocalDate.ofEpochDay(weekStartEpoch)
+    val plan by viewModel.observeWeek(weekStartEpoch).collectAsState()
+    val allRows by viewModel.week.collectAsState()
     val foods by viewModel.foods.collectAsState()
     val lastAction by viewModel.lastAction.collectAsState()
-    val pickerSlotState = remember { mutableStateOf<String?>(null) }
-    val pickerSlot = pickerSlotState.value
-    // Which cell's menu is open, and which cell is mid-move.
-    val menuSlotState = remember { mutableStateOf<String?>(null) }
-    val moveFromState = remember { mutableStateOf<String?>(null) }
-    // Reorder inside the day: swap this cell with another meal's cell.
-    val reorderFromState = remember { mutableStateOf<String?>(null) }
+    val meals = MealPlanViewModel.MEALS
+    var pickerSlot by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var autoFill by remember { mutableStateOf(false) }
 
-    // #84: export the whole plan to the device calendar. WRITE_CALENDAR is
-    // asked HERE, on the first export — never on the first screen.
-    val context = LocalContext.current
-    val week by viewModel.week.collectAsState()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-
-    fun exportMessage(ctx: android.content.Context, msg: String) {
-        android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show()
-    }
-    suspend fun runExport(
-        ctx: android.content.Context,
-        vm: MealPlanViewModel,
-        plan: List<com.erfanbagheri.tahdig.data.local.entity.MealPlanEntity>,
-    ) {
-        val foodMap = vm.foods.value.associateBy { it.id }
-        val items = plan.mapNotNull { row ->
+    suspend fun runExport(rows: List<MealPlanEntity>) {
+        val foodMap = foods.associateBy { it.id }
+        val items = rows.mapNotNull { row ->
             foodMap[row.foodId]?.let { CalendarExport.Item(row.dayIndex, row.mealSlot, it.name) }
         }
         if (items.isEmpty()) {
-            exportMessage(ctx, "اول برای چند وعده غذا انتخاب کن.")
+            exportMessage("اول برای چند وعده غذا انتخاب کن.", context)
             return
         }
-        val outcome = withContext(Dispatchers.IO) { CalendarExport.exportWeek(ctx, items) }
+        val outcome = withContext(Dispatchers.IO) { CalendarExport.exportWeek(context, items) }
         exportMessage(
-            ctx,
             when (outcome) {
                 is CalendarExport.Outcome.Done ->
-                    "${PersianText.toPersianDigits(outcome.written)} وعده در تقویم ثبت شد"
+                    PersianText.toPersianDigits(outcome.written.toDouble()) + " وعده در تقویم ثبت شد"
                 CalendarExport.Outcome.NoPermission ->
                     "اجازهٔ تقویم داده نشد — از تنظیمات گوشی می‌توانی بدهی."
                 is CalendarExport.Outcome.Failed -> outcome.reason
-            }
+            },
+            context,
         )
     }
-    val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
     ) { granted ->
-        if (granted.values.any { it }) scope.launch { runExport(context, viewModel, week) }
+        if (granted.values.any { it }) scope.launch { runExport(allRows) }
         else exportMessage(
-            context,
             "برای نوشتن در تقویم باید اجازهٔ دسترسی بدهی — از تنظیمات گوشی می‌شود دوباره پرسید.",
+            context,
         )
     }
     fun requestExport() {
-        if (CalendarExport.hasPermission(context)) {
-            scope.launch { runExport(context, viewModel, week) }
-        } else {
-            permissionLauncher.launch(
-                arrayOf(
-                    android.Manifest.permission.READ_CALENDAR,
-                    android.Manifest.permission.WRITE_CALENDAR,
-                )
-            )
-        }
+        if (CalendarExport.hasPermission(context)) scope.launch { runExport(allRows) }
+        else permissionLauncher.launch(
+            arrayOf(android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR),
+        )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-    ) {
-        Spacer(Modifier.height(48.dp))
-        Text(
-            text = "برنامه غذایی هفتگی",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            fontFamily = YekanBakh,
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        // Which week this grid IS. Without this the «تکرار هفتهٔ قبل» button has
-        // no visible referent — "last week" of what?
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { viewModel.stepWeek(-1) }) {
-                Text("هفتهٔ قبل", fontFamily = YekanBakh)
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TahdigTopBar(
+                title = { Text("برنامهٔ غذایی هفتگی", fontFamily = YekanBakh) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            TahdigTextAction(onClick = onAddPlanToShopping, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("افزودن به لیست خرید", fontFamily = YekanBakh)
             }
-            val anchor = LocalDate.ofEpochDay(weekStart)
-            Text(
-                text = PersianText.toPersianDigits(anchor.dayOfMonth.toString()) +
-                    " " + FARSIC_MONTHS[anchor.monthValue - 1],
-                style = MaterialTheme.typography.labelLarge,
-                fontFamily = YekanBakh,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            TextButton(onClick = { viewModel.stepWeek(1) }) {
-                Text("هفتهٔ بعد", fontFamily = YekanBakh)
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row {
+                    IconButton(onClick = { viewModel.stepWeek(-1) }) {
+                        Icon(Icons.Default.ChevronRight, contentDescription = "هفتهٔ قبل")
+                    }
+                    IconButton(onClick = { viewModel.stepWeek(1) }) {
+                        Icon(Icons.Default.ChevronLeft, contentDescription = "هفتهٔ بعد")
+                    }
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "هفتهٔ جاری",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = YekanBakh,
+                        color = scheme.onSurface,
+                    )
+                    Text(
+                        jalaliLabel(weekStart) + " – " + jalaliLabel(weekStart.plusDays(6)),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = YekanBakh,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
             }
-        }
+            Spacer(Modifier.height(10.dp))
 
-        TextButton(
-            onClick = onAddPlanToShopping,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.List,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text("افزودن کل هفته به لیست خرید", fontFamily = YekanBakh)
-        }
-
-        // #84: same week, one tap, into the device calendar. Permission is
-        // asked here on first use — with a Farsi reason, never a silent no-op.
-        TextButton(
-            onClick = { requestExport() },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(
-                Icons.Default.DateRange,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text("افزودن کل هفته به تقویم گوشی", fontFamily = YekanBakh)
-        }
-
-        // #83: «تکرار هفتهٔ قبل» fills empty slots from last week — it never
-        // overwrites a planned dish.
-        TextButton(
-            onClick = { viewModel.repeatLastWeek() },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text("تکرار هفتهٔ قبل", fontFamily = YekanBakh)
-        }
-
-        // The count is the honest answer: "copied" with nothing copied is a lie.
-        lastAction?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.labelSmall,
-                fontFamily = YekanBakh,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        // Day tabs
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            DAYS.forEachIndexed { i, day ->
+            // Auto-fill fills only EMPTY cells, reusing the existing repeat-last-week edit.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(scheme.surfaceContainerLow, RoundedCornerShape(Radius.md))
+                    .border(1.dp, scheme.outlineVariant, RoundedCornerShape(Radius.md))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 Text(
-                    text = day,
+                    "تکمیل خودکار",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontFamily = YekanBakh,
+                    color = scheme.onSurface,
+                )
+                TahdigSwitch(
+                    checked = autoFill,
+                    onCheckedChange = { on ->
+                        autoFill = on
+                        if (on) viewModel.repeatLastWeek()
+                    },
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+
+            // Weekly summary derived from live cells — every swap updates it.
+            val foodById = foods.associateBy { it.id }
+            val filled = plan.count { foodById.containsKey(it.foodId) }
+            val kcal = plan.sumOf { row -> foodById[row.foodId]?.planKcal() ?: 0 }
+            val unique = plan.map { it.foodId }.distinct().count { foodById.containsKey(it) }
+            val avg = if (filled == 0) 0 else kcal / filled
+            TahdigCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(
+                        "خلاصهٔ هفته",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = YekanBakh,
+                        color = scheme.onSurface,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        SummaryStat("کالری در وعده", PersianText.toPersianDigits(avg.toDouble()))
+                        SummaryStat("مجموع کالری", PersianText.toPersianDigits(kcal.toDouble()))
+                        SummaryStat("غذاهای مختلف", PersianText.toPersianDigits(unique.toDouble()))
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+
+            // One horizontal-scroll container keeps the four label/cell rows aligned.
+            val cellWidth = 104.dp
+            val labelWidth = 72.dp
+            Column(Modifier.horizontalScroll(rememberScrollState())) {
+                Row {
+                    Box(Modifier.width(labelWidth).height(36.dp))
+                    DAY_NAMES.forEachIndexed { index, name ->
+                        val isToday = weekStart.plusDays(index.toLong()) == LocalDate.now()
+                        Box(
+                            modifier = Modifier
+                                .width(cellWidth)
+                                .height(36.dp)
+                                .padding(horizontal = 2.dp)
+                                .background(
+                                    if (isToday) scheme.primaryContainer else Color.Transparent,
+                                    RoundedCornerShape(Radius.sm),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                name,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontFamily = YekanBakh,
+                                color = if (isToday) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                meals.forEach { meal ->
+                    Row(Modifier.height(IntrinsicSize.Min)) {
+                        Box(
+                            modifier = Modifier
+                                .width(labelWidth)
+                                .heightIn(min = 82.dp)
+                                .padding(vertical = 2.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                meal,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontFamily = YekanBakh,
+                                color = scheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        DAY_NAMES.forEachIndexed { day, _ ->
+                            val row = plan.firstOrNull { it.dayIndex == day && it.mealSlot == meal }
+                            val food = row?.let { foodById[it.foodId] }
+                            MealCell(
+                                food = food,
+                                isToday = weekStart.plusDays(day.toLong()) == LocalDate.now(),
+                                width = cellWidth,
+                                onClick = { pickerSlot = day to meal },
+                                onClear = { viewModel.clearFood(day, meal) },
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "برای جایگزینی، روی خانه بزنید. برای پاک کردن، انگشتتان را روی خانه نگه دارید.",
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = YekanBakh,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(10.dp))
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                TahdigTextAction(onClick = { viewModel.repeatLastWeek() }) {
+                    Text("تکرار هفتهٔ قبل", fontFamily = YekanBakh)
+                }
+                TahdigTextAction(onClick = { requestExport() }) {
+                    Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("افزودن به تقویم", fontFamily = YekanBakh)
+                }
+            }
+            lastAction?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    it,
                     style = MaterialTheme.typography.labelSmall,
                     fontFamily = YekanBakh,
-                    color = if (i == currentDay) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .clickable { viewModel.setDay(i) }
-                        // #129: the selected day said nothing about being
-                        // selected — colour was the only signal.
-                        .semantics(mergeDescendants = true) {
-                            contentDescription = day +
-                                if (i == currentDay) "، روز انتخاب‌شده" else ""
-                        }
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
                 )
             }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(MEALS, key = { it }) { meal ->
-                val plan = allPlan.find { it.dayIndex == currentDay && it.mealSlot == meal }
-                val foodName = plan?.let { p -> foods.find { it.id == p.foodId }?.name }
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Radius.lg),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = {
-                                        if (foodName != null) onFoodClick(plan!!.foodId)
-                                        else pickerSlotState.value = meal
-                                    },
-                                    onLongClick = { menuSlotState.value = meal },
-                                    onLongClickLabel = "کارهای $meal",
-                                )
-                                // #129: slot + chosen dish were two stops; the
-                                // pair is one decision.
-                                .oneA11yStop("$meal، ${foodName ?: "انتخاب کنید"}"),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = meal,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontFamily = YekanBakh,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(16.dp),
-                            )
-                            Text(
-                                text = foodName ?: "انتخاب کنید",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontFamily = YekanBakh,
-                                color = if (foodName != null) MaterialTheme.colorScheme.onBackground
-                                else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(end = 16.dp),
-                            )
-                        }
-                        // Editing is a menu, not a drag: TalkBack can open it and
-                        // every action is a labelled row.
-                        DropdownMenu(
-                            expanded = menuSlotState.value == meal,
-                            onDismissRequest = { menuSlotState.value = null },
-                        ) {
-                            if (plan != null) {
-                                DropdownMenuItem(
-                                    text = { Text("انتقال به روز…", fontFamily = YekanBakh) },
-                                    onClick = {
-                                        moveFromState.value = meal
-                                        menuSlotState.value = null
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("جابه‌جایی با خانهٔ دیگر…", fontFamily = YekanBakh) },
-                                    onClick = {
-                                        reorderFromState.value = meal
-                                        menuSlotState.value = null
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("تکرار روز", fontFamily = YekanBakh) },
-                                    onClick = {
-                                        viewModel.duplicateDay(currentDay)
-                                        menuSlotState.value = null
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("پاک کردن خانه", fontFamily = YekanBakh) },
-                                    onClick = {
-                                        viewModel.clearFood(currentDay, meal)
-                                        menuSlotState.value = null
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            Spacer(Modifier.height(80.dp))
         }
     }
 
-    // Move target: which day this dish lands on.
-    moveFromState.value?.let { fromMeal ->
-        TahdigDialog(
-            onDismissRequest = { moveFromState.value = null },
-            title = { Text("انتقال $fromMeal به کدام روز؟", fontFamily = YekanBakh) },
-            text = {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(DAYS.withIndex().toList(), key = { it.index }) { (i, day) ->
-                        Text(
-                            text = day,
-                            fontFamily = YekanBakh,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.moveSlot(currentDay, fromMeal, i, fromMeal)
-                                    moveFromState.value = null
-                                }
-                                .padding(12.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { moveFromState.value = null }) {
-                    Text("لغو", fontFamily = YekanBakh)
-                }
-            },
-        )
-    }
-
-    // Food picker dialog
-    pickerSlot?.let { slot ->
-        TahdigDialog(
-            onDismissRequest = { pickerSlotState.value = null },
-            title = { Text("انتخاب غذا برای $slot", fontFamily = YekanBakh) },
-            text = {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(foods, key = { it.id }) { food ->
-                        Text(
-                            text = food.name,
-                            fontFamily = YekanBakh,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.assignFood(currentDay, slot, food.id)
-                                    pickerSlotState.value = null
-                                }
-                                .padding(12.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { pickerSlotState.value = null }) {
-                    Text("لغو", fontFamily = YekanBakh)
-                }
+    pickerSlot?.let { (day, meal) ->
+        TahdigFoodPicker(
+            foods = foods,
+            title = "انتخاب غذا — " + DAY_NAMES[day] + "، " + meal,
+            onDismiss = { pickerSlot = null },
+            onPick = { food ->
+                viewModel.assignFood(day, meal, food.id)
+                pickerSlot = null
             },
         )
     }
 }
 
-private val FARSIC_MONTHS = listOf(
-    "فروردین", "اردیبهشت", "خرداد", "تیر",
-    "مرداد", "شهریور", "مهر", "آبان",
-    "آذر", "دی", "بهمن", "اسفند",
-)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TahdigFoodPicker(
+    foods: List<FoodEntity>,
+    title: String,
+    onDismiss: () -> Unit,
+    onPick: (FoodEntity) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    TahdigSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxSize().padding(bottom = 24.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontFamily = YekanBakh,
+                color = scheme.onSurface,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                textAlign = TextAlign.Center,
+            )
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                foods.forEach { food ->
+                    Text(
+                        food.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontFamily = YekanBakh,
+                        color = scheme.onSurface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(food) }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryStat(label: String, value: String) {
+    val scheme = MaterialTheme.colorScheme
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineSmall,
+            fontFamily = YekanBakh,
+            color = scheme.primary,
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = YekanBakh,
+            color = scheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MealCell(
+    food: FoodEntity?,
+    isToday: Boolean,
+    width: Dp,
+    onClick: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(Radius.sm)
+    Box(
+        modifier = Modifier
+            .width(width)
+            .heightIn(min = 82.dp)
+            .padding(2.dp)
+            .border(
+                width = if (isToday) 2.dp else 1.dp,
+                color = if (isToday) scheme.primary else scheme.outlineVariant,
+                shape = shape,
+            )
+            .background(scheme.surfaceContainerLow, shape)
+            .combinedClickable(onClick = onClick, onLongClick = onClear)
+            .padding(8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = food?.name ?: "معده خالی",
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = YekanBakh,
+                color = if (food == null) scheme.onSurfaceVariant else scheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (food != null) {
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    PersianText.toPersianDigits(food.planKcal().toDouble()) + " کالری",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = YekanBakh,
+                    color = scheme.primary,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}

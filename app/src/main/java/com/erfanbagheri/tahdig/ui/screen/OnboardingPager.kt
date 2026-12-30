@@ -1,6 +1,8 @@
 package com.erfanbagheri.tahdig.ui.screen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,13 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.erfanbagheri.tahdig.data.local.TahdigDatabase
 import com.erfanbagheri.tahdig.data.local.entity.FoodEntity
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
@@ -38,20 +37,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.erfanbagheri.tahdig.ui.theme.ShimmerBox
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.ShoppingCart
-import androidx.compose.material.icons.filled.SoupKitchen
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import com.erfanbagheri.tahdig.ui.components.DishPhoto
+import com.erfanbagheri.tahdig.ui.theme.Radius
+import com.erfanbagheri.tahdig.ui.components.*
 
-private data class Page(val icon: ImageVector, val title: String, val body: String)
+private data class Page(val title: String, val body: String)
 
 private val pages = listOf(
-    Page(Icons.Filled.Restaurant, "به طاق دیگ خوش آمدید!", "غذای امروزت رو با یک کلیک پیدا کن"),
-    Page(Icons.Filled.Star, "امتیاز بده", "غذاها رو امتیازدهی کن تا هر بار بهترین انتخاب رو ببینی"),
-    Page(Icons.Filled.ShoppingCart, "لیست خرید", "مواد لازم هر غذا رو مستقیم به لیست خریدت اضافه کن"),
+    Page("به طاق دیگ خوش آمدید!", "غذای امروزت رو با یک کلیک پیدا کن"),
+    Page("امتیاز بده", "غذاها رو امتیازدهی کن تا هر بار بهترین انتخاب رو ببینی"),
+    Page("لیست خرید", "مواد لازم هر غذا رو مستقیم به لیست خریدت اضافه کن"),
 )
 
 /**
@@ -98,13 +96,6 @@ private fun FirstDishHandoff(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = Icons.Filled.SoupKitchen,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(60.dp),
-        )
-        Spacer(Modifier.height(16.dp))
         Text(
             text = "اولین غذات رو انتخاب کن",
             style = MaterialTheme.typography.headlineSmall,
@@ -124,12 +115,22 @@ private fun FirstDishHandoff(
         Spacer(Modifier.height(20.dp))
         val current = dish
         if (current != null) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                modifier = Modifier.fillMaxWidth(),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Radius.md))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(Radius.md),
             ) {
-                Column(Modifier.padding(16.dp)) {
+                Column {
+                    DishPhoto(
+                        imageUrl = current.imageUrl,
+                        categoryId = current.categoryId,
+                        modifier = Modifier.fillMaxWidth(),
+                        height = 160.dp,
+                        cornerRadius = Radius.sm,
+                    )
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         text = "نمونه",
                         style = MaterialTheme.typography.labelSmall,
@@ -147,10 +148,10 @@ private fun FirstDishHandoff(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Button(onClick = { onPick(current.id) }, modifier = Modifier.fillMaxWidth()) {
+            TahdigPrimaryAction(onClick = { onPick(current.id) }, modifier = Modifier.fillMaxWidth()) {
                 Text("همین رو باز کن", style = MaterialTheme.typography.titleMedium, fontFamily = YekanBakh)
             }
-            TextButton(onClick = { variation++ }) {
+            TahdigTextAction(onClick = { variation++ }) {
                 Text("یه نمونه دیگه", fontFamily = YekanBakh)
             }
         } else {
@@ -158,7 +159,7 @@ private fun FirstDishHandoff(
             ShimmerBox(Modifier.size(48.dp))
         }
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = onSkip) {
+        TahdigTextAction(onClick = onSkip) {
             Text("خودم انتخاب می‌کنم", fontFamily = YekanBakh)
         }
     }
@@ -173,6 +174,15 @@ fun OnboardingPager(
     // One extra stop after the brochure pages: the seeded first-dish handoff.
     val pagerState = rememberPagerState(pageCount = { TOTAL_PAGES })
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val db = remember { TahdigDatabase.getInstance(context) }
+    var heroes by remember { mutableStateOf(emptyList<FoodEntity>()) }
+
+    LaunchedEffect(Unit) {
+        heroes = withContext(Dispatchers.IO) {
+            db.foodDao().byIds((0 until BROCHURE_PAGES).map { FirstRun.samplePick(it) })
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -203,56 +213,69 @@ fun OnboardingPager(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(
-                    imageVector = p.icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(72.dp),
-                )
-                Spacer(Modifier.height(24.dp))
                 Text(
                     text = p.title,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineMedium,
                     fontFamily = YekanBakh,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = p.body,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontFamily = YekanBakh,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+                Spacer(Modifier.height(24.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(Radius.lg)),
+                ) {
+                    val hero = heroes.getOrNull(page)
+                    if (hero != null) {
+                        DishPhoto(
+                            imageUrl = hero.imageUrl,
+                            categoryId = hero.categoryId,
+                            modifier = Modifier.fillMaxSize(),
+                            height = 220.dp,
+                            cornerRadius = 0.dp,
+                        )
+                    } else {
+                        ShimmerBox(Modifier.fillMaxSize())
+                    }
+                }
             }
         }
 
-        // Dot indicators
+        // Dot indicators — pills, active one stretches (design ref).
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.padding(vertical = 16.dp),
         ) {
             repeat(TOTAL_PAGES) { i ->
-                Surface(
-                    shape = MaterialTheme.shapes.extraSmall,
-                    color = if (i == pagerState.currentPage)
-                        MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.surfaceVariant,
+                val active = i == pagerState.currentPage
+                Box(
                     modifier = Modifier
-                        .height(8.dp)
-                        .let { m ->
-                            if (i == pagerState.currentPage) m.weight(2f) else m.weight(1f)
-                        },
-                ) {}
+                        .height(6.dp)
+                        .width(if (active) 24.dp else 6.dp)
+                        .clip(RoundedCornerShape(Radius.pill))
+                        .background(
+                            if (active) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.surfaceVariant,
+                        ),
+                )
             }
         }
 
         // Next / Done button — hidden on the picker stop (#92): that page ships
         // its own primary button, and showing both would put two stacked
         // "advance" buttons under the same chips.
-        if (pagerState.currentPage != TASTE_PICKER_PAGE) Button(
+        if (pagerState.currentPage != TASTE_PICKER_PAGE) TahdigPrimaryAction(
             onClick = {
                 if (pagerState.currentPage < TOTAL_PAGES - 1)
                     scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }

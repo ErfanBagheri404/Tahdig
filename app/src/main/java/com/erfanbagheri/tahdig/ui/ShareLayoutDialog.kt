@@ -7,14 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.util.ShareLayout
 import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigSecondaryAction
+import com.erfanbagheri.tahdig.ui.components.TahdigTextAction
 
 /**
  * Which card do you want to send? (#132)
@@ -34,7 +34,7 @@ fun ShareLayoutDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ShareLayout.entries.forEach { layout ->
-                    OutlinedButton(
+                    TahdigSecondaryAction(
                         onClick = { onPick(layout) },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -46,7 +46,7 @@ fun ShareLayoutDialog(
         confirmButton = {},
         dismissButton = {
             Row {
-                TextButton(onClick = onDismiss) { Text("انصراف") }
+                TahdigTextAction(onClick = onDismiss) { Text("انصراف") }
             }
         },
     )

@@ -16,15 +16,21 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,11 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import com.erfanbagheri.tahdig.ui.theme.Radius
 
 /**
@@ -63,6 +72,30 @@ import com.erfanbagheri.tahdig.ui.theme.Radius
  * or a row, NOT to a Material button: those already ripple, and both
  * together reads as a bug.
  */
+/**
+ * A tap surface with the house feel: no ripple, a spring press scale.
+ *
+ * The raw `.clickable()` is the one thing that makes a polished screen
+ * feel stock — Material's ripple is a circle that fades out on a timer,
+ * while a scale follows the finger and gives it back. Use this on rows,
+ * tiles and whole-card targets; buttons already get it via Tahdig*.
+ */
+@Composable
+fun Modifier.tapScale(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    role: Role? = Role.Button,
+): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    return this.clickable(
+        interactionSource = interaction,
+        indication = null,
+        enabled = enabled,
+        role = role,
+        onClick = onClick,
+    ).pressScale(interaction)
+}
+
 @Composable
 fun Modifier.pressScale(
     interactionSource: InteractionSource,
@@ -76,6 +109,46 @@ fun Modifier.pressScale(
         label = "pressScale",
     )
     return this.graphicsLayer { scaleX = scale; scaleY = scale }
+}
+
+/**
+ * A destination entering the stack - the navigation-level counterpart of
+ * [AnimatedEnter]. The hand-rolled nav composes one screen at a time, so
+ * there is no outgoing screen to slide away: the new one travels in from
+ * the leading edge (where a back gesture comes from, so it reads as a push
+ * in both directions) and lands over the base colour. Clipped, because the
+ * slide starts outside the screen's bounds. Under reduced motion the swap
+ * is instant, like [ContentSwap].
+ */
+@Composable
+fun ScreenEnter(
+    key: Any,
+    modifier: Modifier = Modifier,
+    /** Tab switches crossfade in place; pushes still travel in from the edge. */
+    swap: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    if (LocalReduceMotion.current) {
+        content()
+        return
+    }
+    val from = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else -1f
+    key(key) {
+        var visible by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { visible = true }
+        AnimatedVisibility(
+            visible = visible,
+            modifier = modifier.clipToBounds(),
+            enter = if (swap) {
+                fadeIn(Motion.fade()) + scaleIn(Motion.snappy(), initialScale = 0.985f)
+            } else {
+                fadeIn(Motion.fade()) +
+                    slideInHorizontally(Motion.travel()) { width -> (width * 0.18f * from).toInt() }
+            },
+        ) {
+            content()
+        }
+    }
 }
 
 /**

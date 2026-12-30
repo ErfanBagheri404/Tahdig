@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +27,7 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.util.WaterMath
 import java.time.LocalDate
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * Home water card (#115): a glass stepper, today's total against the target,
@@ -73,7 +73,7 @@ fun WaterCard(
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WaterMath.STEP_MULTIPLIERS.forEach { mult ->
-                TextButton(onClick = { onAdd(mult) }) {
+                TahdigTextAction(onClick = { onAdd(mult) }) {
                     Text(
                         text = "+${PersianText.toPersianDigits(WaterMath.stepMl(glassSizeMl, mult))}",
                         fontFamily = YekanBakh,

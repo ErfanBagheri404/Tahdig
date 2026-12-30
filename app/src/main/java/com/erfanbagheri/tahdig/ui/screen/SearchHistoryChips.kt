@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.FirstRun
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * Recent searches, falling back to bundled starter chips on a fresh install
@@ -60,7 +60,7 @@ fun SearchHistoryChips(
             // No clear button for the bundled starters — there is nothing
             // user-owned to clear, and the button would be a lie.
             if (!showingStarters) {
-                IconButton(onClick = onClear, modifier = Modifier.size(24.dp).minTouchTarget()) {
+                TahdigIconAction(onClick = onClear, modifier = Modifier.size(24.dp).minTouchTarget()) {
                     Text(
                         text = "پاک کردن",
                         style = MaterialTheme.typography.labelSmall,

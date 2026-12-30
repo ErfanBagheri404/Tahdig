@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.erfanbagheri.tahdig.data.local.TahdigDatabase
 import com.erfanbagheri.tahdig.data.local.entity.CategoryEntity
 import com.erfanbagheri.tahdig.data.local.entity.FoodEntity
+import com.erfanbagheri.tahdig.data.local.entity.FavoriteEntity
 import com.erfanbagheri.tahdig.data.prefs.SettingsStore
 import com.erfanbagheri.tahdig.ui.screen.NutritionLabelData
 import com.erfanbagheri.tahdig.util.AllergenDetector
@@ -44,6 +45,7 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     private val foodDao = db.foodDao()
     private val categoryDao = db.categoryDao()
     private val ratingDao = db.ratingDao()
+    private val favoriteDao = db.favoriteDao()
 
     /** Filter state persists across restarts (acceptance for #86). */
     private val filterPrefs = app.getSharedPreferences("tahdig_search_filters", 0)
@@ -333,6 +335,18 @@ class SearchViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Clear every active filter at once — the other half of no-match recovery. */
+    /** Real favorites, observed so result hearts stay in sync with the rest of the app. */
+    val favoriteIds: StateFlow<Set<Long>> = favoriteDao.observeAll()
+        .map { rows -> rows.filter { !it.isBlocked }.map { it.foodId }.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    fun onFavoriteToggle(foodId: Long) {
+        viewModelScope.launch {
+            if (favoriteIds.value.contains(foodId)) favoriteDao.deleteByFoodId(foodId)
+            else favoriteDao.upsert(FavoriteEntity(foodId = foodId, isBlocked = false))
+        }
+    }
+
     fun clearFilters() {
         _selectedCategoryId.value = null
         _diet.value = null

@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.components.*
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -14,15 +15,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,7 +29,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
@@ -40,6 +36,7 @@ import com.erfanbagheri.tahdig.ui.viewmodel.CollectionViewModel
 import com.erfanbagheri.tahdig.util.CollectionMath
 import kotlinx.coroutines.launch
 import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 
 /**
  * «مجموعه‌ها» (#79): create / rename / delete named groups, one flat row each
@@ -59,25 +56,25 @@ fun CollectionsScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
-                }
-                Text(
-                    text = "مجموعه‌ها",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontFamily = YekanBakh,
-                    modifier = Modifier.weight(1f),
-                )
-                IconButton(onClick = { creating = true }) {
-                    Icon(Icons.Default.Add, contentDescription = "ساخت مجموعه")
-                }
-            }
+            TahdigTopBar(
+                title = {
+                    Text(
+                        text = "مجموعه‌ها",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontFamily = YekanBakh,
+                    )
+                },
+                navigationIcon = {
+                    TahdigIconAction(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                    }
+                },
+                actions = {
+                    TahdigIconAction(onClick = { creating = true }) {
+                        Icon(Icons.Default.Add, contentDescription = "ساخت مجموعه")
+                    }
+                },
+            )
             HorizontalDivider(thickness = LocalHairline.current)
 
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
@@ -102,14 +99,14 @@ fun CollectionsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        IconButton(onClick = { renameTarget = row.id }) {
+                        TahdigIconAction(onClick = { renameTarget = row.id }) {
                             Icon(
                                 Icons.Default.Edit,
                                 contentDescription = "تغییر نام «${row.name}»",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        IconButton(onClick = { deleteTarget = row.id }) {
+                        TahdigIconAction(onClick = { deleteTarget = row.id }) {
                             Icon(
                                 Icons.Default.Delete,
                                 contentDescription = "حذف «${row.name}»",
@@ -157,13 +154,13 @@ fun CollectionsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                TahdigTextAction(onClick = {
                     viewModel.delete(id)
                     deleteTarget = null
                 }) { Text("حذف", fontFamily = YekanBakh) }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) {
+                TahdigTextAction(onClick = { deleteTarget = null }) {
                     Text("انصراف", fontFamily = YekanBakh)
                 }
             },
@@ -180,12 +177,12 @@ internal fun NameDialog(
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var text by remember { mutableStateOf(TextFieldValue(initial)) }
+    var text by remember { mutableStateOf(initial) }
     TahdigDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, fontFamily = YekanBakh) },
         text = {
-            OutlinedTextField(
+            TahdigField(
                 value = text,
                 onValueChange = { text = it },
                 singleLine = true,
@@ -194,12 +191,12 @@ internal fun NameDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text.text) }) {
+            TahdigTextAction(onClick = { onConfirm(text) }) {
                 Text(confirmLabel, fontFamily = YekanBakh)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("انصراف", fontFamily = YekanBakh) }
+            TahdigTextAction(onClick = onDismiss) { Text("انصراف", fontFamily = YekanBakh) }
         },
     )
 }

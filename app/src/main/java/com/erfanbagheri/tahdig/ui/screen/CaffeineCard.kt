@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +26,7 @@ import com.erfanbagheri.tahdig.util.Caffeine
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.components.TahdigProgressBar
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * Home caffeine card (#119): preset chips, today's accumulation against
@@ -87,7 +87,7 @@ fun CaffeineCard(
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Caffeine.PRESETS.forEach { (label, mg) ->
-                TextButton(onClick = { onLogPreset(label, mg) }) {
+                TahdigTextAction(onClick = { onLogPreset(label, mg) }) {
                     Text(
                         text = label + " " + PersianText.toPersianDigits(mg.toDouble()),
                         fontFamily = YekanBakh,
@@ -96,7 +96,7 @@ fun CaffeineCard(
             }
             // A custom hit needs a number, not a dialog: +۵۰ is the common
             // case (half a coffee, a cola) and one tap beats a form.
-            TextButton(onClick = { onLogCustom(50) }) {
+            TahdigTextAction(onClick = { onLogCustom(50) }) {
                 Text(
                     text = "+" + PersianText.toPersianDigits(50.0),
                     fontFamily = YekanBakh,

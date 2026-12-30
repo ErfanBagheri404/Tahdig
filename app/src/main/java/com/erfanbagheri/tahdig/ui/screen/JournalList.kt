@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -113,7 +112,6 @@ internal fun JournalList(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onClick(entry.foodId) }
                     .combinedClickable(
                         onClick = { onClick(entry.foodId) },
                         onLongClick = { menuOpen = true },

@@ -10,6 +10,7 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,9 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.erfanbagheri.tahdig.ui.theme.Radius
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.core.content.ContextCompat
@@ -95,12 +99,18 @@ fun BarcodeCameraPreview(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(24.dp),
             )
-            androidx.compose.material3.TextButton(
-                onClick = { launcher.launch(Manifest.permission.CAMERA) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("اجازه می‌دهم", fontFamily = YekanBakh)
-            }
+            Text(
+                text = "اجازه می‌دهم",
+                fontFamily = YekanBakh,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Radius.md))
+                    .clickable(onClick = { launcher.launch(Manifest.permission.CAMERA) })
+                    .padding(vertical = 12.dp),
+            )
         }
         return
     }

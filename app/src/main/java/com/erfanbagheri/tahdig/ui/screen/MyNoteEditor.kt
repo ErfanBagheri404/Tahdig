@@ -11,11 +11,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Undo
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +29,7 @@ import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.RatingViewModel
 import androidx.compose.runtime.collectAsState
 import kotlinx.coroutines.delay
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * «یادداشت من» — the user's private note on a dish (#134).
@@ -68,14 +66,14 @@ fun MyNoteEditor(
 
     if (editing) {
         Column(modifier = modifier.fillMaxWidth()) {
-            OutlinedTextField(
+            TahdigField(
                 value = draft,
                 onValueChange = { draft = it },
                 label = { Text("یادداشت من", fontFamily = YekanBakh) },
                 placeholder = {
                     Text("مثلاً: با لوبیای قرمز درست می‌شود", style = MaterialTheme.typography.bodyMedium, fontFamily = YekanBakh)
                 },
-                textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(fontFamily = YekanBakh),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = YekanBakh),
                 minLines = 1,
                 maxLines = 4,
                 supportingText = {
@@ -91,7 +89,7 @@ fun MyNoteEditor(
             )
             Spacer(Modifier.height(4.dp))
             Row(modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = {
+                TahdigTextAction(onClick = {
                     viewModel.setNote(foodId, draft)
                     editing = false
                 }) {
@@ -99,7 +97,7 @@ fun MyNoteEditor(
                     Spacer(Modifier.size(4.dp))
                     Text("ذخیره", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh)
                 }
-                TextButton(onClick = {
+                TahdigTextAction(onClick = {
                     draft = ""
                     editing = false
                 }) {
@@ -115,7 +113,7 @@ fun MyNoteEditor(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            TextButton(onClick = {
+            TahdigTextAction(onClick = {
                 draft = saved
                 editing = true
             }) {
@@ -135,7 +133,7 @@ fun MyNoteEditor(
                     modifier = Modifier.weight(1f, fill = true),
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                IconButton(
+                TahdigIconAction(
                     onClick = {
                         lastDeleted = saved
                         viewModel.clearNote(foodId)
@@ -159,7 +157,7 @@ fun MyNoteEditor(
                     fontFamily = YekanBakh,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                TextButton(onClick = { viewModel.setNote(foodId, text) }) {
+                TahdigTextAction(onClick = { viewModel.setNote(foodId, text) }) {
                     Icon(Icons.Default.Undo, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(4.dp))
                     Text("بازگردانی", style = MaterialTheme.typography.bodySmall, fontFamily = YekanBakh)

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.erfanbagheri.tahdig.data.local.TahdigDatabase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,10 +20,8 @@ class CookHeatmapViewModel(app: Application) : AndroidViewModel(app) {
     private val _month = MutableStateFlow(YearMonth.now())
     val month: StateFlow<YearMonth> = _month.asStateFlow()
 
-    /**
-     * Day-of-month → number of meals cooked.
-     * Populated from raw timestamps, grouped by local midnight.
-     */
+    /** Day-of-month → number of meals cooked.
+     * Populated from raw timestamps, grouped by local midnight. */
     private val _counts = MutableStateFlow<Map<Int, Int>>(emptyMap())
     val counts: StateFlow<Map<Int, Int>> = _counts.asStateFlow()
 
@@ -32,6 +31,19 @@ class CookHeatmapViewModel(app: Application) : AndroidViewModel(app) {
     /** Longest streak (consecutive days with ≥1 cook) ending anywhere in history. */
     private val _longestStreak = MutableStateFlow(0)
     val longestStreak: StateFlow<Int> = _longestStreak.asStateFlow()
+
+    /** Day-of-month currently flashing in the grid press flash; 0 = none. */
+    private val _flashDay = MutableStateFlow(0)
+    val flashDay: StateFlow<Int> = _flashDay.asStateFlow()
+
+    /** One-beat press flash on a cell with cooks. Cleared when the beat ends. */
+    fun pressDay(day: Int) {
+        _flashDay.value = day
+        viewModelScope.launch {
+            delay(700)
+            if (_flashDay.value == day) _flashDay.value = 0
+        }
+    }
 
     // Cache: all history timestamps, fetched once per ViewModel lifetime.
     // 543 dishes × typical usage = a few hundred rows, fits in memory easily.

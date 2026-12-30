@@ -19,6 +19,7 @@ import coil3.compose.AsyncImage
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.OffClient
 import com.erfanbagheri.tahdig.util.PersianText
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * The scanned product card (#116): name, per-100g nutrients, allergens and the
@@ -108,11 +109,11 @@ fun OffProductCard(
 
             Spacer(Modifier.height(10.dp))
             Row {
-                androidx.compose.material3.TextButton(onClick = onAddToShopping) {
+                TahdigTextAction(onClick = onAddToShopping) {
                     Text("به سبد خرید", fontFamily = YekanBakh)
                 }
                 Spacer(Modifier.width(8.dp))
-                androidx.compose.material3.TextButton(onClick = onAddToPantry) {
+                TahdigTextAction(onClick = onAddToPantry) {
                     Text("به انبار", fontFamily = YekanBakh)
                 }
             }

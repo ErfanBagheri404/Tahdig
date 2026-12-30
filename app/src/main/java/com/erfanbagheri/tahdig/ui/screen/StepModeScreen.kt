@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.components.*
 
 import android.app.Activity
 import android.content.Context
@@ -27,9 +28,7 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
@@ -37,9 +36,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -68,6 +65,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -94,7 +92,7 @@ import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.components.TahdigDialog
 import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
 import com.erfanbagheri.tahdig.ui.components.TahdigProgressBar
-import androidx.compose.material3.OutlinedButton
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 
 /** Sentence-split shared by composition and the session loader — one definition, no drift. */
 internal fun splitSteps(description: String): List<String> =
@@ -507,61 +505,62 @@ fun StepModeScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                IconButton(onClick = { goBackInMode() }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
-                }
-                Text(
-                    text = foodName,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontFamily = YekanBakh,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-                if (tools.isNotEmpty()) {
+        Column(Modifier.fillMaxSize()) {
+            // House top bar (DESIGN: no hand-rolled headers in screens).
+            TahdigTopBar(
+                title = {
                     Text(
-                        text = com.erfanbagheri.tahdig.ui.components.equipmentCountLabel(
-                            readyTools.size, tools.size,
-                        ),
+                        text = foodName,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    TahdigIconAction(onClick = { goBackInMode() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+                    }
+                },
+                actions = {
+                    if (tools.isNotEmpty()) {
+                        TahdigTextAction(onClick = { showTools = !showTools }) {
+                            Text(
+                                text = com.erfanbagheri.tahdig.ui.components.equipmentCountLabel(
+                                    readyTools.size, tools.size,
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontFamily = YekanBakh,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    // Timer center entry (#95): named countdowns for the other pots.
+                    TahdigIconAction(onClick = { showTimers = true }) {
+                        Icon(
+                            Icons.Default.Timer,
+                            contentDescription = "تایمرها",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    // Keep-awake override (#98): session-scoped switch in the top bar.
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "بیدار",
                         style = MaterialTheme.typography.labelMedium,
                         fontFamily = YekanBakh,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .clickable { showTools = !showTools }
-                            .padding(8.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                // Timer center entry (#95): named countdowns for the other pots.
-                IconButton(onClick = { showTimers = true }) {
-                    Icon(
-                        Icons.Default.Timer,
-                        contentDescription = "تایمرها",
-                        tint = MaterialTheme.colorScheme.primary,
+                    TahdigSwitch(
+                        checked = manualKeepAwake,
+                        onCheckedChange = { manualKeepAwake = it },
                     )
-                }
-                // Keep-awake override (#98): session-scoped switch in the top bar.
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "بیدار",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                TahdigSwitch(
-                    checked = manualKeepAwake,
-                    onCheckedChange = { manualKeepAwake = it },
-                )
-            }
+                },
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
 
             // Persistent hairline strip (#95): every running timer stays visible.
             Spacer(Modifier.height(4.dp))
@@ -583,7 +582,7 @@ fun StepModeScreen(
 
             // Read-only mise-en-place overview (#99): shows prep state, never toggles it.
             if (miseRows.isNotEmpty()) {
-                androidx.compose.material3.TextButton(onClick = { showMise = !showMise }) {
+                TahdigTextAction(onClick = { showMise = !showMise }) {
                     androidx.compose.material3.Text(
                         text = if (showMise) "بستن مواد لازم"
                         else "مواد لازم · " + com.erfanbagheri.tahdig.ui.components.miseCounter(
@@ -740,7 +739,7 @@ fun StepModeScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
+                            TahdigPrimaryAction(
                                 onClick = {
                                     Haptics.tap(view)
                                     running = !running
@@ -751,7 +750,7 @@ fun StepModeScreen(
                             ) {
                                 Text(if (running) "توقف" else "شروع", fontFamily = YekanBakh)
                             }
-                            TextButton(
+                            TahdigTextAction(
                                 onClick = {
                                     remaining = stepDuration.seconds
                                     running = false
@@ -805,7 +804,7 @@ fun StepModeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
+                TahdigPrimaryAction(
                     // Last step finishes (#98) instead of a dead disabled button.
                     onClick = {
                         if (current >= steps.lastIndex) enterDone() else goTo(current + 1)
@@ -823,7 +822,7 @@ fun StepModeScreen(
                         fontFamily = YekanBakh,
                     )
                 }
-                Button(
+                TahdigPrimaryAction(
                     onClick = { goTo(current - 1) },
                     enabled = current > 0,
                 ) {
@@ -844,7 +843,7 @@ fun StepModeScreen(
                     onDismissRequest = { showExitConfirm = false },
                     title = { Text("خروج از حالت پخت؟", fontFamily = YekanBakh) },
                     confirmButton = {
-                        TextButton(onClick = {
+                        TahdigTextAction(onClick = {
                             showExitConfirm = false
                             // Normal exit clears the session; force-stop can't
                             // run this, so «ادامه بده» survives exactly the
@@ -856,7 +855,7 @@ fun StepModeScreen(
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showExitConfirm = false }) {
+                        TahdigTextAction(onClick = { showExitConfirm = false }) {
                             Text("ادامه", fontFamily = YekanBakh)
                         }
                     },
@@ -879,7 +878,7 @@ fun StepModeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(4.dp))
-                androidx.compose.material3.Switch(
+                TahdigSwitch(
                     checked = voiceMasterOn,
                     onCheckedChange = { on ->
                         if (on && !micGranted) {
@@ -907,6 +906,7 @@ fun StepModeScreen(
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     )
                 }
+            }
             }
         }
 
@@ -953,7 +953,7 @@ fun StepModeScreen(
                         // is genuinely a different job, but it is not the
                         // reason this screen opened, so it steps down one
                         // emphasis level instead of fighting for the same one.
-                        Button(
+                        TahdigPrimaryAction(
                             onClick = { cookIt() },
                             modifier = Modifier
                                 .weight(1f)
@@ -961,7 +961,7 @@ fun StepModeScreen(
                         ) {
                             Text("پختم", fontFamily = YekanBakh)
                         }
-                        OutlinedButton(
+                        TahdigSecondaryAction(
                             onClick = { Haptics.tap(view); onRate() },
                             modifier = Modifier
                                 .weight(1f)
@@ -969,7 +969,7 @@ fun StepModeScreen(
                         ) {
                             Text("امتیاز بده", fontFamily = YekanBakh)
                         }
-                        TextButton(onClick = {
+                        TahdigTextAction(onClick = {
                             Haptics.tap(view)
                             food?.let { ShareCard.share(uiContext, it) }
                         }) {

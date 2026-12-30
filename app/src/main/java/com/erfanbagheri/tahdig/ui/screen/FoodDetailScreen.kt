@@ -32,14 +32,12 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -71,8 +69,8 @@ import com.erfanbagheri.tahdig.ui.components.TahdigDialog
 import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 import androidx.compose.material.icons.outlined.StarBorder
 import com.erfanbagheri.tahdig.ui.components.TahdigSkeleton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.FilledTonalButton
+import com.erfanbagheri.tahdig.ui.components.*
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -180,7 +178,7 @@ fun FoodDetailScreen(
             TahdigTopBar(
                 title = { Text(food?.name ?: "", fontFamily = YekanBakh) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    TahdigIconAction(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
                     }
                 },
@@ -190,7 +188,7 @@ fun FoodDetailScreen(
                         // same shape as the share/export actions beside it.
                         if (tagViewModel != null) {
                             var menuOpen by remember { mutableStateOf(false) }
-                            IconButton(onClick = { menuOpen = true }) {
+                            TahdigIconAction(onClick = { menuOpen = true }) {
                                 Icon(
                                     Icons.Default.MoreVert,
                                     contentDescription = "گزینه‌های غذا",
@@ -209,13 +207,13 @@ fun FoodDetailScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = { onShare(food!!) }) {
+                        TahdigIconAction(onClick = { onShare(food!!) }) {
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = "اشتراک‌گذاری",
                             )
                         }
-                        IconButton(onClick = { onExportFile(food!!) }) {
+                        TahdigIconAction(onClick = { onExportFile(food!!) }) {
                             Icon(
                                 imageVector = Icons.Default.Download,
                                 contentDescription = "ذخیرهٔ فایل دستور",
@@ -341,7 +339,7 @@ fun FoodDetailScreen(
                     // Cooking timer
                     if (f.prepTimeMin > 0) {
                         Spacer(Modifier.height(20.dp))
-                        OutlinedButton(
+                        TahdigSecondaryAction(
                             onClick = {
                                 // Toggle: start if idle, else pause/resume — never reset while running.
                                 if (running) {
@@ -378,9 +376,13 @@ fun FoodDetailScreen(
                         ?: com.erfanbagheri.tahdig.util.NutritionEstimate.estimate(f.name, f.tags)
                     // Per-serving recalc (#103): chips reflect the amounts shown.
                     fun scaledCalories(): Int = Math.round(nut.calories * scaleFactor).toInt()
-                    fun scaledGrams(s: String): String = if (scaleFactor == 1.0) s
-                    else s.removeSuffix("g").toDoubleOrNull()
-                        ?.let { "${Math.round(it * scaleFactor)}g" } ?: s
+                    // Persian copy: grams read «۱۲ گرم», never Latin «12g».
+                    fun scaledGrams(s: String): String {
+                        val grams = s.removeSuffix("g").toDoubleOrNull() ?: return s
+                        return com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(
+                            Math.round(grams * scaleFactor).toString(),
+                        ) + " گرم"
+                    }
                     Spacer(Modifier.height(16.dp))
 
                     // Allergen warning band (#112): profile vs this dish's
@@ -509,27 +511,89 @@ fun FoodDetailScreen(
                         Spacer(Modifier.height(16.dp))
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        DetailChip("~${scaledCalories()} کالری")
-                        DetailChip("پروتئین ${scaledGrams(nut.protein)}")
-                        DetailChip("چربی ${scaledGrams(nut.fat)}")
-                        DetailChip("کربوهیدرات ${scaledGrams(nut.carb)}")
-                        // Honesty badge: the user should know which tier this came from.
-                        DetailChip(if (real != null) "واقعی" else "تخمینی")
-                    }
+                    // ── Nutrition (#111): one plate, not five loose chips ─────────
+                    // Header matches «مواد لازم»; the card holds the calorie hero,
+                    // the macro chips and the full label, so the section reads as
+                    // one block on a 390dp phone instead of chip soup.
+                    Spacer(Modifier.height(28.dp))
+                    Text(
+                        text = "ارزش غذایی",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = YekanBakh,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
 
-                    // Full label (#111): macro table with %DV bars plus
-                    // Nutri-Score / NOVA. The badges only appear when the data
-                    // behind them is real — an estimate renders dimmed with no
-                    // grade, never a fabricated letter.
-                    Spacer(Modifier.height(12.dp))
                     val labelData = remember(f.id) {
                         NutritionLabelData.of(f.name, f.tags, f.ingredients)
                     }
-                    NutritionLabelPanel(label = labelData)
+                    com.erfanbagheri.tahdig.ui.components.TahdigCard(
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.Bottom,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "کالری در هر پرس",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontFamily = YekanBakh,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Row(verticalAlignment = Alignment.Bottom) {
+                                        Text(
+                                            text = com.erfanbagheri.tahdig.util.PersianText
+                                                .toPersianDigits(scaledCalories().toString()),
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            fontFamily = YekanBakh,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                        Text(
+                                            text = " کیلوکالری",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontFamily = YekanBakh,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(bottom = 4.dp),
+                                        )
+                                    }
+                                }
+                                // Honesty badge: one place only — the panel header
+                                // repeats the tier, so this is the scannable copy.
+                                DetailChip(if (real != null) "داده واقعی" else "تخمینی")
+                            }
+
+                            Spacer(Modifier.height(12.dp))
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                DetailChip("پروتئین ${scaledGrams(nut.protein)}")
+                                DetailChip("چربی ${scaledGrams(nut.fat)}")
+                                DetailChip("کربوهیدرات ${scaledGrams(nut.carb)}")
+                            }
+
+                            Spacer(Modifier.height(16.dp))
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                            )
+                            Spacer(Modifier.height(16.dp))
+
+                            // Full label (#111): macro table with %DV bars plus
+                            // Nutri-Score / NOVA. The badges only appear when the
+                            // data behind them is real — an estimate renders dimmed
+                            // with no grade, never a fabricated letter.
+                            NutritionLabelPanel(label = labelData)
+                        }
+                    }
 
                     // Personal nutrient caps (#113): pass/warn/fail per active
                     // cap against this dish, only when the user has limits set.
@@ -585,7 +649,7 @@ fun FoodDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            IconButton(onClick = { if (servings > 1) servings-- }) {
+                            TahdigIconAction(onClick = { if (servings > 1) servings-- }) {
                                 Icon(Icons.Default.Remove, contentDescription = "کم کردن")
                             }
                             Text(
@@ -594,7 +658,7 @@ fun FoodDetailScreen(
                                 fontFamily = YekanBakh,
                                 fontWeight = FontWeight.Bold,
                             )
-                            IconButton(onClick = { if (servings < 20) servings++ }) {
+                            TahdigIconAction(onClick = { if (servings < 20) servings++ }) {
                                 Icon(Icons.Default.Add, contentDescription = "زیاد کردن")
                             }
                         }
@@ -648,7 +712,7 @@ fun FoodDetailScreen(
                                 )
                                 // Reset is per dish and only offered once something is checked.
                                 if (miseChecked.isNotEmpty()) {
-                                    TextButton(onClick = { milestoneViewModel?.clear(f.id) }) {
+                                    TahdigTextAction(onClick = { milestoneViewModel?.clear(f.id) }) {
                                         Text("پاک کردن", fontFamily = YekanBakh)
                                     }
                                 }
@@ -688,7 +752,7 @@ fun FoodDetailScreen(
                                 // Adds just the gap, not the whole ingredient list —
                                 // buying what you already have is the thing to avoid.
                                 if (diff.missing.isNotEmpty()) {
-                                    TextButton(onClick = {
+                                    TahdigTextAction(onClick = {
                                         onAddMissing(diff.missing.joinToString("، ") { it.display })
                                     }) {
                                         Text("افزودن کم‌داشته‌ها", fontFamily = YekanBakh)
@@ -711,7 +775,7 @@ fun FoodDetailScreen(
                         if (swaps.isNotEmpty()) {
                             Spacer(Modifier.height(16.dp))
                             var showSubs by remember { mutableStateOf(false) }
-                            TextButton(onClick = { showSubs = !showSubs }) {
+                            TahdigTextAction(onClick = { showSubs = !showSubs }) {
                                 Text(
                                     text = if (showSubs) "بستن جایگزین‌ها" else "جایگزین‌ها را ببین",
                                     fontFamily = YekanBakh,
@@ -743,7 +807,7 @@ fun FoodDetailScreen(
                         // Unit converter (cups/grams/tbsp quick reference)
                         Spacer(Modifier.height(16.dp))
                         var showConverter by remember { mutableStateOf(false) }
-                        TextButton(onClick = { showConverter = !showConverter }) {
+                        TahdigTextAction(onClick = { showConverter = !showConverter }) {
                             Text(
                                 text = if (showConverter) "بستن تبدیل واحد" else "تبدیل واحد",
                                 fontFamily = YekanBakh,
@@ -814,7 +878,7 @@ fun FoodDetailScreen(
                             }
                             Spacer(Modifier.height(12.dp))
                         }
-                        OutlinedButton(
+                        TahdigSecondaryAction(
                             // Same mergeInto path as before (#103): the whole blob is
                             // pre-scaled once, so dedupe sees the scaled quantities.
                             onClick = {
@@ -890,7 +954,7 @@ fun FoodDetailScreen(
                             1.dp, MaterialTheme.colorScheme.outlineVariant,
                         )
                     }
-                    Button(
+                    TahdigPrimaryAction(
                         onClick = { onStartStepMode(f.id) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -918,7 +982,7 @@ fun FoodDetailScreen(
                     }
 
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(
+                    TahdigSecondaryAction(
                         onClick = { tts?.speak(f.ingredients, TextToSpeech.QUEUE_FLUSH, null, "tahdig") },
                         enabled = ttsReady,
                         modifier = Modifier.fillMaxWidth(),
@@ -955,7 +1019,7 @@ fun FoodDetailScreen(
 private fun StarRating(stars: Int, onRate: (Int) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         (1..5).forEach { i ->
-            IconButton(onClick = { onRate(if (stars == i) 0 else i) }) {
+            TahdigIconAction(onClick = { onRate(if (stars == i) 0 else i) }) {
                 Icon(
                     imageVector = if (i <= stars) Icons.Filled.Star else Icons.Filled.StarBorder,
                     contentDescription = "$i ستاره",
@@ -975,7 +1039,7 @@ private fun TimerDialog(show: Boolean, onDismiss: () -> Unit) {
         title = { Text("تایمر تمام شد", fontFamily = YekanBakh) },
         text = { Text("زمان آماده‌سازی به پایان رسید!", fontFamily = YekanBakh) },
         confirmButton = {
-            Button(onClick = onDismiss) { Text("باشه", fontFamily = YekanBakh) }
+            TahdigPrimaryAction(onClick = onDismiss) { Text("باشه", fontFamily = YekanBakh) }
         },
     )
 }
@@ -998,7 +1062,8 @@ private fun DetailChip(label: String) {
         modifier = Modifier
             .background(
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(Radius.sm),
+                // Chips are the one place the shape scale reaches a pill.
+                shape = RoundedCornerShape(Radius.pill),
             )
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )

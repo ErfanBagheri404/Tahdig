@@ -41,6 +41,10 @@ interface MealPlanDao {
     @Query("SELECT * FROM meal_plan WHERE weekStartEpochDay = :weekStartEpochDay ORDER BY dayIndex, mealSlot")
     suspend fun rowsForWeek(weekStartEpochDay: Long): List<MealPlanEntity>
 
+    /** One week's rows, live — the meal-plan screen now shows every day at once. */
+    @Query("SELECT * FROM meal_plan WHERE weekStartEpochDay = :weekStartEpochDay ORDER BY dayIndex, mealSlot")
+    fun observeSlotsForWeek(weekStartEpochDay: Long): Flow<List<MealPlanEntity>>
+
     /** Slot rows for one day of one week. */
     @Query(
         """

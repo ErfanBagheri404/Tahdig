@@ -24,12 +24,12 @@ val Vazirmatn = FontFamily(
 val YekanBakh: FontFamily = Vazirmatn
 
 /**
- * Type scale.
+ * Type scale — design tokens: display 46, h1 28, h2 24, h3 19,
+ * title 16, body 13, meta 12, label 11, micro 10.
  *
- * Persian metrics, not Latin ones: body line-height sits at 1.8–1.9
- * (Latin's 1.5 clips ascenders/descenders and dot stacks), headings at
- * ~1.4, and body is one step larger than Latin convention because
- * Persian reads smaller at equal px.
+ * Line-height: ~1.55 for body (Persian dot stacks need the room),
+ * ~1.35 for headings. Material's intermediate steps are interpolated
+ * from those two anchors, not invented per slot.
  *
  * `letterSpacing` is ZEROED everywhere. Vazirmatn is a connected
  * script: tracking pulls the joins apart and the word stops reading as
@@ -37,19 +37,19 @@ val YekanBakh: FontFamily = Vazirmatn
  * — every one of those is removed, not retuned.
  */
 val TahdigTypography = Typography(
-    displayLarge   = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,  fontSize = 57.sp, lineHeight = 74.sp, letterSpacing = 0.sp),
-    displayMedium  = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,  fontSize = 45.sp, lineHeight = 58.sp, letterSpacing = 0.sp),
-    displaySmall   = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,  fontSize = 36.sp, lineHeight = 48.sp, letterSpacing = 0.sp),
-    headlineLarge  = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,  fontSize = 32.sp, lineHeight = 45.sp, letterSpacing = 0.sp),
-    headlineMedium = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 40.sp, letterSpacing = 0.sp),
-    headlineSmall  = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 34.sp, letterSpacing = 0.sp),
-    titleLarge     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 32.sp, letterSpacing = 0.sp),
+    displayLarge   = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,     fontSize = 46.sp, lineHeight = 62.sp, letterSpacing = 0.sp),
+    displayMedium  = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,     fontSize = 38.sp, lineHeight = 51.sp, letterSpacing = 0.sp),
+    displaySmall   = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,     fontSize = 32.sp, lineHeight = 43.sp, letterSpacing = 0.sp),
+    headlineLarge  = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Bold,     fontSize = 28.sp, lineHeight = 38.sp, letterSpacing = 0.sp),
+    headlineMedium = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 32.sp, letterSpacing = 0.sp),
+    headlineSmall  = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 26.sp, letterSpacing = 0.sp),
+    titleLarge     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
     titleMedium    = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
-    titleSmall     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.sp),
-    bodyLarge      = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 30.sp, letterSpacing = 0.sp),
-    bodyMedium     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 26.sp, letterSpacing = 0.sp),
-    bodySmall      = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
-    labelLarge     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
-    labelMedium    = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
-    labelSmall     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 18.sp, letterSpacing = 0.sp),
+    titleSmall     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Medium,   fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
+    bodyLarge      = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Normal,   fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
+    bodyMedium     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Normal,   fontSize = 13.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
+    bodySmall      = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Normal,   fontSize = 12.sp, lineHeight = 19.sp, letterSpacing = 0.sp),
+    labelLarge     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.sp),
+    labelMedium    = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Medium,   fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.sp),
+    labelSmall     = TextStyle(fontFamily = YekanBakh, fontWeight = FontWeight.Medium,   fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.sp),
 )

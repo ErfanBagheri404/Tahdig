@@ -3,7 +3,6 @@ package com.erfanbagheri.tahdig.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.contentDescription
 import com.erfanbagheri.tahdig.ui.components.minTouchTarget
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +22,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -30,11 +36,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.outlined.Kitchen
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.SwipeToDismissBox
@@ -42,7 +48,6 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.ExperimentalMaterial3Api as ExpM3
 import androidx.compose.runtime.Composable
@@ -52,12 +57,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.data.local.entity.PantryItemEntity
 import com.erfanbagheri.tahdig.util.ExpiryMath
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.components.DishThumb
+import com.erfanbagheri.tahdig.ui.components.EmptyState
+import com.erfanbagheri.tahdig.ui.components.TahdigCard
+import com.erfanbagheri.tahdig.ui.components.TahdigSectionHeader
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.PantryViewModel
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
@@ -92,43 +100,43 @@ fun PantryScreen(
         color = MaterialTheme.colorScheme.background,
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 8.dp, top = 44.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "چی دارم؟",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontFamily = YekanBakh,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Text(
-                        text = "موادی که خونه داری رو بنویس، ببینم چی می‌تونی بپزی",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = YekanBakh,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (items.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.clearAll() }) {
-                        Icon(
-                            Icons.Default.DeleteSweep,
-                            contentDescription = "پاک کردن همه",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            TahdigTopBar(
+                title = {
+                    Column {
+                        Text("چی دارم؟")
+                        Text(
+                            text = "موادی که خونه داری رو بنویس، ببینم چی می‌تونی بپزی",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = YekanBakh,
+                            fontWeight = FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                }
-                TextButton(onClick = onOpenLeftover) {
-                    Text("غذای مونده دارم", fontFamily = YekanBakh)
-                }
-                TextButton(onClick = onBack) {
-                    Text("بازگشت", fontFamily = YekanBakh)
-                }
-            }
+                },
+                navigationIcon = {
+                    IconAction(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "بازگشت",
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                },
+                actions = {
+                    if (items.isNotEmpty()) {
+                        IconAction(onClick = { viewModel.clearAll() }) {
+                            Icon(
+                                Icons.Default.DeleteSweep,
+                                contentDescription = "پاک کردن همه",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    TextAction(onClick = onOpenLeftover) {
+                        Text("غذای مونده دارم", fontFamily = YekanBakh)
+                    }
+                },
+            )
 
             Spacer(Modifier.height(12.dp))
 
@@ -138,28 +146,63 @@ fun PantryScreen(
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = viewModel::onDraftChange,
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("مثلاً: پیاز، برنج، لوبیا", fontFamily = YekanBakh) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { viewModel.addDraft() }),
+                Surface(
                     shape = RoundedCornerShape(Radius.md),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                )
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.weight(1f),
+                ) {
+                    BasicTextField(
+                        value = draft,
+                        onValueChange = viewModel::onDraftChange,
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(Radius.md))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            fontFamily = YekanBakh,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { viewModel.addDraft() }),
+                        decorationBox = { inner ->
+                            if (draft.isEmpty()) {
+                                Text(
+                                    text = "مثلاً: پیاز، برنج، لوبیا",
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            inner()
+                        },
+                    )
+                }
                 Spacer(Modifier.width(8.dp))
-                IconButton(
+                // Pill, not a bare glyph: the one primary action on screen.
+                Surface(
                     onClick = { viewModel.addDraft() },
                     enabled = draft.isNotBlank(),
+                    shape = RoundedCornerShape(Radius.pill),
+                    color = if (draft.isNotBlank()) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (draft.isNotBlank()) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.height(44.dp),
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "افزودن")
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text("افزودن", fontFamily = YekanBakh, style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
 
@@ -180,28 +223,32 @@ fun PantryScreen(
             }
 
             if (items.isEmpty()) {
-                Text(
-                    text = "هنوز چیزی اضافه نکردی",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 48.dp),
+                EmptyState(
+                    icon = Icons.Outlined.Kitchen,
+                    title = "هنوز چیزی اضافه نکردی",
+                    subtitle = "پیاز، برنج، لوبیا… هرچی تو آشپزخونه داری بنویس تا بگم چی می‌تونی بپزی.",
                 )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 20.dp, end = 20.dp, bottom = 24.dp,
                     ),
                 ) {
+                    // One lamp per screen, and its sentence is the data itself.
+                    item {
+                        SuggestionLamp(
+                            topDish = topDish,
+                            expiringName = expiring.firstOrNull()?.item,
+                        )
+                    }
                     // «رو به اتمام» (#106): soonest first, red band under 3 days.
                     if (expiring.isNotEmpty()) {
                         item {
-                            SectionHeader("رو به اتمام (${expiring.size})")
+                            TahdigSectionHeader(
+                                title = "رو به اتمام (${PersianText.toPersianDigits(expiring.size.toString())})",
+                            )
                         }
                         items(expiring, key = { "exp_${it.id}" }) { pantryItem ->
                             ExpiringRow(
@@ -217,7 +264,10 @@ fun PantryScreen(
                     }
                     if (fullMatches.isNotEmpty()) {
                         item {
-                            SectionHeader("می‌تونی همین حالا بپزی (${fullMatches.size})")
+                            TahdigSectionHeader(
+                                title = "می‌تونی همین حالا بپزی (${PersianText.toPersianDigits(fullMatches.size.toString())})",
+                                eyebrow = "موادت کافیه",
+                            )
                         }
                         items(fullMatches, key = { it.food.id }) { dish ->
                             PantryDishRow(
@@ -230,7 +280,9 @@ fun PantryScreen(
                     }
                     if (partialMatches.isNotEmpty()) {
                         item {
-                            SectionHeader("با کمی خرید (${partialMatches.size})")
+                            TahdigSectionHeader(
+                                title = "با کمی خرید (${PersianText.toPersianDigits(partialMatches.size.toString())})",
+                            )
                         }
                         items(partialMatches, key = { it.food.id }) { dish ->
                             PantryDishRow(
@@ -259,23 +311,53 @@ fun PantryScreen(
     }
 }
 
+/**
+ * The screen's single lamp card: the reason these rows exist, in one sentence.
+ * Data-driven on purpose — no fixed pitch, no invented progress.
+ */
 @Composable
-private fun SectionHeader(label: String) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.titleSmall,
-        fontFamily = YekanBakh,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 16.dp, bottom = 6.dp),
-    )
+private fun SuggestionLamp(
+    topDish: com.erfanbagheri.tahdig.ui.viewmodel.CookableDish?,
+    expiringName: String?,
+) {
+    val scheme = MaterialTheme.colorScheme
+    TahdigCard(lamp = true, modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "پیشنهاد امروز",
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = YekanBakh,
+                fontWeight = FontWeight.SemiBold,
+                color = scheme.primary,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = topDish?.let { "با همین مواد، «${it.food.name}» نزدیک‌ترین گزینه‌ست" }
+                    ?: "چند قلم اضافه کن تا بگم چی می‌تونی بپزی",
+                style = MaterialTheme.typography.titleSmall,
+                fontFamily = YekanBakh,
+                fontWeight = FontWeight.Bold,
+                color = scheme.onSurface,
+            )
+            if (expiringName != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "«$expiringName» رو زودتر مصرف کن.",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = YekanBakh,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable
 private fun PantryChip(label: String, onRemove: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(Radius.lg),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(Radius.pill),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -287,7 +369,7 @@ private fun PantryChip(label: String, onRemove: () -> Unit) {
                 fontFamily = YekanBakh,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            IconButton(onClick = onRemove, modifier = Modifier.size(28.dp).minTouchTarget()) {
+            IconAction(onClick = onRemove, modifier = Modifier.size(28.dp).minTouchTarget()) {
                 Icon(
                     Icons.Default.Close,
                     contentDescription = "حذف $label",
@@ -307,22 +389,21 @@ private fun PantryDishRow(
     onClick: () -> Unit,
 ) {
     val food = dish.food
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            // #129: dish + coverage in one stop. Coverage is the reason the row
-            // is on screen, so it is spoken rather than left to the badge glyph.
-            .oneA11yStop(
-                food.name + if (fullyCovered) "، همهٔ مواد را داری" else ""
-            )
-            .padding(vertical = 10.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    val pct = (dish.coverage * 100).toInt()
+    TahdigCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // #129: dish + coverage in one stop. Coverage is the reason the
+                // row is on screen, so it is spoken rather than left to the badge.
+                .oneA11yStop(food.name + if (fullyCovered) "، همهٔ مواد را داری" else "")
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             DishThumb(
                 imageUrl = food.imageUrl,
                 categoryId = food.categoryId,
-                size = 48.dp,
+                size = 56.dp,
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -332,7 +413,6 @@ private fun PantryDishRow(
                     fontFamily = YekanBakh,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                val pct = (dish.coverage * 100).toInt()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = if (fullyCovered) "همه مواد موجوده" else "$pct٪ مواد موجوده",
@@ -340,41 +420,39 @@ private fun PantryDishRow(
                         fontFamily = YekanBakh,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    // AC: the top-ranked dish alone wears this (#106).
-                    if (badge) {
+                    if (food.prepTimeMin > 0) {
                         Spacer(Modifier.width(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(Radius.xs),
-                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
-                        ) {
-                            Text(
-                                text = "قبل از خراب شدن",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontFamily = YekanBakh,
-                                color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                            )
-                        }
+                        Text(
+                            text = "${PersianText.toPersianDigits(food.prepTimeMin)} دقیقه",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = YekanBakh,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                // AC: the top-ranked dish alone wears this (#106).
+                if (badge) {
+                    Spacer(Modifier.height(4.dp))
+                    Surface(
+                        shape = RoundedCornerShape(Radius.xs),
+                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
+                    ) {
+                        Text(
+                            text = "قبل از خراب شدن",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = YekanBakh,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
                     }
                 }
             }
-            if (food.prepTimeMin > 0) {
-                Text(
-                    text = "${com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(food.prepTimeMin)} دقیقه",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.outline,
+            )
         }
-        Spacer(Modifier.height(8.dp))
-        // Hairline separator, per the app's flat list style
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant),
-        )
     }
 }
 
@@ -427,11 +505,10 @@ private fun ExpiringRow(
             }
         },
     ) {
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        TahdigCard(onClick = onTap) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onTap)
                     // #129: item name + expiry were two stops, and the expiry
                     // is the whole reason the row is in the expiry list.
                     .oneA11yStop(
@@ -495,8 +572,8 @@ private fun ExpiryDatePicker(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = {
-                val picked = state.selectedDateMillis ?: return@TextButton
+            TextAction(onClick = {
+                val picked = state.selectedDateMillis ?: return@TextAction
                 // End-of-day local: the chosen date stays "that day" the whole 24h.
                 val endOfDay = java.util.Calendar.getInstance().apply {
                     timeInMillis = picked
@@ -508,7 +585,7 @@ private fun ExpiryDatePicker(
             }) { Text("ثبت", fontFamily = YekanBakh) }
         },
         dismissButton = {
-            TextButton(onClick = { onConfirm(null) }) { Text("بدون تاریخ", fontFamily = YekanBakh) }
+            TextAction(onClick = { onConfirm(null) }) { Text("بدون تاریخ", fontFamily = YekanBakh) }
         },
     ) {
         Column {
@@ -521,5 +598,59 @@ private fun ExpiryDatePicker(
             )
             DatePicker(state = state)
         }
+    }
+}
+
+/*
+ * File-local primitives for the M3 controls with no Tahdig* twin: an icon tap
+ * target and a text action. Same call shape as the widgets they replace so the
+ * swap stays a rename. Token radius, palette colors, no stock M3 widgets.
+ */
+@Composable
+private fun IconAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(Radius.pill),
+        color = Color.Transparent,
+        contentColor = tint,
+        modifier = modifier,
+    ) {
+        Box(
+            modifier = Modifier
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(12.dp),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+    }
+}
+
+@Composable
+private fun TextAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(Radius.md),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
     }
 }

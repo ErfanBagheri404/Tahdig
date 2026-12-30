@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -6,7 +7,6 @@ import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.clickable
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -32,16 +34,17 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.stateDescription
@@ -59,6 +62,8 @@ import com.erfanbagheri.tahdig.util.DifficultyFilter
 import com.erfanbagheri.tahdig.util.SortOrder
 import com.erfanbagheri.tahdig.ui.components.FirstRunTip
 import com.erfanbagheri.tahdig.ui.components.TagSheet
+import com.erfanbagheri.tahdig.ui.components.TahdigChip
+import com.erfanbagheri.tahdig.ui.components.TahdigSheet
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.FirstRun
 import com.erfanbagheri.tahdig.ui.viewmodel.SearchHistory
@@ -72,6 +77,8 @@ import com.erfanbagheri.tahdig.ui.theme.AnimatedEnter
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.PostAdd
 import androidx.compose.foundation.layout.size
+import com.erfanbagheri.tahdig.ui.components.*
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel,
@@ -93,6 +100,9 @@ fun SearchScreen(
     val badge by viewModel.badge.collectAsState()
     val flavors by viewModel.flavors.collectAsState()
     val flavorCount by viewModel.flavorCount.collectAsState()
+    val activeFilterCount by viewModel.activeFilterCount.collectAsState()
+    val favoriteIds by viewModel.favoriteIds.collectAsState()
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     val categories by viewModel.categories.collectAsState()
     val results by viewModel.results.collectAsState()
     // #126: dishes a relaxed query reaches when the strict one returns none.
@@ -132,7 +142,7 @@ fun SearchScreen(
                 val scannerEnabled by com.erfanbagheri.tahdig.data.prefs.SettingsStore
                     .scannerEnabled.collectAsState()
                 if (scannerEnabled) {
-                    androidx.compose.material3.IconButton(onClick = onOpenScanner) {
+                    TahdigIconAction(onClick = onOpenScanner) {
                         Icon(
                             Icons.Default.QrCodeScanner,
                             contentDescription = "اسکنر بارکد",
@@ -144,7 +154,7 @@ fun SearchScreen(
             Spacer(Modifier.height(16.dp))
 
             // Search bar
-            OutlinedTextField(
+            TahdigField(
                 value = query,
                 onValueChange = viewModel::onQueryChange,
                 modifier = Modifier.fillMaxWidth(),
@@ -168,7 +178,7 @@ fun SearchScreen(
                 },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onQueryChange("") }) {
+                        TahdigIconAction(onClick = { viewModel.onQueryChange("") }) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
                                 contentDescription = "پاک کردن",
@@ -178,12 +188,6 @@ fun SearchScreen(
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(Radius.md),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                ),
             )
 
             Spacer(Modifier.height(12.dp))
@@ -192,7 +196,7 @@ fun SearchScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onOpenPantry)
+                    .tapScale(onClick = onOpenPantry)
                     // #129: the 🧺 glyph, the heading and the subcaption were
                     // three stops for one tile; one sentence is enough.
                     .oneA11yStop("چی دارم؟ بگو خونه چی داری، غذا پیشنهاد بده"),
@@ -233,7 +237,7 @@ fun SearchScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onOpenImportHub)
+                    .tapScale(onClick = onOpenImportHub)
                     .oneA11yStop("افزودن دستور؛ بچسبان یا از کارت و ویدیو بگیر"),
                 shape = RoundedCornerShape(Radius.md),
                 color = MaterialTheme.colorScheme.secondaryContainer,
@@ -285,248 +289,287 @@ fun SearchScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // Category filter chips
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                item {
-                    CategoryChip(
-                        label = "همه",
-                        selected = selectedCategoryId == null,
-                        onClick = { viewModel.onCategorySelect(null) },
-                    )
-                }
-                items(categories, key = { it.id }) { cat ->
-                    CategoryChip(
-                        label = cat.name,
-                        selected = selectedCategoryId == cat.id,
-                        onClick = { viewModel.onCategorySelect(cat.id) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            // Dietary filter chips
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                item {
-                    CategoryChip(
-                        label = "رژیمی",
-                        selected = diet == null,
-                        onClick = { viewModel.onDietSelect(null) },
-                    )
-                }
-                items(DietFilter.values().toList()) { d ->
-                    CategoryChip(
-                        label = d.label,
-                        selected = diet == d,
-                        onClick = { viewModel.onDietSelect(d) },
-                    )
-                }
-                // Nutri-Score A-B (#111). Kept in the diet row because it is
-                // the same kind of question — and it only ever keeps dishes
-                // whose grade came from real data.
-                item {
-                    CategoryChip(
-                        label = "نمره A-B",
-                        selected = nutriAb,
-                        onClick = { viewModel.onNutriAbToggle(!nutriAb) },
-                    )
-                }
-                // «در محدوده من» (#113). Only keeps dishes that pass the
-                // user's nutrient caps; estimates drop out because unknown
-                // amounts are not within a limit.
-                item {
-                    CategoryChip(
-                        label = "در محدوده من",
-                        selected = withinCaps,
-                        onClick = { viewModel.onWithinCapsToggle(!withinCaps) },
-                    )
-                }
-                // Threshold badges (#117). One at a time: the filters compose,
-                // but a single badge row keeps the chips readable and the
-                // empty-result case obvious.
-                items(MicroNutrients.Badge.entries.toList()) { b ->
-                    CategoryChip(
-                        label = b.label,
-                        selected = badge == b,
-                        onClick = { viewModel.onBadgeSelect(if (badge == b) null else b) },
-                    )
-                }
-            }
-
-            // Taste/mood chips (#89) — «امروز چه مزه‌ای؟».
-            // Hidden entirely when the library carries zero tags (acceptance),
-            // never rendered as an empty row.
-            if (flavorCount > 0) {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "امروز چه مزه‌ای؟",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.height(8.dp))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    items(Flavor.entries.toList()) { fl ->
-                        CategoryChip(
-                            label = fl.label,
-                            selected = fl in flavors,
-                            onClick = { viewModel.onFlavorToggle(fl) },
-                        )
-                    }
-                }
-            }
-
-            // #80 — user tags: collapsible chip row under the category chips.
-            // Collapsed keeps the selection; the row only hides the chips.
-            if (allTags.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(
-                            role = androidx.compose.ui.semantics.Role.Button,
-                            onClickLabel = if (tagsExpanded) "بستن برچسب‌ها" else "نمایش برچسب‌ها",
-                        ) { viewModel.onTagsToggleRow() }
-                        // #129: header + expand arrow were two stops; the open
-                        // state is folded into the label.
-                        .oneA11yStop("برچسب‌های من" + if (tagsExpanded) "، باز" else "، بسته"),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "برچسب‌های من",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontFamily = YekanBakh,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Icon(
-                        imageVector = if (tagsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = if (tagsExpanded) "بستن" else "باز کردن",
-                    )
-                }
-                if (tagsExpanded) {
-                    Spacer(Modifier.height(8.dp))
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        items(allTags, key = { it.id }) { tag ->
-                            CategoryChip(
-                                label = tag.name,
-                                selected = tag.id in selectedTagIds,
-                                onClick = { viewModel.onTagToggle(tag.id) },
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            // Advanced filters: time / difficulty / sort (collapse to one hairline row)
-            val timeBucket by viewModel.timeBucket.collectAsState()
-            val difficultyFilter by viewModel.difficultyFilter.collectAsState()
-            val sortOrder by viewModel.sortOrder.collectAsState()
-            val activeFilterCount by viewModel.activeFilterCount.collectAsState()
-            val cuisines by viewModel.cuisines.collectAsState()
-            val cuisine by viewModel.cuisine.collectAsState()
-
-            // Time chips
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-            ) {
-                items(TimeBucket.values().toList()) { bucket ->
-                    CategoryChip(
-                        label = bucket.label,
-                        selected = timeBucket == bucket,
-                        onClick = { viewModel.onTimeSelect(bucket) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            // Difficulty chips
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-            ) {
-                items(DifficultyFilter.values().toList()) { d ->
-                    CategoryChip(
-                        label = d.label,
-                        selected = difficultyFilter == d,
-                        onClick = { viewModel.onDifficultySelect(d) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            // Cuisine chips — «همه» plus one chip per cuisine present in the DB
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 20.dp),
-            ) {
-                item {
-                    CategoryChip(
-                        label = "همه آشپزی‌ها",
-                        selected = cuisine == null,
-                        onClick = { viewModel.onCuisineSelect(null) },
-                    )
-                }
-                items(cuisines, key = { it }) { code ->
-                    CategoryChip(
-                        label = cuisineLabel(code),
-                        selected = cuisine == code,
-                        onClick = { viewModel.onCuisineSelect(code) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-
-            // Sort + clear-all row
+            // Filters live in a bottom sheet so the search box owns the screen.
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "ترتیب:",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                TahdigChip(
+                    selected = activeFilterCount > 0,
+                    onClick = { showFilters = true },
+                    label = {
+                        Text(
+                            text = "فیلترها" + if (activeFilterCount > 0) " (${activeFilterCount})" else "",
+                            fontFamily = YekanBakh,
+                        )
+                    },
                 )
-                Spacer(Modifier.width(8.dp))
-                SortOrder.values().forEach { s ->
-                    CategoryChip(
-                        label = s.label,
-                        selected = sortOrder == s,
-                        onClick = { viewModel.onSortSelect(s) },
-                    )
-                    Spacer(Modifier.width(4.dp))
-                }
                 if (activeFilterCount > 0) {
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = "حذف فیلترها",
+                        text = "پاک‌کردن",
                         style = MaterialTheme.typography.labelMedium,
                         fontFamily = YekanBakh,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable(onClick = viewModel::clearFilters),
+                        modifier = Modifier
+                            .clickable { viewModel.clearFilters() }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
+                }
+            }
+
+            if (showFilters) {
+                TahdigSheet(onDismissRequest = { showFilters = false }) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp),
+                    ) {
+                        // Category filter chips
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            item {
+                                CategoryChip(
+                                    label = "همه",
+                                    selected = selectedCategoryId == null,
+                                    onClick = { viewModel.onCategorySelect(null) },
+                                )
+                            }
+                            items(categories, key = { it.id }) { cat ->
+                                CategoryChip(
+                                    label = cat.name,
+                                    selected = selectedCategoryId == cat.id,
+                                    onClick = { viewModel.onCategorySelect(cat.id) },
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        // Dietary filter chips
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            item {
+                                CategoryChip(
+                                    label = "رژیمی",
+                                    selected = diet == null,
+                                    onClick = { viewModel.onDietSelect(null) },
+                                )
+                            }
+                            items(DietFilter.values().toList()) { d ->
+                                CategoryChip(
+                                    label = d.label,
+                                    selected = diet == d,
+                                    onClick = { viewModel.onDietSelect(d) },
+                                )
+                            }
+                            // Nutri-Score A-B (#111). Kept in the diet row because it is
+                            // the same kind of question — and it only ever keeps dishes
+                            // whose grade came from real data.
+                            item {
+                                CategoryChip(
+                                    label = "نمره A-B",
+                                    selected = nutriAb,
+                                    onClick = { viewModel.onNutriAbToggle(!nutriAb) },
+                                )
+                            }
+                            // «در محدوده من» (#113). Only keeps dishes that pass the
+                            // user's nutrient caps; estimates drop out because unknown
+                            // amounts are not within a limit.
+                            item {
+                                CategoryChip(
+                                    label = "در محدوده من",
+                                    selected = withinCaps,
+                                    onClick = { viewModel.onWithinCapsToggle(!withinCaps) },
+                                )
+                            }
+                            // Threshold badges (#117). One at a time: the filters compose,
+                            // but a single badge row keeps the chips readable and the
+                            // empty-result case obvious.
+                            items(MicroNutrients.Badge.entries.toList()) { b ->
+                                CategoryChip(
+                                    label = b.label,
+                                    selected = badge == b,
+                                    onClick = { viewModel.onBadgeSelect(if (badge == b) null else b) },
+                                )
+                            }
+                        }
+
+                        // Taste/mood chips (#89) — «امروز چه مزه‌ای؟».
+                        // Hidden entirely when the library carries zero tags (acceptance),
+                        // never rendered as an empty row.
+                        if (flavorCount > 0) {
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = "امروز چه مزه‌ای؟",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontFamily = YekanBakh,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                contentPadding = PaddingValues(horizontal = 20.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                items(Flavor.entries.toList()) { fl ->
+                                    CategoryChip(
+                                        label = fl.label,
+                                        selected = fl in flavors,
+                                        onClick = { viewModel.onFlavorToggle(fl) },
+                                    )
+                                }
+                            }
+                        }
+
+                        // #80 — user tags: collapsible chip row under the category chips.
+                        // Collapsed keeps the selection; the row only hides the chips.
+                        if (allTags.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable(
+                                        role = androidx.compose.ui.semantics.Role.Button,
+                                        onClickLabel = if (tagsExpanded) "بستن برچسب‌ها" else "نمایش برچسب‌ها",
+                                    ) { viewModel.onTagsToggleRow() }
+                                    // #129: header + expand arrow were two stops; the open
+                                    // state is folded into the label.
+                                    .oneA11yStop("برچسب‌های من" + if (tagsExpanded) "، باز" else "، بسته"),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "برچسب‌های من",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Icon(
+                                    imageVector = if (tagsExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    contentDescription = if (tagsExpanded) "بستن" else "باز کردن",
+                                )
+                            }
+                            if (tagsExpanded) {
+                                Spacer(Modifier.height(8.dp))
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    items(allTags, key = { it.id }) { tag ->
+                                        CategoryChip(
+                                            label = tag.name,
+                                            selected = tag.id in selectedTagIds,
+                                            onClick = { viewModel.onTagToggle(tag.id) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        // Advanced filters: time / difficulty / sort (collapse to one hairline row)
+                        val timeBucket by viewModel.timeBucket.collectAsState()
+                        val difficultyFilter by viewModel.difficultyFilter.collectAsState()
+                        val sortOrder by viewModel.sortOrder.collectAsState()
+                        val activeFilterCount by viewModel.activeFilterCount.collectAsState()
+                        val cuisines by viewModel.cuisines.collectAsState()
+                        val cuisine by viewModel.cuisine.collectAsState()
+
+                        // Time chips
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                        ) {
+                            items(TimeBucket.values().toList()) { bucket ->
+                                CategoryChip(
+                                    label = bucket.label,
+                                    selected = timeBucket == bucket,
+                                    onClick = { viewModel.onTimeSelect(bucket) },
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        // Difficulty chips
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                        ) {
+                            items(DifficultyFilter.values().toList()) { d ->
+                                CategoryChip(
+                                    label = d.label,
+                                    selected = difficultyFilter == d,
+                                    onClick = { viewModel.onDifficultySelect(d) },
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        // Cuisine chips — «همه» plus one chip per cuisine present in the DB
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                        ) {
+                            item {
+                                CategoryChip(
+                                    label = "همه آشپزی‌ها",
+                                    selected = cuisine == null,
+                                    onClick = { viewModel.onCuisineSelect(null) },
+                                )
+                            }
+                            items(cuisines, key = { it }) { code ->
+                                CategoryChip(
+                                    label = cuisineLabel(code),
+                                    selected = cuisine == code,
+                                    onClick = { viewModel.onCuisineSelect(code) },
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        // Sort + clear-all row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "ترتیب:",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontFamily = YekanBakh,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            SortOrder.values().forEach { s ->
+                                CategoryChip(
+                                    label = s.label,
+                                    selected = sortOrder == s,
+                                    onClick = { viewModel.onSortSelect(s) },
+                                )
+                                Spacer(Modifier.width(4.dp))
+                            }
+                            if (activeFilterCount > 0) {
+                                Spacer(Modifier.weight(1f))
+                                Text(
+                                    text = "حذف فیلترها",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.tapScale(onClick = viewModel::clearFilters),
+                                )
+                            }
+                        }
+                                }
                 }
             }
 
@@ -551,6 +594,13 @@ fun SearchScreen(
                     onClear = { history.clear() },
                 )
                 Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "مواد اولیه‌ات را بنویس تا پیشنهاد بدهم.",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontFamily = YekanBakh,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(8.dp))
             }
 
             // Recently viewed (shown when query is empty)
@@ -564,7 +614,12 @@ fun SearchScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 recentFoods.forEach { food ->
-                    SearchResultItem(food = food, onClick = { onFoodClick(food.id) })
+                    SearchResultItem(
+                        food = food,
+                        onClick = { onFoodClick(food.id) },
+                        favorite = food.id in favoriteIds,
+                        onFavorite = { viewModel.onFavoriteToggle(food.id) },
+                    )
                     Spacer(Modifier.height(8.dp))
                 }
                 Spacer(Modifier.height(16.dp))
@@ -602,7 +657,7 @@ fun SearchScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(Modifier.height(4.dp))
-                        TextButton(onClick = {
+                        TahdigTextAction(onClick = {
                             viewModel.clearFilters()
                             selectedTagIds.forEach { viewModel.onTagToggle(it) }
                         }) {
@@ -619,7 +674,12 @@ fun SearchScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                         relaxedMatches.forEach { food ->
-                            SearchResultItem(food = food, onClick = { onFoodClick(food.id) })
+                            SearchResultItem(
+                                food = food,
+                                onClick = { onFoodClick(food.id) },
+                                favorite = food.id in favoriteIds,
+                                onFavorite = { viewModel.onFavoriteToggle(food.id) },
+                            )
                             Spacer(Modifier.height(8.dp))
                         }
                     }
@@ -629,6 +689,18 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (query.isNotBlank()) {
+                        item(key = "count") {
+                            Text(
+                                text = com.erfanbagheri.tahdig.util.PersianText.toPersianDigits(results.size) +
+                                    " نتیجه برای «$query»",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontFamily = YekanBakh,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 4.dp),
+                            )
+                        }
+                    }
                     itemsIndexed(results, key = { _, it -> it.id }) { index, food ->
                         AnimatedEnter(index = index) {
                             SearchResultItem(
@@ -636,6 +708,8 @@ fun SearchScreen(
                                 onClick = { onFoodClick(food.id) },
                                 // #80: long-press opens the tag sheet for this dish.
                                 onLongClick = { tagViewModel.openSheet(food.id) },
+                                favorite = food.id in favoriteIds,
+                                onFavorite = { viewModel.onFavoriteToggle(food.id) },
                             )
                         }
                     }
@@ -698,6 +772,8 @@ private fun SearchResultItem(
     food: com.erfanbagheri.tahdig.data.local.entity.FoodEntity,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
+    favorite: Boolean = false,
+    onFavorite: () -> Unit = {},
 ) {
     Surface(
         modifier = Modifier
@@ -767,6 +843,38 @@ private fun SearchResultItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                val tags = remember(food.tags) {
+                    food.tags.split(',', '،').map { it.trim() }.filter { it.isNotEmpty() }
+                }
+                if (tags.isNotEmpty()) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        tags.take(3).forEach { tag ->
+                            Surface(
+                                shape = RoundedCornerShape(Radius.pill),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                            ) {
+                                Text(
+                                    text = tag,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            androidx.compose.material3.IconButton(onClick = onFavorite) {
+                Icon(
+                    imageVector = if (favorite) Icons.Filled.Favorite
+                        else Icons.Filled.FavoriteBorder,
+                    contentDescription = if (favorite) "حذف از علاقه‌مندی‌ها"
+                        else "افزودن ${food.name} به علاقه‌مندی‌ها",
+                    tint = if (favorite) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -790,7 +898,7 @@ private fun IngredientField(
         }
     }
 
-    OutlinedTextField(
+    TahdigField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
@@ -802,7 +910,7 @@ private fun IngredientField(
         // Hidden when the device has no recogniser rather than shown and failing.
         trailingIcon = if (!micAvailable) null else {
             {
-                IconButton(onClick = { VoiceInput.intent(context)?.let(launcher::launch) }) {
+                TahdigIconAction(onClick = { VoiceInput.intent(context)?.let(launcher::launch) }) {
                     Icon(
                         imageVector = Icons.Default.Mic,
                         contentDescription = "ورودی صوتی",
@@ -811,12 +919,6 @@ private fun IngredientField(
                 }
             }
         },
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-            focusedContainerColor = MaterialTheme.colorScheme.surface,
-        ),
     )
 }
 

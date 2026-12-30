@@ -1,25 +1,38 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import com.erfanbagheri.tahdig.ui.theme.Radius
 import androidx.compose.ui.unit.sp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.PersianText
@@ -58,9 +71,9 @@ fun RecipeImportScreen(
 
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-            TextButton(onClick = onBack) { Text("بازگشت", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh) }
+            TextAction(onClick = onBack) { Text("بازگشت", style = MaterialTheme.typography.labelLarge, fontFamily = YekanBakh) }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
+            TextAction(onClick = {
                 onSave(
                     draft.copy(
                         title = title.trim(),
@@ -160,7 +173,7 @@ fun RecipeImportScreen(
         provenancePhotoUri?.let { uri ->
             Spacer(Modifier.height(12.dp))
             val expanded = remember { mutableStateOf(false) }
-            TextButton(onClick = { expanded.value = !expanded.value }) {
+            TextAction(onClick = { expanded.value = !expanded.value }) {
                 Text(
                     if (expanded.value) "پنهان کردن کارت اصلی" else "نمایش کارت اصلی",
                     fontFamily = YekanBakh,
@@ -194,18 +207,59 @@ private fun ImportField(
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, fontFamily = YekanBakh, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))
-        androidx.compose.material3.OutlinedTextField(
+        BasicTextField(
             value = value,
             onValueChange = onChange,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = YekanBakh),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                fontFamily = YekanBakh,
+                color = MaterialTheme.colorScheme.onSurface,
+            ),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             singleLine = singleLine,
             minLines = if (singleLine) 1 else 3,
             modifier = Modifier.fillMaxWidth(),
+            decorationBox = { inner ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(Radius.md))
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = RoundedCornerShape(Radius.md),
+                        )
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                ) {
+                    inner()
+                }
+            },
         )
         supporting?.let {
             Spacer(Modifier.height(2.dp))
             Text(it, style = MaterialTheme.typography.labelSmall, fontFamily = YekanBakh, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** Text-button primitive: primary-coloured label over a clickable rounded row. */
+@Composable
+private fun TextAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(Radius.md))
+            .tapScale(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides MaterialTheme.colorScheme.primary,
+            content = { content() },
+        )
     }
 }
 

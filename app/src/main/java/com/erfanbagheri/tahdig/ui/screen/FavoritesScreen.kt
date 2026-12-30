@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,6 +49,7 @@ import com.erfanbagheri.tahdig.ui.viewmodel.HistoryViewModel
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.components.TahdigSegmentedTabs
+import com.erfanbagheri.tahdig.ui.components.*
 
 @Composable
 fun FavoritesScreen(
@@ -299,7 +299,7 @@ private fun FavoriteList(
                     Spacer(Modifier.width(8.dp))
                     // #129: labelled in the action, not only the glyph, so the
                     // state ("blocked" vs "favorited") is spoken before the verb.
-                    IconButton(onClick = { onRemove(food.id) }) {
+                    TahdigIconAction(onClick = { onRemove(food.id) }) {
                         Icon(
                             imageVector = if (isBlocked) Icons.Default.Block else Icons.Default.FavoriteBorder,
                             contentDescription = if (isBlocked) "رفع مسدود" else "حذف از علاقه‌مندی‌ها",

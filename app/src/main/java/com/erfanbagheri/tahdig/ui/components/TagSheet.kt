@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.components
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -169,7 +170,7 @@ private fun TagChip(label: String, onRemove: () -> Unit) {
                 modifier = Modifier
                     .height(16.dp)
                     .width(16.dp)
-                    .clickable(onClick = onRemove, role = Role.Button),
+                    .tapScale(onClick = onRemove, role = Role.Button),
             )
         }
     }

@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +28,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.ThemeTokens
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import com.erfanbagheri.tahdig.util.NutrientCaps
 import com.erfanbagheri.tahdig.util.PersianText
@@ -50,6 +49,11 @@ import com.erfanbagheri.tahdig.ui.components.minTouchTarget
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
 import com.erfanbagheri.tahdig.ui.components.TahdigSlider
+import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
+import com.erfanbagheri.tahdig.ui.components.TahdigSectionHeader
+import com.erfanbagheri.tahdig.ui.components.TahdigListRow
+import androidx.compose.ui.text.font.FontWeight
+import com.erfanbagheri.tahdig.ui.components.*
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -75,23 +79,25 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(48.dp))
-
-        Text(
-            text = "تنظیمات",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.fillMaxWidth(),
+        TahdigTopBar(
+            title = {
+                Text(
+                    text = "تنظیمات",
+                    fontFamily = YekanBakh,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            },
+            navigationIcon = null,
         )
 
         Spacer(Modifier.height(24.dp))
 
         // Theme section
-        Text(
-            text = "پوسته",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "پوسته",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -112,11 +118,10 @@ fun SettingsScreen(
         // Flat swatches, not a gradient picker: the food is the color in this
         // app, and a rainbow control competes with it.
         val accentHex by viewModel.accentHex.collectAsState()
-        Text(
-            text = "رنگ دلخواه",
-            style = MaterialTheme.typography.titleSmall,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "رنگ دلخواه",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(8.dp))
         AccentPicker(
@@ -146,11 +151,10 @@ fun SettingsScreen(
         // Reset is a cutoff, not a delete: ratings and cook history stay on
         // disk (the user can still read them) but stop steering the feed.
         val resetTaste by viewModel.tasteResetAt.collectAsState()
-        Text(
-            text = "سلیقه",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "سلیقه",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -164,7 +168,7 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
-        TextButton(onClick = { viewModel.resetTasteProfile() }) {
+        TahdigTextAction(onClick = { viewModel.resetTasteProfile() }) {
             Text(text = "بازنشانی سلیقه", fontFamily = YekanBakh)
         }
 
@@ -174,11 +178,10 @@ fun SettingsScreen(
         // Skippable by design: leaving «بدون هدف» on shows totals only, so the
         // section never blocks the app behind a form (AC).
         val profile by viewModel.profile.collectAsState()
-        Text(
-            text = "هدف تغذیه",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "هدف تغذیه",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(4.dp))
         if (profile.hasGoal) {
@@ -239,11 +242,10 @@ fun SettingsScreen(
         // ingredients never warn.
         val allergens by viewModel.allergens.collectAsState()
         val allergenHide by viewModel.allergenHide.collectAsState()
-        Text(
-            text = "آلرژی‌ها",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "آلرژی‌ها",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(4.dp))
         if (allergens.isEmpty()) {
@@ -303,10 +305,10 @@ fun SettingsScreen(
         // A check, not a certification: the toggle only hides dishes whose
         // ingredient text POSITIVELY names pork, alcohol or animal gelatin.
         val halalStrict by viewModel.halalStrict.collectAsState()
-        Text(
-            "پرچم مواد غیرحلال",
-            fontFamily = YekanBakh,
-            style = MaterialTheme.typography.titleMedium,
+        TahdigSectionHeader(
+            title = "پرچم مواد غیرحلال",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -337,11 +339,10 @@ fun SettingsScreen(
         // stack on top. These are personal limits, not medical advice.
         val capPreset by viewModel.capPreset.collectAsState()
         val capCustom by viewModel.capCustom.collectAsState()
-        Text(
-            text = "محدودیت‌های من",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "محدودیت‌های من",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -424,12 +425,10 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        // Notifications section
-        Text(
-            text = "اعلان‌ها",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "اعلان‌ها",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -596,7 +595,7 @@ fun SettingsScreen(
 
         if (notifDenied) {
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = {
+            TahdigTextAction(onClick = {
                 if (android.os.Build.VERSION.SDK_INT >= 33) {
                     reprimeLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 }
@@ -629,12 +628,10 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        // Voice control in cook mode (#94)
-        Text(
-            text = "کنترل صوتی",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "کنترل صوتی",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -678,12 +675,10 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        // Shake to advance (#96) — off by default; additive to the buttons.
-        Text(
-            text = "تکان دادن گوشی",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "تکان دادن گوشی",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -754,12 +749,10 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        // Haptics section
-        Text(
-            text = "لرزش",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "لرزش",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -771,12 +764,10 @@ fun SettingsScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        // About section
-        Text(
-            text = "درباره",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "درباره",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -858,11 +849,10 @@ fun SettingsScreen(
         // Cooking history heatmap
         Spacer(Modifier.height(32.dp))
 
-        Text(
-            text = "سابقه پخت",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "سابقه پخت",
+            eyebrow = null,
+            trailing = null,
         )
 
         Spacer(Modifier.height(8.dp))
@@ -871,11 +861,10 @@ fun SettingsScreen(
 
         // Meal diary + weekly report (#114)
         Spacer(Modifier.height(24.dp))
-        Text(
-            text = "دفترچه وعده‌ها",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "دفترچه وعده‌ها",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(8.dp))
         BackupRestoreRow("گزارش هفتگی", onOpenDiary)
@@ -911,11 +900,10 @@ fun SettingsScreen(
 
         // ── کافئین و حالت بارداری (#119) ─────────────────────
         Spacer(Modifier.height(32.dp))
-        Text(
-            text = "کافئین",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "کافئین",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(8.dp))
 
@@ -962,17 +950,16 @@ fun SettingsScreen(
         // #80 — Tags manager: the user renames or deletes their own vocabulary.
         // Deleting a tag removes joins only; no dish is ever removed.
         Spacer(Modifier.height(24.dp))
-        Text(
-            text = "برچسب‌های من",
-            style = MaterialTheme.typography.titleMedium,
-            fontFamily = YekanBakh,
-            color = MaterialTheme.colorScheme.onSurface,
+        TahdigSectionHeader(
+            title = "برچسب‌های من",
+            eyebrow = null,
+            trailing = null,
         )
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onOpenTags)
+                .tapScale(onClick = onOpenTags)
                 // #129: label + arrow were two stops; the row is one decision.
                 .oneA11yStop("ویرایش برچسب‌ها"),
             verticalAlignment = Alignment.CenterVertically,
@@ -985,7 +972,7 @@ fun SettingsScreen(
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                imageVector = Icons.Filled.KeyboardArrowLeft,
                 contentDescription = null,
             )
         }
@@ -1030,10 +1017,10 @@ private fun StepperRow(
             modifier = Modifier.width(56.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
-        TextButton(enabled = value > range.first, onClick = { onChange(value - 1) }) {
+        TahdigTextAction(enabled = value > range.first, onClick = { onChange(value - 1) }) {
             Text("\u2212", fontFamily = YekanBakh)
         }
-        TextButton(enabled = value < range.last, onClick = { onChange(value + 1) }) {
+        TahdigTextAction(enabled = value < range.last, onClick = { onChange(value + 1) }) {
             Text("+", fontFamily = YekanBakh)
         }
     }
@@ -1067,7 +1054,7 @@ private fun ThemeOption(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clickable(onClick = onClick)
+            .tapScale(onClick = onClick)
             // #129: label + selected state were two stops; the check Icon's
             // "انتخاب‌شده" would be stripped by the merge, so it is folded in.
             .oneA11yStop(label + if (selected) "، انتخاب‌شده" else ""),

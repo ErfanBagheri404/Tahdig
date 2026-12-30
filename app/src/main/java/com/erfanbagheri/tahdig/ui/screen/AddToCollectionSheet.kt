@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import androidx.compose.runtime.collectAsState
@@ -34,6 +33,7 @@ import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.viewmodel.CollectionViewModel
 import com.erfanbagheri.tahdig.ui.components.TahdigSheet
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * «افزودن به مجموعه» (#79): long-press a dish → this sheet. Every collection
@@ -106,7 +106,7 @@ fun AddToCollectionSheet(
                 }
             }
             HorizontalDivider(thickness = LocalHairline.current)
-            TextButton(onClick = { creating = true }) {
+            TahdigTextAction(onClick = { creating = true }) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Text("  مجموعهٔ جدید", fontFamily = YekanBakh)
             }

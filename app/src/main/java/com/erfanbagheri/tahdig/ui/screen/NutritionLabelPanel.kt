@@ -28,6 +28,7 @@ import com.erfanbagheri.tahdig.util.NutriLabel
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.theme.Palette
+import com.erfanbagheri.tahdig.ui.theme.ThemeTokens
 
 /**
  * Full nutrition label (#111): per-serving macro table with %DV bars, the
@@ -43,15 +44,9 @@ fun NutritionLabelPanel(
     modifier: Modifier = Modifier,
 ) {
     val dim = if (label.estimated) 0.55f else 1f
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                shape = RoundedCornerShape(Radius.sm),
-            )
-            .padding(14.dp),
-    ) {
+    // Chrome-free on purpose: the label is content, the caller owns the plate
+    // (TahdigCard) so the panel never doubles up a background under a card.
+    Column(modifier = modifier.fillMaxWidth()) {
         // ── header: confidence badge + score badges ──────────────────
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -295,7 +290,7 @@ private fun ScoreBadge(score: NutriLabel.Score) {
             text = score.letter,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = ThemeTokens.readableOn(color, listOf(Color.White, Color.Black)),
         )
     }
 }

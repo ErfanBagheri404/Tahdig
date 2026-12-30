@@ -18,6 +18,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import com.erfanbagheri.tahdig.ui.components.EmptyState
@@ -26,15 +33,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import com.erfanbagheri.tahdig.ui.components.TahdigCheckbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -103,7 +107,7 @@ fun ShoppingListScreen(
                 modifier = Modifier.weight(1f),
             )
             var toolsOpen by remember { mutableStateOf(false) }
-            IconButton(onClick = { toolsOpen = true }) {
+            IconAction(onClick = { toolsOpen = true }) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
                     contentDescription = "ابزارهای لیست",
@@ -134,23 +138,31 @@ fun ShoppingListScreen(
 
         // The one verb on the screen — only meaningful once there are items to buy.
                 if (items.isNotEmpty()) {
-                    FilledTonalButton(
+                    Surface(
                         onClick = { if (tripActive) showTripEnd = true else viewModel.startTrip() },
+                        shape = RoundedCornerShape(Radius.md),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp)
                             .height(48.dp),
                     ) {
-                        Icon(
-                            imageVector = if (tripActive) Icons.Default.Flag else Icons.Default.ShoppingCart,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (tripActive) "پایان سفر خرید" else "شروع سفر خرید",
-                            fontFamily = YekanBakh,
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                    Icon(
+                        imageVector = if (tripActive) Icons.Default.Flag else Icons.Default.ShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (tripActive) "پایان سفر خرید" else "شروع سفر خرید",
+                        fontFamily = YekanBakh,
+                    )
+                        }
                     }
                 }
 
@@ -368,7 +380,7 @@ private fun AisleManagerSheet(onDismiss: () -> Unit) {
                             },
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(
+                        IconAction(
                             enabled = index > 0,
                             onClick = {
                                 val next = order.toMutableList()
@@ -376,7 +388,7 @@ private fun AisleManagerSheet(onDismiss: () -> Unit) {
                                 order = next
                             },
                         ) { Text("▲", fontFamily = YekanBakh) }
-                        IconButton(
+                        IconAction(
                             enabled = index < order.lastIndex,
                             onClick = {
                                 val next = order.toMutableList()
@@ -384,7 +396,7 @@ private fun AisleManagerSheet(onDismiss: () -> Unit) {
                                 order = next
                             },
                         ) { Text("▼", fontFamily = YekanBakh) }
-                        TextButton(onClick = {
+                        TextAction(onClick = {
                             hidden = if (key in hidden) hidden - key else hidden + key
                         }) {
                             Text(
@@ -395,33 +407,64 @@ private fun AisleManagerSheet(onDismiss: () -> Unit) {
                         }
                     }
                     // One-line rename: the placeholder shows the current name.
-                    OutlinedTextField(
-                        value = renames[key] ?: "",
-                        onValueChange = { text ->
-                            renames = if (text.isBlank() || text == key) {
-                                renames - key
-                            } else {
-                                renames + (key to text)
-                            }
-                        },
-                        singleLine = true,
-                        label = { Text("نام جدید", fontFamily = YekanBakh) },
-                        placeholder = { Text(key, fontFamily = YekanBakh) },
+                    Surface(
+                        shape = RoundedCornerShape(Radius.md),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = MaterialTheme.colorScheme.surface,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 6.dp),
-                    )
+                    ) {
+                        BasicTextField(
+                            value = renames[key] ?: "",
+                            onValueChange = { text ->
+                                renames = if (text.isBlank() || text == key) {
+                                    renames - key
+                                } else {
+                                    renames + (key to text)
+                                }
+                            },
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(Radius.md))
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                fontFamily = YekanBakh,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            decorationBox = { inner ->
+                                Column {
+                                    Text(
+                                        text = "نام جدید",
+                                        fontFamily = YekanBakh,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    if ((renames[key] ?: "").isEmpty()) {
+                                        Text(
+                                            text = key,
+                                            fontFamily = YekanBakh,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    inner()
+                                }
+                            },
+                        )
+                    }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            TextAction(onClick = {
                 SettingsStore.setAisleConfig(order, renames, hidden)
                 onDismiss()
             }) { Text("ذخیره", fontFamily = YekanBakh) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("لغو", fontFamily = YekanBakh) }
+            TextAction(onClick = onDismiss) { Text("لغو", fontFamily = YekanBakh) }
         },
     )
 }
@@ -442,12 +485,62 @@ private fun TripEndDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextAction(onClick = onConfirm) {
                 Text("ثبت و پایان", fontFamily = YekanBakh, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("ادامه", fontFamily = YekanBakh) }
+            TextAction(onClick = onDismiss) { Text("ادامه", fontFamily = YekanBakh) }
         },
     )
+}
+
+/* File-local primitives for M3 controls with no Tahdig* twin. */
+@Composable
+private fun IconAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(Radius.pill),
+        color = Color.Transparent,
+        contentColor = tint,
+        modifier = modifier,
+    ) {
+        Box(
+            modifier = Modifier
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .padding(12.dp),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+    }
+}
+
+@Composable
+private fun TextAction(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(Radius.md),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.primary,
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }

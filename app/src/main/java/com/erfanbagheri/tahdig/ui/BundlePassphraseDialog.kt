@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +18,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.TahdigField
+import com.erfanbagheri.tahdig.ui.components.TahdigTextAction
 
 /**
  * Passphrase prompt for the encrypted library bundle (#133).
@@ -69,7 +69,7 @@ fun BundlePassphraseDialog(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                TahdigField(
                     value = first,
                     onValueChange = { first = it; error = null },
                     label = { Text(if (creating) "گذرواژه" else "گذرواژهٔ بسته") },
@@ -80,7 +80,7 @@ fun BundlePassphraseDialog(
                 )
                 if (creating) {
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
+                    TahdigField(
                         value = second,
                         onValueChange = { second = it; error = null },
                         label = { Text("تکرار گذرواژه") },
@@ -97,9 +97,9 @@ fun BundlePassphraseDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = ::submit) { Text("ادامه") } },
+        confirmButton = { TahdigTextAction(onClick = ::submit) { Text("ادامه") } },
         dismissButton = {
-            TextButton(onClick = {
+            TahdigTextAction(onClick = {
                 first = ""; second = ""
                 onDismiss()
             }) { Text("انصراف") }

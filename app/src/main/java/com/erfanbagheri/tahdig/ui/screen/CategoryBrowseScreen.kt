@@ -1,6 +1,8 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.mutableStateOf
@@ -10,6 +12,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.erfanbagheri.tahdig.ui.components.TahdigCard
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -52,6 +54,15 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.erfanbagheri.tahdig.ui.components.*
 @Composable
 fun CategoryBrowseScreen(
     viewModel: CategoryViewModel,
@@ -68,109 +79,32 @@ fun CategoryBrowseScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Header("دسته‌بندی‌ها", onBack)
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            BrowseTopBar(onBack = onBack, count = categories.size)
+            LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(categories, key = { it.id }) { cat ->
-                    CategoryTile(cat, onClick = { onCategoryClick(cat.id) })
+                    CategoryRow(viewModel, cat, onClick = { onCategoryClick(cat.id) })
                 }
-                // Technique library entry (#101) — knowledge, not a dish category.
+                item(key = "more") {
+                    Text(
+                        text = "بیشتر",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontFamily = YekanBakh,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 20.dp, bottom = 2.dp),
+                    )
+                }
                 item(key = "techniques") {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onTechniques)
-                            .oneA11yStop("تکنیک‌ها"),
-                        shape = RoundedCornerShape(Radius.md),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.MenuBook,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(30.dp),
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "تکنیک‌ها",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontFamily = YekanBakh,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
+                    EntryRow("تکنیک‌ها", Icons.Filled.MenuBook, onTechniques)
                 }
-                // Occasion browse entry (#88) — same tile shape as تکنیک‌ها.
                 item(key = "occasions") {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOccasions)
-                            .oneA11yStop("مناسبت‌ها"),
-                        shape = RoundedCornerShape(Radius.md),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Celebration,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(30.dp),
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "مناسبت‌ها",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontFamily = YekanBakh,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
+                    EntryRow("مناسبت‌ها", Icons.Filled.Celebration, onOccasions)
                 }
-                // Cuisine map entry (#90) — deep-linked from the top of Categories.
-                item(key = "cuisine-map") {
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onCuisineMap)
-                            .oneA11yStop("کاوش آشپزی"),
-                        shape = RoundedCornerShape(Radius.md),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Map,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(30.dp),
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "کاوش آشپزی",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontFamily = YekanBakh,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
+                item(key = "cuisine") {
+                    EntryRow("کاوش آشپزی", Icons.Filled.Map, onCuisineMap)
                 }
             }
         }
@@ -178,41 +112,143 @@ fun CategoryBrowseScreen(
 }
 
 @Composable
-private fun CategoryTile(cat: CategoryEntity, onClick: () -> Unit) {
-    Surface(
+private fun BrowseTopBar(onBack: () -> Unit, count: Int) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TahdigIconAction(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
+            }
+            Column(modifier = Modifier.padding(start = 4.dp)) {
+                Text(
+                    text = "دسته‌بندی‌ها",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontFamily = YekanBakh,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                if (count > 0) {
+                    Text(
+                        text = PersianText.toPersianDigits(count) + " دسته",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = YekanBakh,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                }
+            }
+        }
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun CategoryRow(viewModel: CategoryViewModel, cat: CategoryEntity, onClick: () -> Unit) {
+    val dishes by remember(cat.id) { viewModel.dishesByCategory(cat.id) }.collectAsState(initial = emptyList())
+    val count = dishes.size
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            // #129: the 32sp emoji is decorative — say the category once.
-            .oneA11yStop(cat.name),
-        shape = RoundedCornerShape(Radius.md),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+            .oneA11yStop(cat.name + if (count > 0) "، " + PersianText.toPersianDigits(count) + " دستور" else "")
+            .tapScale(onClick = onClick)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            modifier = Modifier.padding(vertical = 20.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(Radius.md))
+                .background(com.erfanbagheri.tahdig.util.FoodVisuals.accent(cat.id).copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
         ) {
-            // Decorative; the row carries the spoken name.
             Icon(
                 imageVector = com.erfanbagheri.tahdig.ui.components.CategoryIcons.of(cat.id),
                 contentDescription = null,
                 tint = com.erfanbagheri.tahdig.util.FoodVisuals.accent(cat.id),
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(26.dp)
                     .clearAndSetSemantics { },
             )
-            Spacer(Modifier.height(8.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = cat.name,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.titleSmall,
                 fontFamily = YekanBakh,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
             )
+            if (count > 0) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = PersianText.toPersianDigits(count) + " دستور",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = YekanBakh,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
         }
+        Icon(
+            imageVector = Icons.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(20.dp),
+        )
     }
+    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 }
 
+@Composable
+private fun EntryRow(label: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .oneA11yStop(label)
+            .tapScale(onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(Radius.md))
+                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(24.dp)
+                    .clearAndSetSemantics { },
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            fontFamily = YekanBakh,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+// combinedClickable is still experimental (same as the other entry rows).
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CategoryDishesScreen(
     viewModel: CategoryViewModel,
@@ -270,16 +306,48 @@ fun CategoryDishesScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(dishes, key = { it.id }) { dish ->
-                    SelectableDishCard(
-                        dish = dish,
+                    TahdigCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .combinedClickable(
+                                onClick = {
+                                    if (selection.isActive) onSelectionChange(selection.toggle(dish.id))
+                                    else onFoodClick(dish.id)
+                                },
+                                onLongClick = { onSelectionChange(selection.add(dish.id)) },
+                                onLongClickLabel = "انتخاب غذا",
+                            )
+                            // #129: name + the 60-char description line are two stops
+                            // otherwise; the description is what decides "this is the one".
+                            .oneA11yStop(
+                                dish.name +
+                                    if (dish.description.isNotBlank())
+                                        "، ${dish.description.take(60)}" +
+                                        if (dish.description.length > 60) "..." else ""
+                                    else ""
+                            ),
+                        radius = Radius.md,
                         selected = dish.id in selection.ids,
-                        selectionActive = selection.isActive,
-                        onClick = {
-                            if (selection.isActive) onSelectionChange(selection.toggle(dish.id))
-                            else onFoodClick(dish.id)
-                        },
-                        onLongClick = { onSelectionChange(selection.add(dish.id)) },
-                    )
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(
+                                text = dish.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontFamily = YekanBakh,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            if (dish.description.isNotBlank()) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    text = dish.description.take(60) + (if (dish.description.length > 60) "..." else ""),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = YekanBakh,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -301,7 +369,7 @@ private fun SelectionTopBar(
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onCancel) {
+        TahdigIconAction(onClick = onCancel) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "لغو")
         }
         Text(
@@ -310,66 +378,14 @@ private fun SelectionTopBar(
             fontFamily = YekanBakh,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onAddToShopping) {
+        TahdigIconAction(onClick = onAddToShopping) {
             Icon(Icons.Default.ShoppingCart, contentDescription = "افزودن به لیست خرید")
         }
-        IconButton(onClick = onAddToFavorites) {
+        TahdigIconAction(onClick = onAddToFavorites) {
             Icon(Icons.Default.Favorite, contentDescription = "افزودن به علاقهمندیها")
         }
-        IconButton(onClick = onDelete) {
+        TahdigIconAction(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = "حذف")
-        }
-    }
-}
-
-/** #81 — dish card that toggles in selection mode, opens the dish otherwise. */
-// combinedClickable is still @ExperimentalFoundationApi; long-press is the only
-// way into selection mode, so the opt-in is structural, not a preference.
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun SelectableDishCard(
-    dish: FoodEntity,
-    selected: Boolean,
-    selectionActive: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = "انتخاب غذا",
-            )
-            .oneA11yStop(
-                dish.name +
-                    if (dish.description.isNotBlank())
-                        "، ${dish.description.take(60)}" +
-                        if (dish.description.length > 60) "..." else ""
-                    else ""
-            ),
-        shape = RoundedCornerShape(Radius.md),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer
-        else MaterialTheme.colorScheme.surface,
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Text(
-                text = dish.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = YekanBakh,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (dish.description.isNotBlank()) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = dish.description.take(60) + (if (dish.description.length > 60) "..." else ""),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
@@ -381,7 +397,7 @@ internal fun Header(title: String, onBack: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 8.dp),
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
+        TahdigIconAction(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
         }
         Text(
@@ -395,10 +411,9 @@ internal fun Header(title: String, onBack: () -> Unit) {
 
 @Composable
 private fun DishCard(dish: FoodEntity, onClick: () -> Unit) {
-    Surface(
+    TahdigCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             // #129: name + the 60-char description line are two stops
             // otherwise; the description is what decides "this is the one".
             .oneA11yStop(
@@ -408,8 +423,8 @@ private fun DishCard(dish: FoodEntity, onClick: () -> Unit) {
                         if (dish.description.length > 60) "…" else ""
                     else ""
             ),
-        shape = RoundedCornerShape(Radius.md),
-        color = MaterialTheme.colorScheme.surface,
+        radius = Radius.md,
+        onClick = onClick,
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(

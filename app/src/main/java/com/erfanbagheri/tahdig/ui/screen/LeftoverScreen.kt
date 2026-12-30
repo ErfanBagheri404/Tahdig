@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -30,14 +31,9 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,6 +51,7 @@ import com.erfanbagheri.tahdig.util.VoiceInput
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import com.erfanbagheri.tahdig.ui.components.TahdigSwitch
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * «غذای مونده دارم» (#107) — enter what is already cooked, get dishes that eat it first.
@@ -111,7 +108,7 @@ fun LeftoverScreen(
                     )
                 }
                 if (items.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.clearAll() }) {
+                    TahdigIconAction(onClick = { viewModel.clearAll() }) {
                         Icon(
                             Icons.Default.DeleteSweep,
                             contentDescription = "پاک کردن همه",
@@ -119,7 +116,7 @@ fun LeftoverScreen(
                         )
                     }
                 }
-                TextButton(onClick = onBack) {
+                TahdigTextAction(onClick = onBack) {
                     Text("بازگشت", fontFamily = YekanBakh)
                 }
             }
@@ -133,36 +130,30 @@ fun LeftoverScreen(
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedTextField(
+                TahdigField(
                     value = draft,
                     onValueChange = viewModel::onDraftChange,
-                    modifier = Modifier.weight(1f),
-                    placeholder = { Text("مثلاً: برنج، مرغ سرخ‌شده", fontFamily = YekanBakh) },
                     singleLine = true,
-                    shape = RoundedCornerShape(Radius.md),
-                    trailingIcon = if (!micAvailable) null else {
-                        {
-                            IconButton(onClick = { VoiceInput.intent(context)?.let(launcher::launch) }) {
-                                Icon(
-                                    imageVector = Icons.Default.Mic,
-                                    contentDescription = "ورودی صوتی",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
+                    modifier = Modifier.weight(1f),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = YekanBakh),
+                    placeholder = {
+                        Text("مثلاً: برنج، مرغ سرخ‌شده", fontFamily = YekanBakh)
                     },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
                 )
+                if (micAvailable) {
+                    TahdigIconAction(onClick = { VoiceInput.intent(context)?.let(launcher::launch) }) {
+                        Icon(
+                            imageVector = Icons.Default.Mic,
+                            contentDescription = "ورودی صوتی",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
                 Spacer(Modifier.width(8.dp))
                 // Enable only on a draft that yields at least one real part —
                 // «،،» is not blank but add() would drop it silently.
                 val hasContent = draft.split(',', '،').any { it.isNotBlank() }
-                IconButton(
+                TahdigIconAction(
                     onClick = { viewModel.add() },
                     enabled = hasContent,
                 ) {
@@ -248,7 +239,7 @@ fun LeftoverScreen(
 @Composable
 private fun LeftoverChip(text: String, onRemove: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(Radius.pill),
         color = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Row(
@@ -261,7 +252,7 @@ private fun LeftoverChip(text: String, onRemove: () -> Unit) {
                 fontFamily = YekanBakh,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-            IconButton(onClick = onRemove, modifier = Modifier.size(24.dp).minTouchTarget()) {
+            TahdigIconAction(onClick = onRemove, modifier = Modifier.size(32.dp).minTouchTarget()) {
                 Icon(
                     Icons.Default.Close,
                     contentDescription = "حذف",
@@ -279,7 +270,7 @@ private fun LeftoverRow(scored: com.erfanbagheri.tahdig.util.LeftoverRanker.Scor
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .tapScale(onClick = onClick)
             // #129: name + "uses X" in one stop — the "uses" line is the whole
             // reason the dish is ranked here, so it must be spoken.
             .oneA11yStop(

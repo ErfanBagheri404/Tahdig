@@ -1,11 +1,9 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.theme.tapScale
 
-import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.erfanbagheri.tahdig.ui.components.oneA11yStop
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.data.local.TahdigDatabase
+import com.erfanbagheri.tahdig.ui.components.TahdigProgressBar
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.Coverage
 import com.erfanbagheri.tahdig.util.CuisineRegions
@@ -36,6 +34,10 @@ import com.erfanbagheri.tahdig.util.Region
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import com.erfanbagheri.tahdig.ui.components.TahdigCard
+import androidx.compose.ui.text.font.FontWeight
 
 /**
  * Cuisine exploration map (#90): region rows with a cooked/total coverage meter.
@@ -64,23 +66,21 @@ fun CuisineMapScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             Header("کاوش آشپزی", onBack)
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
-                CuisineRegions.SECTION_IRAN.let { section ->
+                listOf(CuisineRegions.SECTION_IRAN, CuisineRegions.SECTION_WORLD).forEach { section ->
                     val sectionRows = rows.filter { it.first.section == section }
                     if (sectionRows.isNotEmpty()) {
                         item(key = "hdr-$section") { SectionHeader(section) }
-                        items(sectionRows.size) { i ->
-                            val (region, cov) = sectionRows[i]
-                            RegionRow(region, cov) { onRegionClick(region.key) }
-                        }
-                    }
-                }
-                CuisineRegions.SECTION_WORLD.let { section ->
-                    val sectionRows = rows.filter { it.first.section == section }
-                    if (sectionRows.isNotEmpty()) {
-                        item(key = "hdr-$section") { SectionHeader(section) }
-                        items(sectionRows.size) { i ->
-                            val (region, cov) = sectionRows[i]
-                            RegionRow(region, cov) { onRegionClick(region.key) }
+                        item(key = "card-$section") {
+                            TahdigCard(modifier = Modifier.fillMaxWidth()) {
+                                Column {
+                                    sectionRows.forEachIndexed { i, (region, cov) ->
+                                        RegionRow(region, cov) { onRegionClick(region.key) }
+                                        if (i < sectionRows.lastIndex) {
+                                            Box(Modifier.padding(horizontal = 16.dp)) { Hairline() }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -94,10 +94,11 @@ fun CuisineMapScreen(
 private fun SectionHeader(title: String) {
     Text(
         text = title,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.labelLarge,
         fontFamily = YekanBakh,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 6.dp),
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
     )
 }
 
@@ -105,73 +106,58 @@ private fun SectionHeader(title: String) {
 private fun RegionRow(region: Region, cov: Coverage, onClick: () -> Unit) {
     // #129: emoji + name + coverage were three focus stops; one now, in
     // reading order. The emoji is decorative so it is not spoken twice.
-    Column(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .tapScale(onClick = onClick)
             .oneA11yStop(
                 region.label + "، " +
                     PersianText.toPersianDigits(cov.cooked) + " از " +
                     PersianText.toPersianDigits(cov.total) + " غذا را امتحان کردی"
-            ),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        ) {
-            Icon(
-                imageVector = com.erfanbagheri.tahdig.ui.components.RegionIcons.of(region.key),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                // Decorative: the row already speaks the region name.
-                modifier = Modifier
-                    .size(24.dp)
-                    .clearAndSetSemantics { },
             )
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = region.label,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontFamily = YekanBakh,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.height(4.dp))
-                // «۷ از ۴۲ غذا را امتحان کردی» — Persian digits, AC wording.
-                Text(
-                    text = PersianText.toPersianDigits(cov.cooked) + " از " +
-                        PersianText.toPersianDigits(cov.total) + " غذا را امتحان کردی",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontFamily = YekanBakh,
-                    color = if (cov.isComplete) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(6.dp))
-                // Flat 4dp meter — matches the app's hairline aesthetic, no rounded pill.
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(cov.fraction)
-                            .height(4.dp)
-                            .background(
-                                if (cov.isComplete) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-                            ),
-                    )
-                }
-            }
-        }
-        // House hairline, full row width.
-        Box(
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Icon(
+            imageVector = com.erfanbagheri.tahdig.ui.components.RegionIcons.of(region.key),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            // Decorative: the row already speaks the region name.
             modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                .size(24.dp)
+                .clearAndSetSemantics { },
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = region.label,
+                style = MaterialTheme.typography.bodyLarge,
+                fontFamily = YekanBakh,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Spacer(Modifier.height(4.dp))
+            // «۷ از ۴۲ غذا را امتحان کردی» — Persian digits, AC wording.
+            Text(
+                text = PersianText.toPersianDigits(cov.cooked) + " از " +
+                    PersianText.toPersianDigits(cov.total) + " غذا را امتحان کردی",
+                style = MaterialTheme.typography.labelMedium,
+                fontFamily = YekanBakh,
+                color = if (cov.isComplete) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            // House meter (#90) — animated, reduced-motion aware.
+            TahdigProgressBar(
+                progress = { cov.fraction },
+                color = if (cov.isComplete) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+            )
+        }
+        Icon(
+            imageVector = Icons.Filled.KeyboardArrowLeft,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(20.dp),
         )
     }
 }

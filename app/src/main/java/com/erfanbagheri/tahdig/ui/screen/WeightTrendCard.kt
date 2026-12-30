@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.util.WeightTrend
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * Weight trend (#115): thin polyline of the logged weights plus the 7-day
@@ -101,7 +100,7 @@ fun WeightTrendCard(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                TextButton(onClick = onUpdateGoalPrompt) {
+                TahdigTextAction(onClick = onUpdateGoalPrompt) {
                     Text("به‌روز", fontFamily = YekanBakh)
                 }
             }
@@ -181,14 +180,14 @@ private fun LogWeightField(onLog: (Double) -> Unit) {
     val valid = kg != null && kg > 0 && kg <= 500
 
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        OutlinedTextField(
+        TahdigField(
             value = text,
             onValueChange = { text = it },
             label = { Text("وزن امروز (کیلو)", fontFamily = YekanBakh) },
             singleLine = true,
             modifier = Modifier.weight(1f),
         )
-        TextButton(
+        TahdigTextAction(
             enabled = valid,
             onClick = {
                 onLog(kg!!)

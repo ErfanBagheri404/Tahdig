@@ -18,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import com.erfanbagheri.tahdig.util.PersianText
 import com.erfanbagheri.tahdig.ui.theme.Radius
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.foundation.layout.size
+import com.erfanbagheri.tahdig.ui.components.*
 /**
  * Badge collection (#121) — a Settings overlay, same shape as the diary and
  * the heatmap: unlocked first, then locked with their requirement text.
@@ -58,7 +58,7 @@ fun BadgesScreen(vm: BadgeViewModel, onBack: () -> Unit) {
     ) {
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
+            TahdigIconAction(onClick = onBack) {
                 Icon(Icons.Filled.ArrowBack, contentDescription = "بازگشت")
             }
             Spacer(Modifier.width(4.dp))

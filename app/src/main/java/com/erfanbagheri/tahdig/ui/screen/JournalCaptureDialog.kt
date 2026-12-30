@@ -11,10 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
 import com.erfanbagheri.tahdig.ui.components.TahdigDialog
+import com.erfanbagheri.tahdig.ui.components.*
 
 /**
  * Journal capture (#124) — the one-time prompt after «پختم».
@@ -70,7 +68,7 @@ fun JournalCaptureDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedButton(
+                TahdigSecondaryAction(
                     onClick = { picker.launch("image/*") },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -80,7 +78,7 @@ fun JournalCaptureDialog(
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                TahdigField(
                     value = note,
                     onValueChange = { note = it },
                     label = { Text("یک خط یادداشت", fontFamily = YekanBakh) },
@@ -90,13 +88,13 @@ fun JournalCaptureDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(note) }) {
+            TahdigTextAction(onClick = { onSave(note) }) {
                 Text("ثبت", fontFamily = YekanBakh)
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onDismiss) {
+                TahdigTextAction(onClick = onDismiss) {
                     Text("رد کردن", fontFamily = YekanBakh)
                 }
             }

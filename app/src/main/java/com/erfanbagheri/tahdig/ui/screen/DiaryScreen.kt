@@ -1,4 +1,5 @@
 package com.erfanbagheri.tahdig.ui.screen
+import com.erfanbagheri.tahdig.ui.components.*
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -15,9 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.erfanbagheri.tahdig.ui.components.TahdigSnackbarHost
 import com.erfanbagheri.tahdig.ui.viewmodel.DiaryViewModel
 import com.erfanbagheri.tahdig.util.DailyBudget
 import com.erfanbagheri.tahdig.util.MealDiary
@@ -97,7 +97,7 @@ fun DiaryScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
+                TahdigIconAction(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "بازگشت")
                 }
                 Text("دفترچه وعده‌ها", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -149,6 +149,6 @@ fun DiaryScreen(
 
             Spacer(Modifier.height(80.dp))
         }
-        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
+        TahdigSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
 }
