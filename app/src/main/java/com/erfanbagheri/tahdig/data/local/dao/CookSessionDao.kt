@@ -15,6 +15,10 @@ interface CookSessionDao {
     @Query("SELECT * FROM cook_sessions WHERE food_id = :foodId")
     suspend fun get(foodId: Long): CookSessionEntity?
 
+    /** Most recently touched in-flight session, for Home's continue-cooking bar. */
+    @Query("SELECT * FROM cook_sessions ORDER BY updated_at DESC LIMIT 1")
+    fun observeActive(): Flow<CookSessionEntity?>
+
     @Upsert
     suspend fun save(session: CookSessionEntity)
 

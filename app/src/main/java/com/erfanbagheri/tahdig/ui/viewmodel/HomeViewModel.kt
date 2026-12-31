@@ -20,6 +20,7 @@ import com.erfanbagheri.tahdig.util.DietFilter
 import com.erfanbagheri.tahdig.util.MicroNutrients
 import com.erfanbagheri.tahdig.util.NutrientCaps
 import com.erfanbagheri.tahdig.ui.screen.NutritionLabelData
+import com.erfanbagheri.tahdig.ui.components.DishPhotos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import com.erfanbagheri.tahdig.util.JournalPhoto
@@ -86,6 +87,25 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private val _historyIds = MutableStateFlow<List<Long>>(emptyList())
     val historyIds: StateFlow<List<Long>> = _historyIds.asStateFlow()
 
+    /** Recently cooked dishes in recency order — the «دوباره بپز» rail. */
+    val recentDishes: StateFlow<List<FoodEntity>> = _historyIds
+        .flatMapLatest { ids -> kotlinx.coroutines.flow.flow { emit(foodDao.byIds(ids)) } }
+        .map { list -> list.sortedBy { it.id } }
+        .map { list ->
+            val order = _historyIds.value
+            list.sortedBy { order.indexOf(it.id).let { i -> if (i < 0) Int.MAX_VALUE else i } }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** One in-flight cook session, if any — powers Home's continue-cooking bar. */
+    val activeCook: StateFlow<ActiveCook?> = db.cookSessionDao().observeActive()
+        .map { s ->
+            s?.let { ss ->
+                foodDao.getById(ss.foodId)?.let { ActiveCook(it, ss.stepIndex, ss.paused) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     /** true when the current suggestion is favorited (is_blocked = false row exists). */
     private val _isFavorite = MutableStateFlow(false)
     val isFavorite: StateFlow<Boolean> = _isFavorite.asStateFlow()
@@ -125,12 +145,18 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         loadOccasion()
     }
 
-    /** Pick today's dish from the day-of-year index — no DB change, no extra screen. */
+    /**
+     * Pick today's dish from the day-of-year index — no DB change, no extra screen.
+     * Skin: the hero is photo-led, so the rotation runs over dishes that carry a
+     * real licensed photo; the full catalogue stays the fallback.
+     */
     fun loadDishOfDay() {
         viewModelScope.launch {
             val all = foodDao.observeAll().first()
             if (all.isNotEmpty()) {
-                _dishOfDay.value = all[LocalDate.now().dayOfYear % all.size]
+                val withPhoto = all.filter { DishPhotos.hasPhoto(it.id) }
+                val pool = if (withPhoto.isNotEmpty()) withPhoto else all
+                _dishOfDay.value = pool[LocalDate.now().dayOfYear % pool.size]
             }
         }
     }
@@ -329,6 +355,18 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 val weighted = TasteScorer.weightedPick(eligible) { snapshot.scoreOf(it, now) }
                 if (weighted != null) pick = weighted
+            }
+
+            // Skin: Home is photo-led — a pick without a licensed photo is swapped
+            // for one that has it (same meal-time bucket first; breakfast/snack
+            // buckets may have no photo-backed dish of their own yet).
+            if (pick != null && !DishPhotos.hasPhoto(pick.id)) {
+                val photoPick = pool.firstOrNull { DishPhotos.hasPhoto(it.id) }
+                    ?: foodDao.observeAll().first()
+                        .filter { DishPhotos.hasPhoto(it.id) && it.id !in recent }
+                        .let { all -> all.filter { f -> f.mealTime.split(',').any { it.trim() == bucket } }.ifEmpty { all } }
+                        .randomOrNull()
+                if (photoPick != null) pick = photoPick
             }
 
             _suggestion.value = pick
@@ -555,3 +593,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 }
+
+/** Home's continue-cooking model: the dish + where the cook left off. */
+data class ActiveCook(
+    val food: FoodEntity,
+    val stepIndex: Int,
+    val paused: Boolean,
+)
