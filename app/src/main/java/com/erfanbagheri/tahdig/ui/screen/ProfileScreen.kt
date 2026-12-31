@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MilitaryTech
@@ -74,6 +75,7 @@ data class ProfileStats(
 
 @Composable
 fun ProfileScreen(
+    onCollections: () -> Unit = {},
     onFavorites: () -> Unit = {},
     onShopping: () -> Unit = {},
     onMealPlan: () -> Unit = {},
@@ -100,6 +102,7 @@ fun ProfileScreen(
         }
     }
     val rows = listOf(
+        ProfileRow(Icons.Default.Bookmark, "مجموعه‌ها", onCollections),
         ProfileRow(Icons.Default.Favorite, "علاقه‌مندی‌ها", onFavorites),
         ProfileRow(Icons.Default.ShoppingCart, "لیست خرید", onShopping),
         ProfileRow(Icons.Default.LocalFireDepartment, "برنامهٔ هفته", onMealPlan),

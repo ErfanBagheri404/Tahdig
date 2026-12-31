@@ -1,6 +1,8 @@
 package com.erfanbagheri.tahdig.ui.screen
 import com.erfanbagheri.tahdig.ui.components.*
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CollectionsBookmark
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.HorizontalDivider
@@ -29,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.erfanbagheri.tahdig.ui.theme.LocalHairline
 import com.erfanbagheri.tahdig.ui.theme.YekanBakh
@@ -47,12 +51,25 @@ import com.erfanbagheri.tahdig.ui.components.TahdigTopBar
 fun CollectionsScreen(
     viewModel: CollectionViewModel,
     onBack: () -> Unit,
+    onFoodClick: (Long) -> Unit = {},
 ) {
     val counts by viewModel.counts.collectAsState()
     val scope = rememberCoroutineScope()
     var creating by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Long?>(null) }
     var deleteTarget by remember { mutableStateOf<Long?>(null) }
+    // Which collection is open; null = the boards list. Detail lives here so
+    // back from a board lands on «مجموعه‌ها», never on another tab.
+    var openCollectionId by remember { mutableStateOf<Long?>(null) }
+    openCollectionId?.let { id ->
+        CollectionDetailScreen(
+            viewModel = viewModel,
+            collectionId = id,
+            onBack = { openCollectionId = null },
+            onFoodClick = onFoodClick,
+        )
+        return
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -77,11 +94,47 @@ fun CollectionsScreen(
             )
             HorizontalDivider(thickness = LocalHairline.current)
 
-            LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
+            if (counts.isEmpty()) {
+                // Fresh install: boards start from zero, so the screen must say
+                // what a collection is and offer the one action that matters.
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CollectionsBookmark,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                    Text(
+                        text = "هنوز مجموعه‌ای نساختی",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontFamily = YekanBakh,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = "غذاها را در دفترهای خودت نگه دار؛ مثلاً «شب یلدا» یا «صبحانه‌های جمعه».",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = YekanBakh,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 16.dp),
+                    )
+                    TahdigPrimaryAction(onClick = { creating = true }) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
+                        Text("ساخت مجموعه", fontFamily = YekanBakh)
+                    }
+                }
+            } else LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) {
                 items(counts, key = { it.id }) { row ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clickable { openCollectionId = row.id }
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

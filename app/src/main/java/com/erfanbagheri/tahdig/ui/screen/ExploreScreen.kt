@@ -171,22 +171,34 @@ fun ExploreScreen(
                 }
             }
 
-            if (collections.isNotEmpty()) {
+            run {
                 item("collections") {
                     SectionHeader("مجموعه‌ها", "همه", onCollections)
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        items(collections, key = { it.id }) { c ->
-                            CollectionCard(
-                                db = db,
-                                collectionId = c.id,
-                                title = c.name,
-                                count = c.count,
-                                onClick = onCollections,
-                            )
+                    if (collections.isEmpty()) {
+                        Text(
+                            text = "هنوز مجموعه‌ای نساختی — اولین دفترچه‌ات را بساز",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontFamily = YekanBakh,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp, vertical = 10.dp)
+                                .clickable(onClick = onCollections),
+                        )
+                    } else {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            items(collections, key = { it.id }) { c ->
+                                CollectionCard(
+                                    db = db,
+                                    collectionId = c.id,
+                                    title = c.name,
+                                    count = c.count,
+                                    onClick = onCollections,
+                                )
+                            }
                         }
                     }
                 }

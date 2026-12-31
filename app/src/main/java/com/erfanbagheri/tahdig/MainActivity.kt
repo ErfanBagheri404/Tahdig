@@ -552,6 +552,17 @@ private fun TahdigApp(
         color = MaterialTheme.colorScheme.background,
     ) {
         Box(Modifier.fillMaxSize()) {
+        // #79: the dish «افزودن به مجموعه» sheet, rendered above whatever screen asked for it.
+        var collectionFoodId by remember { mutableStateOf<Long?>(null) }
+        // #79: the dish «افزودن به مجموعه» sheet, rendered above whatever screen asked for it.
+        collectionFoodId?.let { cid ->
+            val collVm: com.erfanbagheri.tahdig.ui.viewmodel.CollectionViewModel = viewModel()
+            com.erfanbagheri.tahdig.ui.screen.AddToCollectionSheet(
+                viewModel = collVm,
+                foodId = cid,
+                onDismiss = { collectionFoodId = null },
+            )
+        }
         // #127: one undo host for the whole app. Any ViewModel arms UndoHub
         // and the snackbar appears here, above every screen.
         UndoSnackbarHost(modifier = Modifier.align(Alignment.BottomCenter))
@@ -681,6 +692,7 @@ private fun TahdigApp(
                                 onStageExport(food)
                                 recipeExportLauncher.launch(RecipeTransfer.fileName(food))
                             },
+                            onAddToCollection = { collectionFoodId = detailFoodId },
                         )
                     }
                     browseCategories -> {
@@ -789,6 +801,7 @@ private fun TahdigApp(
                         com.erfanbagheri.tahdig.ui.screen.CollectionsScreen(
                             viewModel = vm,
                             onBack = { showCollections = false },
+                            onFoodClick = { id -> showCollections = false; detailFoodId = id },
                         )
                     }
                     showSettings -> {
@@ -826,6 +839,11 @@ private fun TahdigApp(
                             onFoodClick = { detailFoodId = it },
                             onOpenLeftover = { showLeftover = true },
                             onOpenPantry = { showPantry = true },
+                            onOpenFavorites = { showFavorites = true },
+                            onOpenMealPlan = { showMealPlan = true },
+                            onOpenShopping = { showShopping = true },
+                            onOpenCollections = { showCollections = true },
+                            onResumeCook = { id -> detailFoodId = -1L; stepModeResume = true; stepModeFoodId = id },
                         )
                     }
                     selectedTab == 1 -> {
@@ -862,6 +880,7 @@ private fun TahdigApp(
                     }
                     selectedTab == 3 -> {
                         ProfileScreen(
+                            onCollections = { showCollections = true },
                             onFavorites = { showFavorites = true },
                             onShopping = { showShopping = true },
                             onMealPlan = { showMealPlan = true },
