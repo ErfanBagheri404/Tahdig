@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import com.erfanbagheri.tahdig.ui.theme.LocalReduceMotion
 import com.erfanbagheri.tahdig.ui.theme.Motion
 import androidx.compose.foundation.BorderStroke
@@ -102,6 +103,8 @@ import com.erfanbagheri.tahdig.ui.screen.CuisineMapScreen
 import com.erfanbagheri.tahdig.ui.screen.RegionDishesScreen
 import com.erfanbagheri.tahdig.ui.screen.TechniqueDetailScreen
 import com.erfanbagheri.tahdig.ui.screen.TechniquesScreen
+import com.erfanbagheri.tahdig.ui.theme.LocalSkin
+import com.erfanbagheri.tahdig.ui.theme.TahdigChrome
 import com.erfanbagheri.tahdig.ui.theme.TahdigTheme
 import com.erfanbagheri.tahdig.ui.screen.MealPlanScreen
 import com.erfanbagheri.tahdig.ui.viewmodel.MealPlanViewModel
@@ -420,6 +423,8 @@ private fun TahdigApp(
         return
     }
     var stepModeFoodId by rememberSaveable { mutableLongStateOf(-1L) }
+    // Cook mode paints a dark room in every skin; keep bar icons light there.
+    SideEffect { TahdigChrome.cookMode = stepModeFoodId >= 0 }
     // Resume-vs-fresh for the mode above (#93); lives across config changes.
     var stepModeResume by rememberSaveable { mutableStateOf(false) }
     var categoryRoute by rememberSaveable { mutableLongStateOf(-1L) }
@@ -451,8 +456,14 @@ private fun TahdigApp(
     // screen stays on the back stack and this only overlays the technique page.
     var techniqueRoute by rememberSaveable { mutableStateOf("") }
 
+    val cookSkin = LocalSkin.current
+    // Cook mode owns a dark room in every skin: the window ground behind the
+    // screen (status-bar strip) must match it instead of showing paper.
+    val cookGround =
+        if (stepModeFoodId >= 0) (if (cookSkin.night) Color(0xFF0A0805) else Color(0xFF1A140C))
+        else MaterialTheme.colorScheme.background
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = cookGround,
         // One undo affordance for every destructive action, above all screens.
         snackbarHost = {},
         bottomBar = {
@@ -549,7 +560,7 @@ private fun TahdigApp(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding),
-        color = MaterialTheme.colorScheme.background,
+        color = cookGround,
     ) {
         Box(Modifier.fillMaxSize()) {
         // #79: the dish «افزودن به مجموعه» sheet, rendered above whatever screen asked for it.

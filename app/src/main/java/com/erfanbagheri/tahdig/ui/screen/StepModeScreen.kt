@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.statusBarsPadding
+import com.erfanbagheri.tahdig.ui.components.DishPhotos
 import com.erfanbagheri.tahdig.ui.components.TahdigDishPhoto
 import com.erfanbagheri.tahdig.ui.components.TahdigOverlayButton
 import com.erfanbagheri.tahdig.ui.theme.LocalSkin
@@ -33,8 +34,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.WbSunny
@@ -527,6 +528,9 @@ fun StepModeScreen(
             // ── Dimmed photo header with floating controls ────────────
             Box(Modifier.fillMaxWidth().height(196.dp)) {
                 food?.let { f ->
+                    // Only a real photo earns the dimmed header; without one the
+                    // fallback plate just muddies the lamp-lit ground.
+                    if (DishPhotos.hasPhoto(f.id) || !f.imageUrl.isNullOrBlank()) {
                     TahdigDishPhoto(
                         foodId = f.id,
                         imageUrl = f.imageUrl,
@@ -535,6 +539,7 @@ fun StepModeScreen(
                         cornerRadius = 0.dp,
                         contentDescription = null,
                     )
+                    }
                 }
                 Box(
                     Modifier
@@ -862,7 +867,7 @@ fun StepModeScreen(
                 ) {
                     CookButton(
                         label = if (current >= steps.lastIndex) "پایان پخت" else "مرحله بعد",
-                        icon = if (current >= steps.lastIndex) Icons.Default.Check else Icons.Default.ArrowForward,
+                        icon = if (current >= steps.lastIndex) Icons.Default.Check else Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = {
                             // Last step finishes (#98) instead of a dead disabled button.
                             if (current >= steps.lastIndex) enterDone() else goTo(current + 1)
