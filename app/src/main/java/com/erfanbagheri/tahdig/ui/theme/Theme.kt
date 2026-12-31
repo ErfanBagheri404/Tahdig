@@ -165,6 +165,7 @@ fun TahdigTheme(content: @Composable () -> Unit) {
         LocalHairline provides ThemeTokens.hairlineDp(highContrast).dp,
         LocalAccent provides accent,
         LocalReduceMotion provides reduceMotion,
+        LocalSkin provides if (darkTheme) NightSkin else LightSkin,
     ) {
         MaterialTheme(
             colorScheme = finalScheme,
