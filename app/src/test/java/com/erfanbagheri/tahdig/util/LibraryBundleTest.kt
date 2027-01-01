@@ -285,4 +285,51 @@ class LibraryBundleTest {
         assertTrue("schema must be positive", LibraryBundle.SCHEMA >= 1)
         assertNotNull(LibraryBundle.SCHEMA)
     }
+
+    // -- merge install (#30) --------------------------------------------------
+
+    @Test
+    fun `installing a bundle merges into the live library instead of replacing it`() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        val live = app.getDatabasePath("tahdig.db")
+        live.parentFile.mkdirs()
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(live, null).use { db ->
+            db.execSQL("CREATE TABLE foods (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE journal (id INTEGER PRIMARY KEY AUTOINCREMENT, food_id INTEGER, timestamp INTEGER, note TEXT)")
+            db.execSQL("INSERT INTO foods (id, name) VALUES (1, 'قورمه سبزی')")
+            db.execSQL("INSERT INTO journal (id, food_id, timestamp, note) VALUES (1, 1, 100, 'یادداشت تازه')")
+        }
+        val stage = temp.newFolder()
+        val backup = temp.newFile("bundle.db")
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(backup, null).use { db ->
+            db.execSQL("CREATE TABLE foods (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)")
+            db.execSQL("CREATE TABLE journal (id INTEGER PRIMARY KEY AUTOINCREMENT, food_id INTEGER, timestamp INTEGER, note TEXT)")
+            db.execSQL("INSERT INTO foods (id, name) VALUES (1, 'قورمه سبزی'), (2, 'فسنجان')")
+            // Same cook as the phone but an older note, plus a dish the phone has never seen.
+            db.execSQL("INSERT INTO journal (id, food_id, timestamp, note) VALUES (1, 1, 100, 'یادداشت قدیمی'), (2, 2, 200, 'فسنجان پختم')")
+        }
+        File(stage, "tahdig.db").writeBytes(backup.readBytes())
+        File(stage, "manifest.json").writeText("""{"schema":1}""")
+
+        val message = LibraryBundle.installStaged(app, stage)
+
+        assertTrue(message, message.contains("تازه افزوده شد"))
+        android.database.sqlite.SQLiteDatabase.openDatabase(
+            live.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY,
+        ).use { db ->
+            db.rawQuery("SELECT food_id, note FROM journal ORDER BY food_id", null).use { c ->
+                assertTrue(c.moveToFirst())
+                assertEquals(1L, c.getLong(0))
+                assertEquals("یادداشت تازه", c.getString(1))
+                assertTrue(c.moveToNext())
+                assertEquals(2L, c.getLong(0))
+                assertEquals("فسنجان پختم", c.getString(1))
+                assertFalse(c.moveToNext())
+            }
+            db.rawQuery("SELECT COUNT(*) FROM foods", null).use { c ->
+                c.moveToFirst()
+                assertEquals(2, c.getInt(0))
+            }
+        }
+    }
 }

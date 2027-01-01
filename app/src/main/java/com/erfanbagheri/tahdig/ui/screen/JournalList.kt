@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -89,8 +90,21 @@ internal fun JournalList(
         )
         return
     }
+    // #30: group the timeline by Jalali month (calendar helpers adapted from
+    // Hesab); the first row of each month gets a «آذر ۱۴۰۵» header. Entries
+    // arrive newest-first, so groups come out newest month first too.
+    val monthOf = remember(entries) {
+        JalaliDate.groupByMonth(entries) { entry ->
+            Instant.ofEpochMilli(entry.timestamp).atZone(ZoneId.systemDefault()).toLocalDate()
+        }.flatMap { (month, monthEntries) -> monthEntries.map { it.id to month } }.toMap()
+    }
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
-        items(entries, key = { it.id }) { entry ->
+        itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
+            val month = monthOf[entry.id]
+            val previousMonth = entries.getOrNull(index - 1)?.let { monthOf[it.id] }
+            if (month != null && month != previousMonth) {
+                JournalMonthHeader(month)
+            }
             var menuOpen by androidx.compose.runtime.remember(entry.id) {
                 androidx.compose.runtime.mutableStateOf(false)
             }
@@ -186,6 +200,22 @@ internal fun JournalList(
             )
         }
     }
+}
+
+/** «آذر ۱۴۰۵» — the Jalali month a run of journal rows belongs to (#30). */
+@Composable
+private fun JournalMonthHeader(month: JalaliDate.JMonth) {
+    Text(
+        text = month.format(),
+        style = MaterialTheme.typography.labelLarge,
+        fontFamily = YekanBakh,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp)
+            .semantics { heading() },
+    )
 }
 
 /** Photo thumbnail, or nothing at all when the cook has no photo. */

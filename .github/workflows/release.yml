@@ -59,6 +59,9 @@ jobs:
       - name: Build Release APKs (all ABIs)
         run: ./gradlew assembleRelease
 
+      - name: Check APK permissions (#30)
+        run: bash .github/scripts/check-permissions.sh app/build/outputs/apk/release/*.apk
+
       - name: List built APKs
         run: find app/build/outputs/apk/release -name "*.apk" -exec ls -lh {} \;
 
