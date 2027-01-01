@@ -325,10 +325,10 @@ private fun TahdigApp(
     fun runBundleImport(uri: android.net.Uri) {
         val pass = bundlePass?.also { bundlePass = null } ?: return
         try {
-            LibraryBundle.importFrom(context, uri, pass)
-            Toast.makeText(context, "بسته بازیابی شد", Toast.LENGTH_SHORT).show()
-            // The DB was replaced under the app: restart so every open handle
-            // points at the new file.
+            val restored = LibraryBundle.importFrom(context, uri, pass)
+            Toast.makeText(context, restored, Toast.LENGTH_LONG).show()
+            // The restore merged into the live DB: restart so Room and the
+            // cached prefs pick up everything that was added.
             context.startActivity(
                 context.packageManager.getLaunchIntentForPackage(context.packageName),
             )

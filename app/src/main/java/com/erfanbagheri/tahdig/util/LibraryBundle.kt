@@ -29,6 +29,12 @@ import java.util.zip.ZipOutputStream
  * whole bundle parsed. Any failure before that point leaves the phone exactly
  * as it was — there is no "half restored" state to roll back from, which is
  * the only rollback story that cannot itself fail.
+ *
+ * Since #30 the install step is a merge, not a swap ([LibraryMerge], adapted
+ * from Hesab): rows that exist locally win, only rows the phone is missing
+ * are added, and prefs keys only land where the phone has none — restoring an
+ * old bundle can no longer overwrite edits made after it was taken. A phone
+ * with no live database yet is the one case that takes the bundle DB as-is.
  */
 object LibraryBundle {
 
@@ -37,7 +43,7 @@ object LibraryBundle {
 
     class BundleFailure(message: String) : Exception(message)
 
-    private val PREF_FILES = listOf("tahdig_settings.xml", "tahdig_timers.xml", "tahdig_widget.xml")
+    internal val PREF_FILES = listOf("tahdig_settings.xml", "tahdig_timers.xml", "tahdig_widget.xml")
 
     /**
      * Pack the library and write the encrypted bundle to [uri].
@@ -172,24 +178,21 @@ object LibraryBundle {
             }
         }
 
-        // Validation passed. The DB goes in with the same staged-swap dance as
-        // BackupRestore; prefs are plain XML copies, applied last.
+        // Validation passed. Merge instead of swap (#30): local rows win,
+        // missing backup rows and prefs keys are added, nothing is deleted.
+        // Room's open connection is closed first so the merge writes to a
+        // quiet database; MainActivity restarts the app right after.
         TahdigDatabase.closeInstance()
         val live = context.getDatabasePath("tahdig.db")
-        listOf(live, File(live.path + "-wal"), File(live.path + "-shm")).forEach { it.delete() }
-        if (!db.copyTo(live, overwrite = true).isFile) {
-            throw BundleFailure("جایگزینی پایگاه‌داده ممکن نشد")
-        }
-        var prefs = 0
+        val dbAdded = LibraryMerge.mergeDatabase(live, db)
         val shared = File(context.applicationInfo.dataDir, "shared_prefs")
-        for (name in PREF_FILES) {
-            val staged = File(stage, "prefs/$name")
-            if (staged.isFile) {
-                staged.copyTo(File(shared, name), overwrite = true)
-                prefs++
-            }
+        val prefKeysAdded = LibraryMerge.mergePrefs(shared, stage)
+        val total = dbAdded.values.sum() + prefKeysAdded
+        return if (total == 0) {
+            "بسته بازیابی شد؛ چیزی برای افزودن نبود"
+        } else {
+            "بسته بازیابی شد؛ ${PersianText.toPersianDigits(total)} مورد تازه افزوده شد"
         }
-        return "بسته بازیابی شد"
     }
 
     private val SQLITE_MAGIC = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
